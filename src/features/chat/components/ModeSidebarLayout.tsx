@@ -2,12 +2,14 @@
 import { useStore } from "@/store/appStore";
 import useAuthentication from "@/hooks/useAuth";
 import { X, Play, Check, Mic } from "lucide-react";
+import useLockBodyScroll from "@/hooks/useLockBodyScroll";
 import { playRephraseAudio } from "@/features/chat/speech/speak";
 import toast from "react-hot-toast";
 
 export function ModeSidebarLayout() {
   // Access utility sidebar state and setter from the global store.
   const { utilitySidebar, setUtilitySidebar } = useStore();
+  useLockBodyScroll(Boolean(utilitySidebar?.isOpen));
 
   // Access user data from authentication hook.
   const { userData } = useAuthentication();
@@ -15,14 +17,14 @@ export function ModeSidebarLayout() {
     <section className={`${utilitySidebar?.isOpen ? "w-[30%] " : "hidden"} bg-white px-5`}>
       {/* Overlay to close the sidebar when clicked outside on smaller screens. */}
       <div
-        className="max-[950px]:absolute max-[950px]:h-full max-[950px]:bg-ink max-[950px]:left-0 max-[950px]:top-0 
-    max-[950px]:opacity-55 max-[950px]:w-full"
+        className="hidden max-[950px]:block fixed inset-0 z-40 bg-ink/55"
+        aria-hidden
         onClick={() => setUtilitySidebar({ isOpen: false })}
       ></div>
       {/* Sidebar container with conditional styling for responsiveness. */}
       <div
-        className={`max-[950px]:z-50 max-[950px]:absolute max-[950px]:bottom-0 max-[950px]:left-0 bg-white
-          max-[950px]:w-full  max-[950px]:bg-line max-[950px]:h-[60dvh] overflow-scroll no-scrollbar h-[100dvh] max-[950px]:rounded-t-2xl`}
+        className={`max-[950px]:z-50 max-[950px]:fixed max-[950px]:inset-x-0 max-[950px]:bottom-0 bg-white
+          max-[950px]:bg-line max-[950px]:h-auto max-[950px]:max-h-[75dvh] max-[950px]:overscroll-contain max-[950px]:pb-[env(safe-area-inset-bottom)] overflow-y-auto no-scrollbar h-[100dvh] max-[950px]:rounded-t-2xl`}
       >
         <div
           className=" max-[950px]:rounded-2xl max-[950px]:mx-[20px]
@@ -36,7 +38,7 @@ export function ModeSidebarLayout() {
             <h1>{utilitySidebar?.title}</h1>
 
             <X
-              className=" cursor-pointer text-2xl max-[950px]:hidden"
+              className=" cursor-pointer text-2xl"
               onClick={() => setUtilitySidebar({ isOpen: false })}
             />
           </header>

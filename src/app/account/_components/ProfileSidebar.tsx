@@ -14,6 +14,7 @@ import toast from "react-hot-toast";
 import { ERROR_MESSAGES } from "@/constants/messages";
 import { isStrongPassword } from "@/lib/validation";
 import { playVoicePreview, stopSpeaking } from "@/features/chat/speech/speak";
+import useLockBodyScroll from "@/hooks/useLockBodyScroll";
 
 type VoiceOption = {
   id: string;
@@ -28,6 +29,7 @@ const VOICE_SPEEDS = [0.8, 0.9, 1.0, 1.1, 1.2];
 function ProfileSidebar() {
   // Access utility sidebar state and setter from the global store.
   const { accountSidebar, setAccountSidebar, setUser, setSubscriptionModalOpen } = useStore();
+  useLockBodyScroll(Boolean(accountSidebar?.isOpen));
   // Access user data from authentication hook.
   const { userData } = useAuthentication();
   const [userProfile, setUserProfile] = useState<User>(() => userData as User);
@@ -248,13 +250,13 @@ function ProfileSidebar() {
     <>
       {/* Overlay to close the sidebar when clicked outside on smaller screens. */}
       <div
-        className="max-[950px]:absolute max-[950px]:h-full max-[950px]:bg-ink max-[950px]:left-0 max-[950px]:top-0 
-    max-[950px]:opacity-55 max-[950px]:w-full"
+        className="hidden max-[950px]:block fixed inset-0 z-40 bg-ink/55"
+        aria-hidden
         onClick={() => setAccountSidebar({ isOpen: false })}
       ></div>
       {/* Sidebar container with conditional styling for responsiveness. */}
       <div
-        className={`max-[950px]:z-50 max-[950px]:absolute max-[950px]:bottom-0 max-[950px]:left-0 bg-white
+        className={`max-[950px]:z-50 max-[950px]:fixed max-[950px]:inset-x-0 max-[950px]:bottom-0 max-[950px]:max-h-[90dvh] max-[950px]:overflow-y-auto max-[950px]:overscroll-contain max-[950px]:pb-[env(safe-area-inset-bottom)] bg-white
           max-[950px]:w-full  max-[950px]:bg-line max-[950px]:rounded-t-2xl `}
       >
         <div
@@ -269,7 +271,7 @@ function ProfileSidebar() {
             <h1>{accountSidebar?.title}</h1>
 
             <X
-              className=" cursor-pointer text-2xl max-[950px]:hidden"
+              className=" cursor-pointer text-2xl"
               onClick={() => setAccountSidebar({ isOpen: false })}
             />
           </header>
@@ -363,7 +365,7 @@ function ProfileSidebar() {
 
           {/* Voice Preferences */}
           {isVoice && (
-            <section className="flex flex-col gap-4 max-h-[60vh] overflow-y-auto pr-1">
+            <section className="flex flex-col gap-4 max-h-[60vh] overflow-y-auto pr-1 max-[950px]:max-h-none max-[950px]:overflow-visible">
               {!canCustomizeVoice && (
                 <button
                   type="button"
