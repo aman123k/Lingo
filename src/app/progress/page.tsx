@@ -148,9 +148,9 @@ export default function ProgressPage() {
   if (isAuthLoading || isProgressLoading) {
     return (
       <section className="bg-surface min-h-dvh">
-        <section className="flex flex-col md:flex-row h-dvh max-w-[1600px] mx-auto overflow-hidden">
+        <section className="flex flex-col min-[950px]:flex-row h-dvh max-w-[1600px] mx-auto overflow-hidden">
           <Sidebar />
-          <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10">
+          <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pt-app-top pb-app-bottom">
             <DashboardHeader userName={userData?.name} />
             <div className="max-w-6xl mx-auto px-4 md:px-10 py-6 space-y-8 animate-pulse">
               <div className="h-40 bg-white rounded-3xl border border-slate-100 shadow-sm"></div>
@@ -173,9 +173,9 @@ export default function ProgressPage() {
   if (isError || !progress) {
     return (
       <section className="bg-surface min-h-dvh">
-        <section className="flex flex-col md:flex-row h-dvh max-w-[1600px] mx-auto overflow-hidden">
+        <section className="flex flex-col min-[950px]:flex-row h-dvh max-w-[1600px] mx-auto overflow-hidden">
           <Sidebar />
-          <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10 flex flex-col justify-center items-center">
+          <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pt-app-top pb-app-bottom flex flex-col justify-center items-center">
             <div className="text-center p-8 bg-white rounded-3xl border border-slate-100 shadow-lg max-w-md mx-auto">
               <XCircle className="mx-auto text-red-500 mb-4" size={50} />
               <h3 className="text-xl font-bold text-slate-800 mb-2">Failed to load progress</h3>
@@ -198,11 +198,11 @@ export default function ProgressPage() {
 
   return (
     <section className="bg-surface min-h-dvh">
-      <section className="flex flex-col md:flex-row h-dvh max-w-[1600px] mx-auto overflow-hidden">
+      <section className="flex flex-col min-[950px]:flex-row h-dvh max-w-[1600px] mx-auto overflow-hidden">
         <Sidebar />
 
-        <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10">
-          <div className="max-w-6xl mx-auto flex flex-col gap-8 px-4 md:px-10 pt-20 min-[950px]:pt-10 pb-10">
+        <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pt-app-top pb-app-bottom">
+          <div className="max-w-6xl mx-auto flex flex-col gap-8 px-4 sm:px-6 lg:px-10 pt-5 min-[950px]:pt-10">
             {/* Header 2: Dashboard Title and Goal Selector */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>

@@ -1,42 +1,43 @@
 import React from "react";
-import { Sparkles, Play } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, Mic } from "lucide-react";
 
+/** "Practise now" card that opens the everyday chat with the tutor. */
 const HomeHero = () => {
   return (
-    <section className="px-0">
-      <Link href="/learning-modes/chat" className="group block">
-        <div className="relative h-[320px] md:h-[400px] rounded-[2.5rem] bg-indigo-50/50 overflow-hidden border border-indigo-100 shadow-2xl shadow-indigo-900/5 transition-all">
-          <img
-            src="/Images/chat.webp"
-            alt="AI Chat Teacher"
-            className="opacity-80 group-hover:scale-105 group-hover:opacity-90 transition-all duration-700 object-cover w-full h-full"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-900/80 via-slate-900/40 to-transparent" />
+    <Link
+      href="/learning-modes/chat"
+      className="group block text-decoration-none rounded-3xl overflow-hidden bg-brand relative isolate"
+    >
+      <Image
+        src="/Images/chat.webp"
+        alt=""
+        fill
+        sizes="(max-width: 950px) 100vw, 900px"
+        className="object-cover object-[70%_30%] -z-10 opacity-40 sm:opacity-60 group-hover:scale-105 transition-transform duration-700"
+        priority
+      />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand via-brand/90 to-brand/30" />
 
-          <div className="absolute inset-0 flex flex-col justify-center px-8 md:px-12 gap-5 z-10 w-full md:w-2/3">
-            <div className="flex items-center gap-2 bg-indigo-500/30 backdrop-blur-md border border-indigo-200/20 px-3 py-1 rounded-full text-[10px] font-semibold tracking-widest text-white uppercase w-fit">
-              <Sparkles size={12} className="text-amber-400" /> Daily Routine
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-3xl md:text-5xl font-bold text-white leading-tight">
-                Natural <br />
-                <span className="text-indigo-300 italic">Conversations</span>
-              </h2>
-              <p className="text-slate-200 text-xs md:text-sm font-medium uppercase tracking-widest leading-relaxed max-w-sm">
-                Chat freely with your personal AI tutor to build natural fluency and confidence
-                every day.
-              </p>
-            </div>
-
-            <button className="bg-white text-brand px-6 py-3 rounded-2xl font-semibold text-xs uppercase tracking-widest flex items-center gap-3 w-fit transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 shadow-xl">
-              Start Chatting <Play size={12} fill="currentColor" />
-            </button>
-          </div>
+      <div className="p-5 sm:p-8 lg:p-10 flex flex-col gap-4 max-w-lg">
+        <span className="inline-flex items-center gap-1.5 w-fit px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold uppercase tracking-wider">
+          <Mic size={12} aria-hidden /> Daily practice
+        </span>
+        <div className="flex flex-col gap-1.5">
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-white leading-tight tracking-tight">
+            Talk with Jennifer
+          </h2>
+          <p className="text-sm sm:text-base text-indigo-100 leading-relaxed">
+            A relaxed conversation with your AI tutor. Speak or type, and get gentle corrections as
+            you go.
+          </p>
         </div>
-      </Link>
-    </section>
+        <span className="inline-flex items-center gap-2 w-fit h-11 px-5 rounded-2xl bg-white text-brand text-sm font-bold shadow-lg shadow-black/10 group-hover:gap-3 transition-all">
+          Start practising <ArrowRight size={16} aria-hidden />
+        </span>
+      </div>
+    </Link>
   );
 };
 

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useStore } from "@/store/appStore";
 import useAuthentication from "@/hooks/useAuth";
 import Loader from "@/components/ui/Loader";
+import { isPaidPlan } from "@/lib/plan";
 
 interface PaidGuardProps {
   children: React.ReactNode;
@@ -23,7 +24,8 @@ export function PaidGuard({ children, featureName, featureDesc }: PaidGuardProps
   const setSubscriptionModalOpen = useStore((s) => s.setSubscriptionModalOpen);
   const router = useRouter();
 
-  if (isLoading) {
+  // Wait for the user before deciding, so paid users never see the upgrade wall flash up.
+  if (isLoading || !userData) {
     return (
       <div className="flex-1 flex items-center justify-center min-h-dvh">
         <Loader />
@@ -31,14 +33,12 @@ export function PaidGuard({ children, featureName, featureDesc }: PaidGuardProps
     );
   }
 
-  const isFree = !userData || userData.subscriptionPlan === "free";
-
-  if (!isFree) {
+  if (isPaidPlan(userData)) {
     // Gold or Platinum — allow through
     return <>{children}</>;
   }
 
-  // Free user — show upgrade wall
+  // Free or guest user — show upgrade wall
   return (
     <div className="flex-1 flex flex-col items-center justify-center min-h-dvh bg-surface px-6">
       {/* ── Mobile back button ── */}

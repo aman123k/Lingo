@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
+import { imageLoaderFor } from "@/lib/cloudinary";
 
 type HeaderProps = {
   title: string;
@@ -34,7 +35,14 @@ type HeaderProps = {
   query?: string;
 };
 
-function ChatHeader({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query }: HeaderProps) {
+function ChatHeader({
+  title,
+  img,
+  tutorName,
+  isShowBottomHeader,
+  apiEndpoint,
+  query,
+}: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
@@ -197,30 +205,40 @@ function ChatHeader({ title, img, tutorName, isShowBottomHeader, apiEndpoint, qu
         <h1>{title}</h1>
       </header>
       {isShowBottomHeader && (
-        <header className="w-full pt-[env(safe-area-inset-top)] border-b border-gray-200 flex justify-between items-center ">
-          <div className="py-4 font-nunito-sans font-semibold flex items-center gap-2.5">
-            <IoArrowBackOutline
+        <header className="w-full pt-[env(safe-area-inset-top)] border-b border-gray-200 flex justify-between items-center gap-2">
+          {/* Left: back, avatar and name. min-w-0 lets a long name shorten with "…" instead of wrapping. */}
+          <div className="py-3 min-[950px]:py-4 font-nunito-sans font-semibold flex items-center gap-2 min-[950px]:gap-2.5 min-w-0 flex-1">
+            <button
+              type="button"
               onClick={() => router.back()}
-              size={18}
-              className=" cursor-pointer hidden max-[950px]:inline-block"
-            />
-            <div className=" relative">
+              aria-label="Go back"
+              className="hidden max-[950px]:flex w-10 h-10 -ml-2 shrink-0 items-center justify-center rounded-full bg-transparent border-0 outline-none cursor-pointer text-ink"
+            >
+              <IoArrowBackOutline size={22} aria-hidden />
+            </button>
+            <div className="relative shrink-0">
               {img ? (
                 <Image
                   src={img}
-                  alt="chats"
+                  loader={imageLoaderFor(img)}
+                  alt=""
                   width={60}
                   height={60}
-                  className="rounded-full h-11.5 w-11.5 object-cover object-top"
+                  className="rounded-full w-10 h-10 min-[950px]:w-11.5 min-[950px]:h-11.5 object-cover object-top"
                 />
               ) : (
                 <GeneralAvatar height={45} width={45} name={tutorName ?? ""} />
               )}
-              <span className="w-2 h-2 bg-green-500 rounded-full absolute bottom-0.5 right-0.5 outline-2 outline-white"></span>
+              <span className="w-2.5 h-2.5 bg-green-500 rounded-full absolute bottom-0 right-0 outline-2 outline-white"></span>
             </div>
-            <h3 className=" text-[20px]">{tutorName}</h3>
+            <h3
+              className="text-base min-[950px]:text-[20px] leading-tight truncate"
+              title={tutorName}
+            >
+              {tutorName}
+            </h3>
           </div>
-          <div className=" flex items-center gap-6 pr-4">
+          <div className="flex items-center gap-1 min-[950px]:gap-4 pr-2 min-[950px]:pr-4 shrink-0">
             <div
               className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-soft text-xs font-bold text-ink"
               aria-label={`Current streak ${currentStreak} days`}
@@ -229,23 +247,32 @@ function ChatHeader({ title, img, tutorName, isShowBottomHeader, apiEndpoint, qu
               <Flame size={15} className="text-warning" aria-hidden />
               <span>{currentStreak}</span>
             </div>
-            <div onClick={handleClick}>
+            <button
+              type="button"
+              onClick={handleClick}
+              aria-label={isSpeakerOn ? "Mute voice" : "Unmute voice"}
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-transparent border-0 outline-none cursor-pointer text-ink"
+            >
               {isSpeakerOn ? (
-                <HiSpeakerWave size={24} className=" cursor-pointer" />
+                <HiSpeakerWave size={22} aria-hidden />
               ) : (
-                <HiSpeakerXMark size={24} className=" cursor-pointer" />
+                <HiSpeakerXMark size={22} aria-hidden />
               )}
-            </div>
+            </button>
 
             <div className="relative" ref={dropdownRef}>
-              <BsThreeDotsVertical
-                size={24}
-                className="cursor-pointer hover:text-brand transition-colors"
+              <button
+                type="button"
                 onClick={() => setShowDropdown(!showDropdown)}
-              />
+                aria-label="More options"
+                aria-expanded={showDropdown}
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-transparent border-0 outline-none cursor-pointer text-ink hover:text-brand transition-colors"
+              >
+                <BsThreeDotsVertical size={22} aria-hidden />
+              </button>
 
               {showDropdown && (
-                <div className="absolute right-0 top-8 bg-white border border-gray-150 rounded-2xl shadow-xl z-50 p-2 w-52 text-sm text-slate-700 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="absolute right-0 top-11 bg-white border border-gray-150 rounded-2xl shadow-xl z-50 p-2 w-52 text-sm text-slate-700 animate-in fade-in slide-in-from-top-2 duration-200">
                   <button
                     onClick={handleStartNewChat}
                     className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-brand rounded-xl transition-colors font-semibold text-left border-none cursor-pointer bg-transparent text-slate-700"

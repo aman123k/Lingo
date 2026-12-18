@@ -20,14 +20,15 @@ interface CategoryChipsProps {
 
 const CategoryChips: React.FC<CategoryChipsProps> = ({ selectedCategory, setSelectedCategory }) => {
   return (
-    <div className="flex gap-3 overflow-x-auto no-scrollbar py-4 px-8 scroll-smooth items-center border-b border-gray-100">
+    <div className="flex gap-2 overflow-x-auto no-scrollbar pt-1 pb-3 px-4 sm:px-6 lg:px-8 scroll-smooth items-center border-b border-line">
       {categories.map((category) => (
         <button
           key={category}
           onClick={() => setSelectedCategory(category)}
-          className={`flex-shrink-0 px-6 py-2.5 rounded-2xl font-semibold text-sm transition-all duration-300 border ${
+          aria-pressed={selectedCategory === category}
+          className={`flex-shrink-0 h-9 px-4 rounded-full font-semibold text-sm transition-colors duration-200 border cursor-pointer ${
             selectedCategory === category
-              ? "bg-brand text-white border-brand shadow-lg shadow-brand/25 -translate-y-0.5"
+              ? "bg-brand text-white border-brand"
               : "bg-white text-gray-500 border-gray-100 hover:border-brand hover:text-brand hover:shadow-md hover:bg-white"
           }`}
         >

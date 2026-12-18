@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Lock } from "lucide-react";
+import { ChevronRight, Lock } from "lucide-react";
+import { imageLoaderFor } from "@/lib/cloudinary";
 
 interface cardProps {
   link: string;
@@ -13,6 +14,7 @@ interface cardProps {
   onClick?: (e: React.MouseEvent) => void;
 }
 
+/** A learning mode: compact row on phones, roomier card on larger screens. */
 function FeatureCard({
   link,
   title,
@@ -24,72 +26,64 @@ function FeatureCard({
   onClick,
 }: cardProps) {
   const handleClick = (e: React.MouseEvent) => {
-    if (isLocked && onClick) {
-      e.preventDefault();
-      onClick(e);
-    } else if (onClick) {
-      onClick(e);
-    }
+    if (isLocked) e.preventDefault();
+    onClick?.(e);
   };
 
   return (
     <Link
       href={isLocked ? "#" : link}
       onClick={handleClick}
-      className="group block text-decoration-none"
+      aria-label={isLocked ? `${title} (Premium, upgrade to unlock)` : title}
+      className="group text-decoration-none bg-white rounded-2xl sm:rounded-3xl border border-line p-3 sm:p-4 flex items-center gap-3 sm:gap-5 hover:border-brand/30 hover:shadow-lg hover:shadow-indigo-900/5 transition-all duration-300 h-full"
     >
-      <div className="bg-white rounded-[2rem] p-6 flex flex-col sm:flex-row items-center gap-6 border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-indigo-900/5 transition-all duration-500 relative isolate overflow-hidden group-hover:-translate-y-1">
-        {/* Background Decorative Element */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50/50 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-indigo-100/50 transition-colors" />
+      <div className="relative w-[72px] h-[72px] sm:w-28 sm:h-28 rounded-xl sm:rounded-2xl overflow-hidden shrink-0 bg-surface-soft">
+        <Image
+          src={image}
+          loader={imageLoaderFor(image)}
+          alt=""
+          fill
+          sizes="(max-width: 640px) 72px, 112px"
+          className="object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+        {isLocked && (
+          <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
+            <span className="bg-amber-400 text-black p-1.5 rounded-full">
+              <Lock size={14} aria-hidden />
+            </span>
+          </div>
+        )}
+      </div>
 
-        {/* Image Container */}
-        <div className="relative w-full sm:w-40 h-40 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg shadow-black/5">
-          <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-slate-900/0 transition-colors z-10" />
-          <Image
-            src={image}
-            alt={title}
-            fill
-            className="object-cover group-hover:scale-110 transition-transform duration-700"
-          />
+      <div className="flex-1 min-w-0 flex flex-col gap-1 sm:gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <h3 className="text-[15px] sm:text-lg font-bold text-ink tracking-tight truncate group-hover:text-brand transition-colors">
+            {title}
+          </h3>
           {isLocked && (
-            <div className="absolute inset-0 bg-black/40 z-20 flex items-center justify-center backdrop-blur-[1px]">
-              <div className="bg-amber-500 text-black p-2 rounded-full shadow-lg">
-                <Lock size={18} />
-              </div>
-            </div>
+            <span className="shrink-0 text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded-full">
+              Premium
+            </span>
           )}
         </div>
-
-        {/* Content */}
-        <div className="flex-1 flex flex-col gap-3 relative z-10">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-ink text-xl font-semibold tracking-tight group-hover:text-brand transition-colors flex items-center gap-2">
-              {title}
-              {isLocked && (
-                <span className="text-[9px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20 px-1.5 py-0.5 rounded-full uppercase tracking-wider">
-                  Premium
-                </span>
-              )}
-            </h3>
-            <div className="flex gap-2">
-              <span className="text-[10px] font-semibold text-brand uppercase tracking-widest bg-indigo-50 px-2 py-1 rounded-md">
-                {span1}
-              </span>
-              <span className="text-[10px] font-semibold text-brand uppercase tracking-widest bg-indigo-50 px-2 py-1 rounded-md">
-                {span2}
-              </span>
-            </div>
-          </div>
-
-          <p className="text-gray-500 font-medium text-sm leading-relaxed line-clamp-2">
-            {description}
-          </p>
-
-          <div className="flex items-center gap-2 text-brand text-xs font-semibold uppercase tracking-widest mt-1 opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all duration-300">
-            {isLocked ? "Unlock Access" : "Start Learning"} <ArrowRight size={14} />
-          </div>
+        <p className="text-[13px] sm:text-sm text-muted leading-snug line-clamp-2">{description}</p>
+        <div className="hidden sm:flex gap-1.5">
+          {[span1, span2].map((tag) => (
+            <span
+              key={tag}
+              className="text-[11px] font-semibold text-brand bg-indigo-50 px-2 py-0.5 rounded-md"
+            >
+              {tag.replace(/^#/, "")}
+            </span>
+          ))}
         </div>
       </div>
+
+      <ChevronRight
+        size={18}
+        className="shrink-0 text-slate-300 group-hover:text-brand group-hover:translate-x-0.5 transition-all"
+        aria-hidden
+      />
     </Link>
   );
 }

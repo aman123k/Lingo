@@ -28,7 +28,7 @@ export default function WordOfDayCard() {
 
   const wod = data?.data;
   if (isLoading) {
-    return <div className="bg-white rounded-2xl p-6 border border-line animate-pulse h-36" />;
+    return <div className="bg-white rounded-3xl border border-line animate-pulse h-44" />;
   }
   if (!wod) return null;
 
@@ -61,22 +61,18 @@ export default function WordOfDayCard() {
   return (
     <section
       aria-label="Word of the day"
-      className="bg-white rounded-2xl p-6 border border-line shadow-sm flex flex-col gap-3"
+      className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-line flex flex-col gap-3"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-surface-soft text-primary">
-            Word of the day · {wod.level}
-          </span>
-          <h3 className="text-xl font-bold text-ink font-nunito-sans">{wod.word}</h3>
-          <span className="text-xs italic text-muted">{wod.partOfSpeech}</span>
-        </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-surface-soft text-primary">
+          Word of the day · {wod.level}
+        </span>
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => void handlePlay()}
             aria-label={`Listen to ${wod.word}`}
-            className="w-9 h-9 rounded-full bg-surface-soft text-primary flex items-center justify-center outline-none border-0 cursor-pointer"
+            className="w-10 h-10 rounded-full bg-surface-soft text-primary flex items-center justify-center outline-none border-0 cursor-pointer"
           >
             {isPlaying ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
@@ -87,24 +83,31 @@ export default function WordOfDayCard() {
           <button
             type="button"
             onClick={handleSave}
-            aria-label={`Save ${wod.word} to my words`}
-            className="px-3 py-1.5 rounded-xl bg-surface-soft text-ink text-xs font-semibold flex items-center gap-1.5 outline-none border-0 cursor-pointer"
+            aria-label={saved ? `${wod.word} saved` : `Save ${wod.word} to my words`}
+            className="h-10 px-3 rounded-full bg-surface-soft text-ink text-xs font-semibold flex items-center gap-1.5 outline-none border-0 cursor-pointer"
           >
             {saved ? (
-              <Check className="w-3.5 h-3.5 text-primary" aria-hidden />
+              <Check className="w-4 h-4 text-primary" aria-hidden />
             ) : (
-              <Bookmark className="w-3.5 h-3.5 text-primary" aria-hidden />
+              <Bookmark className="w-4 h-4 text-primary" aria-hidden />
             )}
-            <span>{saved ? "Saved" : "Save to my words"}</span>
+            <span>{saved ? "Saved" : "Save"}</span>
           </button>
         </div>
       </div>
 
-      <p className="text-sm text-ink font-medium">{wod.meaning}</p>
-      <p className="text-sm text-muted italic">&ldquo;{wod.example}&rdquo;</p>
+      <div className="flex items-baseline gap-2 flex-wrap">
+        <h3 className="text-2xl font-extrabold text-ink tracking-tight">{wod.word}</h3>
+        <span className="text-sm italic text-muted">{wod.partOfSpeech}</span>
+      </div>
+
+      <p className="text-[15px] text-ink leading-relaxed">{wod.meaning}</p>
+      <p className="text-sm text-muted italic leading-relaxed border-l-2 border-line pl-3">
+        &ldquo;{wod.example}&rdquo;
+      </p>
 
       {(wod.translation || wod.synonyms?.length > 0) && (
-        <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-1 sm:gap-4 pt-1 text-xs text-muted">
           {wod.translation && (
             <span className="font-semibold text-primary">Translation: {wod.translation}</span>
           )}

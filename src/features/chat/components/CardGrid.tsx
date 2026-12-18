@@ -6,14 +6,17 @@ import Link from "next/link";
 import useAuthentication from "@/hooks/useAuth";
 import { useStore } from "@/store/appStore";
 import { Lock } from "lucide-react";
+import { isKnownFreeUser } from "@/lib/plan";
+import { imageLoaderFor } from "@/lib/cloudinary";
 
 function CardGrid({ CardGridArray, path }: { path: string; CardGridArray: cardGridInterface[] }) {
   const { userData } = useAuthentication();
   const setSubscriptionModalOpen = useStore((state) => state.setSubscriptionModalOpen);
-  const isFree = !userData || userData.subscriptionPlan === "free";
+  const isFree = isKnownFreeUser(userData);
 
+  // Own scroll area on desktop; on phones it flows with the page, which pads for the tab bar.
   return (
-    <section className="h-[calc(100dvh-75px)] max-[950px]:h-[calc(100dvh-79px)] overflow-y-auto no-scrollbar py-6 max-[850px]:pb-52">
+    <section className="h-[calc(100dvh-75px)] overflow-y-auto no-scrollbar py-6 max-[950px]:h-auto max-[950px]:overflow-visible max-[950px]:pt-4 max-[950px]:pb-0">
       <div className="grid grid-cols-2 gap-5 max-[650px]:gap-3">
         {CardGridArray.map((item: cardGridInterface) => {
           return (
@@ -39,10 +42,12 @@ function CardGrid({ CardGridArray, path }: { path: string; CardGridArray: cardGr
               <div>
                 <Image
                   src={item.imageUrl}
-                  alt={item.name}
+                  loader={imageLoaderFor(item.imageUrl)}
+                  alt=""
                   height={200}
                   width={200}
-                  className=" w-full max-[650px]:min-h-[130px]"
+                  sizes="(max-width: 950px) 50vw, 300px"
+                  className="w-full max-[650px]:min-h-[130px] bg-slate-200"
                 />
               </div>
               <h2

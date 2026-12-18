@@ -8,9 +8,9 @@ interface ExploreHeaderProps {
 
 const ExploreHeader: React.FC<ExploreHeaderProps> = ({ searchQuery, setSearchQuery }) => {
   return (
-    <header className="py-6 px-8 flex flex-col gap-5 border-b border-gray-200">
+    <header className="pt-5 pb-3 px-4 sm:px-6 lg:px-8 flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-ink tracking-tight">Explore</h1>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">Explore</h1>
       </div>
 
       <div className="relative group">
@@ -23,7 +23,7 @@ const ExploreHeader: React.FC<ExploreHeaderProps> = ({ searchQuery, setSearchQue
           placeholder="Search for topics, characters, or scenarios..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-white border border-gray-200 rounded-2xl py-2.5 pl-12 pr-6 outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-all duration-300 shadow-sm text-lg placeholder:text-gray-300"
+          className="w-full bg-white border border-gray-200 rounded-2xl h-12 pl-12 pr-4 outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-all duration-300 text-base placeholder:text-gray-400"
         />
       </div>
     </header>

@@ -1,37 +1,40 @@
-import { Sparkles, Play } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, Sparkles } from "lucide-react";
 
+/** Featured mode at the top of Explore. */
 const ExploreHero = () => {
   return (
-    <section className="px-8 z-0">
-      <Link href="/learning-modes/roleplays" className="group block">
-        <div className="relative h-[450px] rounded-[2.5rem] bg-slate-100 overflow-hidden border border-gray-200 shadow-2xl shadow-indigo-900/10 transition-all">
-          <img
-            src="/Images/roleplay.webp"
-            alt="Fearless Negotiations"
-            className="opacity-90 brightness-90 group-hover:scale-105 group-hover:opacity-100 transition-all duration-700 object-cover w-full h-full"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-900/20 to-transparent" />
+    <section className="px-4 sm:px-6 lg:px-8">
+      <Link
+        href="/learning-modes/roleplays"
+        className="group block text-decoration-none relative isolate overflow-hidden rounded-3xl bg-slate-900"
+      >
+        <Image
+          src="/Images/roleplay.webp"
+          alt=""
+          fill
+          sizes="(max-width: 950px) 100vw, 1000px"
+          className="object-cover object-[75%_center] -z-10 group-hover:scale-105 transition-transform duration-700"
+        />
+        {/* Dark gradient keeps the text readable on any part of the photo. */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t sm:bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-slate-950/10" />
 
-          <div className="absolute inset-0 flex flex-col justify-center px-8 md:px-16 gap-6 z-10">
-            <div className="flex items-center gap-2 bg-indigo-500/30 backdrop-blur-md border border-indigo-200/20 px-3 py-1 rounded-full text-[10px] font-semibold tracking-widest text-white uppercase w-fit">
-              <Sparkles size={12} className="text-amber-400" /> Current Highlight
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-3xl md:text-5xl font-bold text-white leading-tight">
-                Immersive <br />
-                <span className="text-brand italic">Roleplay</span>
-              </h2>
-              <p className="text-slate-300 text-xs md:text-sm font-semibold uppercase tracking-widest max-w-sm">
-                Step into real-world scenarios and master conversational English naturally.
-              </p>
-            </div>
-
-            <button className="bg-white text-slate-900 px-6 py-3 rounded-2xl font-semibold text-xs uppercase tracking-widest flex items-center gap-3 w-fit transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 shadow-xl">
-              Start Scenario <Play size={12} fill="currentColor" />
-            </button>
+        <div className="min-h-[260px] sm:min-h-[340px] p-5 sm:p-10 flex flex-col justify-end sm:justify-center gap-4 max-w-xl">
+          <span className="inline-flex items-center gap-1.5 w-fit px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm text-white text-[11px] font-bold uppercase tracking-wider">
+            <Sparkles size={12} className="text-amber-300" aria-hidden /> Featured
+          </span>
+          <div className="flex flex-col gap-1.5">
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-white leading-tight tracking-tight">
+              Immersive <span className="text-indigo-300">Roleplay</span>
+            </h2>
+            <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+              Step into real-world scenarios and practise conversational English naturally.
+            </p>
           </div>
+          <span className="inline-flex items-center gap-2 w-fit h-11 px-5 rounded-2xl bg-white text-ink text-sm font-bold group-hover:gap-3 transition-all">
+            Start a scenario <ArrowRight size={16} aria-hidden />
+          </span>
         </div>
       </Link>
     </section>

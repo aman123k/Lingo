@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import Sidebar from "@/components/layout/Sidebar";
 import ExploreHeader from "./_components/ExploreHeader";
 import CategoryChips from "./_components/CategoryChips";
@@ -11,6 +12,7 @@ import { GET_USER_COMMON } from "@/lib/queryKeys";
 import Loader from "@/components/ui/Loader";
 import useAuthentication from "@/hooks/useAuth";
 import { useStore } from "@/store/appStore";
+import { isKnownFreeUser } from "@/lib/plan";
 import SubscriptionModal from "@/components/subscription/SubscriptionModal";
 
 function Explore() {
@@ -18,7 +20,7 @@ function Explore() {
   const setSubscriptionModalOpen = useStore((state) => state.setSubscriptionModalOpen);
   const setGuestUpgradeModalOpen = useStore((state) => state.setGuestUpgradeModalOpen);
   const isGuest = Boolean(userData?.isGuest);
-  const isFree = !userData || userData.subscriptionPlan === "free" || isGuest;
+  const isFree = isKnownFreeUser(userData);
   const handleLockedClick = () => {
     if (isGuest) {
       setGuestUpgradeModalOpen(true);
@@ -130,7 +132,7 @@ function Explore() {
       <section className="flex max-[950px]:flex-col h-[100dvh]">
         <Sidebar />
         <section
-          className={`h-[100dvh] overflow-scroll no-scrollbar max-[850px]:pb-36 flex-1 bg-white md:bg-surface`}
+          className={`h-[100dvh] overflow-y-auto no-scrollbar pt-app-top pb-app-bottom flex-1 bg-surface`}
         >
           <div className="sticky top-0 z-30 bg-surface/95 backdrop-blur-md">
             <ExploreHeader searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
@@ -140,7 +142,7 @@ function Explore() {
             />
           </div>
 
-          <div className="flex flex-col gap-10">
+          <div className="flex flex-col gap-8 pt-5">
             {searchQuery === "" && selectedCategory === "All" && <ExploreHero />}
 
             {isLoaingAll ? (
@@ -148,7 +150,7 @@ function Explore() {
                 <Loader />
               </div>
             ) : (
-              <div className="px-8 pb-12 flex flex-col gap-12">
+              <div className="px-4 sm:px-6 lg:px-8 flex flex-col gap-10">
                 {/* Specialized AI Tutors */}
                 {(selectedCategory === "All" ||
                   selectedCategory === "Business English" ||
@@ -156,19 +158,19 @@ function Explore() {
                   selectedCategory === "Grammar" ||
                   selectedCategory === "Interview Prep") &&
                   specialModes.length > 0 && (
-                    <section className="flex flex-col gap-6">
-                      <header className="flex justify-between items-end">
-                        <div className="flex flex-col gap-1">
-                          <h3 className="text-2xl font-bold text-ink font-nunito-sans">
+                    <section className="flex flex-col gap-4">
+                      <header className="flex justify-between items-end gap-4">
+                        <div className="flex flex-col gap-1 min-w-0">
+                          <h3 className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
                             Specialized AI Tutors
                           </h3>
-                          <p className="text-gray-400 font-medium">
+                          <p className="text-sm text-muted">
                             Focus on professional communication, word games, or collaborative
                             writing.
                           </p>
                         </div>
                       </header>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
                         {specialModes.map((m) => (
                           <FeatureCard
                             key={m.id}
@@ -189,19 +191,24 @@ function Explore() {
                 {/* Popular Characters */}
                 {(selectedCategory === "All" || selectedCategory === "Characters") &&
                   filteredCharacters.length > 0 && (
-                    <section className="flex flex-col gap-6">
-                      <header className="flex justify-between items-end">
-                        <div className="flex flex-col gap-1">
-                          <h3 className="text-2xl font-bold text-ink">Popular Characters</h3>
-                          <p className="text-gray-400">
+                    <section className="flex flex-col gap-4">
+                      <header className="flex justify-between items-end gap-4">
+                        <div className="flex flex-col gap-1 min-w-0">
+                          <h3 className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
+                            Popular Characters
+                          </h3>
+                          <p className="text-sm text-muted">
                             Chat with idols, historical icons, and fictional friends.
                           </p>
                         </div>
-                        <button className="text-brand font-bold text-sm hover:underline">
+                        <Link
+                          href="/learning-modes/characters"
+                          className="shrink-0 whitespace-nowrap text-brand font-bold text-sm hover:underline text-decoration-none py-1"
+                        >
                           See all
-                        </button>
+                        </Link>
                       </header>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
                         {filteredCharacters.slice(4, 8).map((char: cardGridInterface) => (
                           <FeatureCard
                             key={char._id}
@@ -224,19 +231,24 @@ function Explore() {
                   selectedCategory === "Roleplay" ||
                   selectedCategory === "Daily Scenarios") &&
                   filteredRoleplays.length > 0 && (
-                    <section className="flex flex-col gap-6">
-                      <header className="flex justify-between items-end">
-                        <div className="flex flex-col gap-1">
-                          <h3 className="text-2xl font-bold text-ink">Realistic Roleplays</h3>
-                          <p className="text-gray-400">
+                    <section className="flex flex-col gap-4">
+                      <header className="flex justify-between items-end gap-4">
+                        <div className="flex flex-col gap-1 min-w-0">
+                          <h3 className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
+                            Realistic Roleplays
+                          </h3>
+                          <p className="text-sm text-muted">
                             Practice real-world situations like ordering coffee or interviews.
                           </p>
                         </div>
-                        <button className="text-brand font-bold text-sm hover:underline">
+                        <Link
+                          href="/learning-modes/roleplays"
+                          className="shrink-0 whitespace-nowrap text-brand font-bold text-sm hover:underline text-decoration-none py-1"
+                        >
                           See all
-                        </button>
+                        </Link>
                       </header>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
                         {filteredRoleplays.slice(0, 4).map((rp: cardGridInterface) => (
                           <FeatureCard
                             key={rp._id}
@@ -257,19 +269,24 @@ function Explore() {
                 {/* Debates */}
                 {(selectedCategory === "All" || selectedCategory === "Debates") &&
                   filteredDebates.length > 0 && (
-                    <section className="flex flex-col gap-6">
-                      <header className="flex justify-between items-end">
-                        <div className="flex flex-col gap-1">
-                          <h3 className="text-2xl font-bold text-ink">Intellectual Debates</h3>
-                          <p className="text-gray-400">
+                    <section className="flex flex-col gap-4">
+                      <header className="flex justify-between items-end gap-4">
+                        <div className="flex flex-col gap-1 min-w-0">
+                          <h3 className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
+                            Intellectual Debates
+                          </h3>
+                          <p className="text-sm text-muted">
                             Argue for your point of view against AI logic.
                           </p>
                         </div>
-                        <button className="text-brand font-bold text-sm hover:underline">
+                        <Link
+                          href="/learning-modes/debates"
+                          className="shrink-0 whitespace-nowrap text-brand font-bold text-sm hover:underline text-decoration-none py-1"
+                        >
                           See all
-                        </button>
+                        </Link>
                       </header>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
                         {filteredDebates.slice(0, 4).map((db: cardGridInterface) => (
                           <FeatureCard
                             key={db._id}
@@ -293,21 +310,24 @@ function Explore() {
                   selectedCategory === "Daily Scenarios" ||
                   selectedCategory === "Roleplay") &&
                   filteredTravels.length > 0 && (
-                    <section className="flex flex-col gap-6">
-                      <header className="flex justify-between items-end">
-                        <div className="flex flex-col gap-1">
-                          <h3 className="text-2xl font-bold text-ink font-nunito-sans">
+                    <section className="flex flex-col gap-4">
+                      <header className="flex justify-between items-end gap-4">
+                        <div className="flex flex-col gap-1 min-w-0">
+                          <h3 className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
                             Travel Survival Scenarios
                           </h3>
-                          <p className="text-gray-400 font-medium">
+                          <p className="text-sm text-muted">
                             Navigate emergency situations and build traveler fluency.
                           </p>
                         </div>
-                        <button className="text-brand font-bold text-sm hover:underline bg-transparent border-none outline-none cursor-pointer">
+                        <Link
+                          href="/learning-modes/travels"
+                          className="shrink-0 whitespace-nowrap text-brand font-bold text-sm hover:underline text-decoration-none py-1"
+                        >
                           See all
-                        </button>
+                        </Link>
                       </header>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
                         {filteredTravels.slice(0, 4).map((tr: cardGridInterface) => (
                           <FeatureCard
                             key={tr._id}

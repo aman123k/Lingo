@@ -19,7 +19,7 @@ function Travels() {
 
   return (
     <section className=" bg-surface max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
-      <section className="flex max-[950px]:flex-col">
+      <section className="flex max-[950px]:flex-col max-[950px]:pt-[var(--app-top)] max-[950px]:pb-[calc(var(--app-bottom)+1.5rem)]">
         <Sidebar />
         <div className=" bg-brand px-4 py-2.5 text-white font-nunito-sans max-[950px]:block hidden">
           Simulate critical travel emergencies, learn vocabulary, and survive scenarios confidently

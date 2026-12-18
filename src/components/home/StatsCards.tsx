@@ -7,52 +7,53 @@ interface StatsCardsProps {
   xp?: number;
 }
 
-const StatsCards: React.FC<StatsCardsProps> = ({
-  streak = 12,
-  level = "Intermediate",
-  xp = 2450,
-}) => {
+const formatLevel = (level?: string) =>
+  level ? level.charAt(0).toUpperCase() + level.slice(1) : "Beginner";
+
+/** Streak, level and XP. Three compact tiles in one row on phones, wider tiles on desktop. */
+const StatsCards: React.FC<StatsCardsProps> = ({ streak = 0, level, xp = 0 }) => {
+  const stats = [
+    {
+      label: "Day streak",
+      value: `${streak} ${streak === 1 ? "day" : "days"}`,
+      icon: Flame,
+      tint: "bg-orange-50 text-orange-500",
+    },
+    {
+      label: "Level",
+      value: formatLevel(level),
+      icon: Star,
+      tint: "bg-indigo-50 text-brand",
+    },
+    {
+      label: "Total XP",
+      value: xp.toLocaleString(),
+      icon: Zap,
+      tint: "bg-emerald-50 text-emerald-600",
+    },
+  ];
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 px-4 pt-6">
-      {/* Streak Card */}
-      <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4 hover:-translate-y-1 transition-transform duration-300">
-        <div className="w-12 h-12 rounded-xl bg-orange-100 text-orange-500 flex items-center justify-center shadow-inner">
-          <Flame size={24} />
-        </div>
-        <div>
-          <p className="text-gray-400 font-semibold text-[10px] uppercase tracking-widest">
-            Current Streak
-          </p>
-          <h4 className="text-xl font-bold text-slate-800 tracking-tight">{streak} Days</h4>
-        </div>
-      </div>
-
-      {/* Level Card */}
-      <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4 hover:-translate-y-1 transition-transform duration-300">
-        <div className="w-12 h-12 rounded-xl bg-indigo-100 text-brand flex items-center justify-center shadow-inner">
-          <Star size={24} />
-        </div>
-        <div>
-          <p className="text-gray-400 font-semibold text-[10px] uppercase tracking-widest">
-            Fluency Level
-          </p>
-          <h4 className="text-xl font-bold text-slate-800 tracking-tight">{level}</h4>
-        </div>
-      </div>
-
-      {/* XP Card */}
-      <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4 hover:-translate-y-1 transition-transform duration-300">
-        <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-500 flex items-center justify-center shadow-inner">
-          <Zap size={24} />
-        </div>
-        <div>
-          <p className="text-gray-400 font-semibold text-[10px] uppercase tracking-widest">
-            Total XP
-          </p>
-          <h4 className="text-xl font-bold text-slate-800 tracking-tight">{xp}</h4>
-        </div>
-      </div>
-    </div>
+    <ul className="grid grid-cols-3 gap-3 sm:gap-4 list-none p-0 m-0">
+      {stats.map(({ label, value, icon: Icon, tint }) => (
+        <li
+          key={label}
+          className="bg-white rounded-2xl border border-line p-3 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 min-w-0"
+        >
+          <span
+            className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${tint}`}
+          >
+            <Icon className="w-[18px] h-[18px] sm:w-6 sm:h-6" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="text-base sm:text-xl font-extrabold text-ink tracking-tight truncate">
+              {value}
+            </p>
+            <p className="text-[11px] sm:text-xs font-semibold text-muted truncate">{label}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 };
 

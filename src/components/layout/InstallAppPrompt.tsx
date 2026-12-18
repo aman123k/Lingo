@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import useAuthentication from "@/hooks/useAuth";
+import { hasMobileBars } from "@/lib/mobileBars";
 import {
   BeforeInstallPromptEvent,
   subscribeInstallPrompt,
@@ -11,9 +13,11 @@ import {
 
 const DISMISS_KEY = "lingo_install_dismissed_at";
 const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+// Shown only on pages with the mobile tab bar (it sits just above it); in chats it would cover the message box.
 
 export default function InstallAppPrompt() {
   const { userData } = useAuthentication();
+  const pathname = usePathname();
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIosSafari, setIsIosSafari] = useState(false);
   const [isInAppBrowser, setIsInAppBrowser] = useState(false);
@@ -39,7 +43,8 @@ export default function InstallAppPrompt() {
 
     const ua = navigator.userAgent;
     const isIpadOs = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-    const isIos = (/iPad|iPhone|iPod/.test(ua) || isIpadOs) && !(window as { MSStream?: unknown }).MSStream;
+    const isIos =
+      (/iPad|iPhone|iPod/.test(ua) || isIpadOs) && !(window as { MSStream?: unknown }).MSStream;
     const inApp = /FBAN|FBAV|Instagram|Line|Twitter|WhatsApp/i.test(ua);
     const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
 
@@ -57,7 +62,7 @@ export default function InstallAppPrompt() {
     setEligible(visits >= 2 || msgs >= 3);
   }, [userData]);
 
-  if (isStandalone || dismissed || !userData || !eligible) {
+  if (isStandalone || dismissed || !userData || !eligible || !hasMobileBars(pathname)) {
     return null;
   }
 
@@ -81,65 +86,73 @@ export default function InstallAppPrompt() {
     <aside
       role="region"
       aria-label="Install Lingo"
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md bg-white border border-line rounded-2xl shadow-xl p-4 flex items-center justify-between gap-3"
+      className="fixed z-50 bottom-app-bottom left-3 right-3 min-[950px]:left-auto min-[950px]:right-6 min-[950px]:bottom-6 min-[950px]:w-[380px] bg-white border border-line rounded-2xl shadow-2xl shadow-indigo-950/15 p-4 flex flex-col gap-3"
     >
-      <div className="flex items-center gap-3 min-w-0">
-        <img src="/icons/icon-96.png" alt="Lingo icon" className="w-10 h-10 rounded-xl shrink-0" />
-        <div className="min-w-0">
+      <div className="flex items-start gap-3">
+        <img src="/icons/icon-96.png" alt="" className="w-11 h-11 rounded-xl shrink-0" />
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-bold text-ink leading-snug">Install the Lingo app</p>
           {promptEvent ? (
-            <p className="text-xs sm:text-sm font-semibold text-ink leading-snug">
-              Install Lingo — practise anytime from your home screen
+            <p className="text-xs text-muted leading-snug mt-0.5">
+              Practise anytime from your home screen. It&apos;s quick and free.
             </p>
           ) : isInAppBrowser ? (
-            <p className="text-xs sm:text-sm font-semibold text-ink leading-snug">
-              Open in Safari to install Lingo on your home screen
+            <p className="text-xs text-muted leading-snug mt-0.5">
+              Open this page in Safari, then add it to your home screen.
             </p>
           ) : (
-            <p className="text-xs sm:text-sm font-semibold text-ink leading-snug flex items-center gap-1 flex-wrap">
-              <span>Tap the Share icon</span>
+            <p className="text-xs text-muted leading-snug mt-0.5">
+              Tap{" "}
               <svg
-                width="16"
-                height="16"
+                width="14"
+                height="14"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="#1c398e"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                aria-hidden
-                className="inline shrink-0"
+                aria-label="Share"
+                role="img"
+                className="inline -mt-0.5"
               >
                 <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
                 <polyline points="16 6 12 2 8 6" />
                 <line x1="12" y1="2" x2="12" y2="15" />
-              </svg>
-              <span>then &lsquo;Add to Home Screen&rsquo;</span>
+              </svg>{" "}
+              in Safari, then &lsquo;Add to Home Screen&rsquo;.
             </p>
           )}
         </div>
-      </div>
-
-      <div className="flex items-center gap-1.5 shrink-0">
-        {promptEvent && (
-          <button
-            type="button"
-            onClick={() => void handleInstall()}
-            aria-label="Install Lingo app"
-            className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold flex items-center gap-1 outline-none border-0 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" aria-hidden />
-            Install
-          </button>
-        )}
         <button
           type="button"
           onClick={handleDismiss}
           aria-label="Dismiss install prompt"
-          className="p-1.5 rounded-lg text-muted hover:text-ink outline-none border-0 bg-transparent cursor-pointer"
+          className="-mt-1 -mr-1 w-9 h-9 flex items-center justify-center rounded-full text-muted hover:text-ink hover:bg-surface-soft outline-none border-0 bg-transparent cursor-pointer shrink-0"
         >
           <X className="w-4 h-4" aria-hidden />
         </button>
       </div>
+
+      {promptEvent && (
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={handleDismiss}
+            className="flex-1 h-10 rounded-xl bg-surface-soft text-ink text-sm font-semibold outline-none border-0 cursor-pointer"
+          >
+            Not now
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleInstall()}
+            className="flex-1 h-10 rounded-xl bg-primary text-white text-sm font-bold flex items-center justify-center gap-1.5 outline-none border-0 cursor-pointer"
+          >
+            <Download className="w-4 h-4" aria-hidden />
+            Install
+          </button>
+        </div>
+      )}
     </aside>
   );
 }

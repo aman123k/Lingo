@@ -21,10 +21,28 @@
   --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+/*
+ * Height of the fixed mobile top bar and bottom tab bar (see Sidebar.tsx), notch areas included.
+ * They are 0 on desktop, where the side menu is shown instead. Pages that show the mobile bars
+ * pad their scroll area with .pt-app-top / .pb-app-bottom so nothing hides underneath them.
+ */
+:root {
+  --app-top: 0px;
+  --app-bottom: 0px;
+}
+@media (max-width: 949.98px) {
+  :root {
+    --app-top: calc(3.5rem + env(safe-area-inset-top) + var(--guest-banner, 0px));
+    --app-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
 html,
 body {
   padding: 0;
   margin: 0;
+  /* Fixed bars and the guest banner change the top padding after load; keep the page where it is. */
+  overflow-anchor: none;
   box-sizing: border-box;
   overflow-x: hidden;
 }
@@ -71,6 +89,18 @@ body {
   .font-roboto,
   .font-poppins {
     font-family: var(--font-nunito-sans), sans-serif;
+  }
+
+  .pt-app-top {
+    padding-top: var(--app-top);
+    /* The top padding grows when the guest banner appears; don't let the browser scroll to compensate. */
+    overflow-anchor: none;
+  }
+  .pb-app-bottom {
+    padding-bottom: calc(var(--app-bottom) + 1.5rem);
+  }
+  .bottom-app-bottom {
+    bottom: calc(var(--app-bottom) + 0.75rem);
   }
 
   .no-scrollbar::-webkit-scrollbar {

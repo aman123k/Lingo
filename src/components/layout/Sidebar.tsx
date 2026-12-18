@@ -48,6 +48,13 @@ function Sidebar() {
     { name: "Progress", href: "/progress", icon: TrendingUp },
   ];
 
+  const mobileTabs = [
+    { name: "Home", href: "/", icon: Home },
+    { name: "Practice", href: "/learning-modes/chat", icon: MessageSquare },
+    { name: "Explore", href: "/explore", icon: Compass },
+    { name: "Progress", href: "/progress", icon: TrendingUp },
+  ];
+
   const learningModes = [
     { name: "Chat", href: "/learning-modes/chat", icon: MessageSquare },
     {
@@ -355,32 +362,63 @@ function Sidebar() {
         </div>
       </aside>
 
-      {/* Mobile sidebar */}
-      <nav className="min-[950px]:hidden z-50 fixed top-0 left-0 right-0 pt-[env(safe-area-inset-top)] bg-white/80 backdrop-blur-md border-b border-gray-100">
-        <div className="flex items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/Images/logo-blue.svg" alt="logo" width={28} height={28} />
-            <span className="text-lg font-bold text-slate-900 tracking-tight">Lingo</span>
+      {/* Mobile top bar: height must match --app-top in globals.css */}
+      <nav
+        aria-label="Top"
+        className="min-[950px]:hidden z-50 fixed top-0 left-0 right-0 pt-[env(safe-area-inset-top)] bg-white/90 backdrop-blur-md border-b border-line"
+      >
+        <div className="h-14 flex items-center justify-between px-4">
+          <Link href="/" className="flex items-center gap-2 text-decoration-none">
+            <Image src="/Images/logo-blue.svg" alt="" width={28} height={28} />
+            <span className="text-lg font-bold text-ink tracking-tight">Lingo</span>
           </Link>
-          <Link href="/account">
-            <RiAccountCircleFill size={30} className="text-brand" />
-          </Link>
+          <div className="flex items-center gap-2">
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={() => void triggerInstallPrompt()}
+                className="h-9 px-3 rounded-full bg-surface-soft text-primary text-xs font-bold flex items-center gap-1.5 border-0 outline-none cursor-pointer"
+              >
+                <Download size={14} aria-hidden />
+                Install
+              </button>
+            )}
+            <Link
+              href="/account"
+              aria-label="My account"
+              className="w-10 h-10 flex items-center justify-center rounded-full"
+            >
+              <RiAccountCircleFill size={30} className="text-brand" />
+            </Link>
+          </div>
         </div>
       </nav>
 
-      {/* Navigation bottom bar for mobile */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-gray-100 px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] min-[950px]:hidden z-50">
-        <div className="flex justify-around items-center">
-          {menuItems.map((item) => {
-            const isActive = pathname === item.href;
+      {/* Mobile bottom tab bar: height must match --app-bottom in globals.css */}
+      <nav
+        aria-label="Main"
+        className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-line pb-[env(safe-area-inset-bottom)] min-[950px]:hidden z-40"
+      >
+        <div className="h-16 grid grid-cols-4">
+          {mobileTabs.map((item) => {
+            const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
-              <Link key={item.name} href={item.href} className="text-decoration-none">
+              <Link
+                key={item.name}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className="text-decoration-none flex items-center justify-center"
+              >
                 <div
                   className={`flex flex-col items-center gap-1 transition-colors ${isActive ? "text-brand" : "text-slate-400"}`}
                 >
-                  <item.icon size={20} className={isActive ? "stroke-[2.5px]" : ""} />
-                  <span className="text-[10px] font-semibold uppercase tracking-widest">
-                    {item.name === "Dashboard" ? "Home" : item.name}
+                  <span
+                    className={`h-7 w-12 rounded-full flex items-center justify-center transition-colors ${isActive ? "bg-brand/10" : ""}`}
+                  >
+                    <item.icon size={20} className={isActive ? "stroke-[2.5px]" : ""} />
+                  </span>
+                  <span className={`text-[11px] ${isActive ? "font-bold" : "font-semibold"}`}>
+                    {item.name}
                   </span>
                 </div>
               </Link>
