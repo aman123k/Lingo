@@ -237,11 +237,13 @@ export async function speakMessage({
   text,
   voice,
   voiceKey,
+  slow = false,
 }: {
   id?: string;
   text: string;
   voice?: string;
   voiceKey?: string;
+  slow?: boolean;
 }): Promise<void> {
   if (typeof window === "undefined") return;
   if (!getTtsStatus()) return;
@@ -264,7 +266,8 @@ export async function speakMessage({
   }
 
   const resolvedVoiceKey = voiceKey || "default";
-  const cacheKey = `${id}|${resolvedVoiceKey}`;
+  const slowSuffix = slow ? "|slow" : "";
+  const cacheKey = `${id}|${resolvedVoiceKey}${slowSuffix}`;
   let objectUrl = audioUrlCache.get(cacheKey);
   if (!objectUrl) {
     const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
@@ -274,7 +277,7 @@ export async function speakMessage({
 
     try {
       const res = await fetch(
-        `${apiBase}/api/tts?messageId=${encodeURIComponent(id)}&v=${encodeURIComponent(resolvedVoiceKey)}`,
+        `${apiBase}/api/tts?messageId=${encodeURIComponent(id)}&v=${encodeURIComponent(resolvedVoiceKey)}${slow ? "&slow=1" : ""}`,
         {
           credentials: "include",
           signal: controller.signal,
@@ -292,7 +295,7 @@ export async function speakMessage({
 
       objectUrl = URL.createObjectURL(blob);
       cacheObjectUrl(cacheKey, objectUrl);
-      cacheObjectUrl(`${id}|${headerKey}`, objectUrl);
+      cacheObjectUrl(`${id}|${headerKey}${slowSuffix}`, objectUrl);
       if (headerVoice) {
         audio.dataset.lastVoice = headerVoice;
       }
@@ -374,6 +377,53 @@ export async function playVoicePreview(voiceId: string): Promise<void> {
   audio.src = objectUrl;
   audio.currentTime = 0;
   await audio.play();
+}
+
+const playCachedTtsUrl = async (cacheKey: string, url: string): Promise<void> => {
+  if (typeof window === "undefined") return;
+  attachUnlockListeners();
+  stopSpeaking();
+  const playSeq = activePlaySeq;
+  const audio = getSharedAudio();
+  if (!audio) return;
+
+  let objectUrl = audioUrlCache.get(cacheKey);
+  if (!objectUrl) {
+    const controller = new AbortController();
+    activeAbortController = controller;
+    const res = await fetch(url, { credentials: "include", signal: controller.signal });
+    if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
+    const blob = await res.blob();
+    if (playSeq !== activePlaySeq) return;
+    objectUrl = URL.createObjectURL(blob);
+    cacheObjectUrl(cacheKey, objectUrl);
+  }
+  if (playSeq !== activePlaySeq) return;
+  audio.volume = 1;
+  audio.src = objectUrl;
+  audio.currentTime = 0;
+  await audio.play();
+};
+
+/** Plays a "Say it better" variant from `/api/tts/rephrase`. */
+export async function playRephraseAudio(
+  chatId: string,
+  variant: "natural" | "casual" | "formal"
+): Promise<void> {
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+  await playCachedTtsUrl(
+    `rephrase|${chatId}|${variant}`,
+    `${apiBase}/api/tts/rephrase?chatId=${encodeURIComponent(chatId)}&variant=${variant}`
+  );
+}
+
+/** Plays the Word of the Day audio from `/api/tts/word`. */
+export async function playWordOfDayAudio(date: string): Promise<void> {
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+  await playCachedTtsUrl(
+    `wod|${date}`,
+    `${apiBase}/api/tts/word?date=${encodeURIComponent(date)}`
+  );
 }
 
 const spokenMessageIds = new Set<string>();

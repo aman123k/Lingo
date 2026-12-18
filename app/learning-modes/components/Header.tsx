@@ -12,7 +12,7 @@ import { stopSpeaking } from "../voice/speak";
 import toast from "react-hot-toast";
 import GeneralAvatar from "@/app/UIKIT/GeneralAvatar";
 import useGetAPIRequest from "@/app/hooks/useGetAPIRequest";
-import { Trash2, History, Compass, Volume2, VolumeX, MessageSquarePlus, BookOpen } from "lucide-react";
+import { Trash2, History, Compass, Volume2, VolumeX, MessageSquarePlus, BookOpen, Flame } from "lucide-react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -59,6 +59,15 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
   );
 
   const sessions = sessionsResponse?.data || [];
+
+  const { data: xpResponse } = useGetAPIRequest<{
+    xpTotal: number;
+    today: number;
+    dailyGoal: number;
+    streak: { current: number; longest: number };
+  }>("/api/progress/xp", ["xp-progress"], 1000 * 60);
+
+  const currentStreak = xpResponse?.data?.streak?.current ?? 0;
 
   useEffect(() => {
     const stored: string = localStorage.getItem("ttsEnabled") ?? "true";
@@ -201,6 +210,14 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
             <h3 className=" text-[20px]">{tutorName}</h3>
           </div>
           <div className=" flex items-center gap-6 pr-4">
+            <div
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-soft text-xs font-bold text-ink"
+              aria-label={`Current streak ${currentStreak} days`}
+              title={`Current streak: ${currentStreak} day(s)`}
+            >
+              <Flame size={15} className="text-warning" aria-hidden />
+              <span>{currentStreak}</span>
+            </div>
             <div onClick={handleClick}>
               {isSpeakerOn ? (
                 <HiSpeakerWave size={24} className=" cursor-pointer" />

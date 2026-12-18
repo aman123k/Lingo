@@ -5,7 +5,9 @@ import "regenerator-runtime/runtime";
 import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { BsSend } from "react-icons/bs";
-import { LuMic, LuSquare } from "react-icons/lu";
+import { LuMic, LuSquare, LuLightbulb } from "react-icons/lu";
+import { Loader2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useStore } from "@/app/store/store";
 import usePostMessageRequest from "../hooks/usePostMessage";
 import Lottie from "lottie-react";
@@ -17,15 +19,21 @@ const MAX_MESSAGE_LENGTH = 1000; // same limit as the server
 
 function Footer({ path }: { path: string }) {
   const [message, setMessage] = useState("");
+  const [hints, setHints] = useState<string[]>([]);
+  const [isLoadingHints, setIsLoadingHints] = useState(false);
+  const queryClient = useQueryClient();
   const {
     setUserMessage,
     updateMessage,
     removeMessage,
     setAwaitingReply,
+    setStreamingText,
+    appendStreamingText,
     isAwaitingReply,
     usage,
     setUsage,
     setSubscriptionModalOpen,
+    setGuestUpgradeModalOpen,
   } = useStore();
 
   const { mutateAsync } = usePostMessageRequest();
@@ -67,17 +75,19 @@ function Footer({ path }: { path: string }) {
 
     const searchParams = new URLSearchParams(window.location.search);
     const chatSessionId = searchParams.get("sessionId") || undefined;
+    setHints([]);
+    setStreamingText("");
 
-    try {
-      const response = await mutateAsync({
-        path,
-        data: { message: text, chatSessionId },
-      });
-
+    const handleFinalResponse = (response: {
+      status?: boolean;
+      usage?: { used: number; limit: number | null; remaining: number | null; plan: string };
+      userMessage?: { _id?: string };
+      reply?: { _id?: string; content: string; voice?: string; voiceKey?: string };
+      xp?: { dailyGoalHit?: boolean } | null;
+    } | null) => {
       if (response?.usage) setUsage(response.usage);
 
       if (response?.status && response?.reply?.content) {
-        // Swap the temporary id for the saved one so grammar feedback works straight away.
         if (response.userMessage?._id) {
           updateMessage(tempId, { _id: response.userMessage._id });
         }
@@ -95,12 +105,98 @@ function Footer({ path }: { path: string }) {
           voice: response.reply.voice,
           voiceKey: response.reply.voiceKey,
         });
+        queryClient.invalidateQueries({ queryKey: ["xp-progress"] });
+        if (response.xp?.dailyGoalHit) {
+          const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+          toast.success(
+            reduced
+              ? "Daily goal reached! +20 XP"
+              : "🎉 Daily goal reached! +20 XP",
+            { duration: 4000 }
+          );
+        }
       } else {
-        // Not saved on the server: take it back out of the chat and restore the text.
         removeMessage(tempId);
         setMessage(text);
       }
+    };
+
+    try {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+      let receivedFirstToken = false;
+      let handledViaStream = false;
+
+      try {
+        const res = await fetch(`${apiBase}${path}?stream=1`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, chatSessionId }),
+        });
+
+        const contentType = res.headers.get("Content-Type") || "";
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => null);
+          if (res.status === 403 || errJson?.isLimitReached) {
+            const plan = errJson?.plan ?? errJson?.usage?.plan;
+            if (plan === "guest") setGuestUpgradeModalOpen(true);
+            else setSubscriptionModalOpen(true);
+          }
+          toast.error(errJson?.message || "An error occurred");
+          handleFinalResponse(errJson);
+          handledViaStream = true;
+        } else if (contentType.includes("text/event-stream") && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            const events = buffer.split("\n\n");
+            buffer = events.pop() || "";
+
+            for (const block of events) {
+              if (!block.trim() || block.startsWith(":")) continue;
+              const eventMatch = block.match(/^event:\s*(.+)$/m);
+              const dataMatch = block.match(/^data:\s*(.+)$/m);
+              if (!dataMatch) continue;
+              const eventName = eventMatch?.[1]?.trim() || "message";
+              const parsed = JSON.parse(dataMatch[1]!);
+
+              if (eventName === "token" && parsed?.t) {
+                receivedFirstToken = true;
+                appendStreamingText(parsed.t);
+              } else if (eventName === "done") {
+                setStreamingText("");
+                handleFinalResponse(parsed);
+                handledViaStream = true;
+              } else if (eventName === "error") {
+                throw new Error(parsed?.message || "Stream error");
+              }
+            }
+          }
+        }
+      } catch (streamErr) {
+        if (receivedFirstToken) {
+          toast.error(
+            streamErr instanceof Error ? streamErr.message : "Stream interrupted"
+          );
+          handledViaStream = true;
+        }
+      }
+
+      if (!handledViaStream) {
+        const response = await mutateAsync({
+          path,
+          data: { message: text, chatSessionId },
+        });
+        handleFinalResponse(response);
+      }
     } finally {
+      setStreamingText("");
       sendingRef.current = false;
       setAwaitingReply(false);
     }
@@ -139,12 +235,81 @@ function Footer({ path }: { path: string }) {
     }
   }, [listening, transcript]);
 
+  const handleFetchHints = async () => {
+    if (isLoadingHints) return;
+    setIsLoadingHints(true);
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const mode = sp.get("mode") || (path.includes("character") ? "character" : path.includes("debate") ? "debate" : path.includes("roleplay") ? "roleplay" : path.includes("travel") ? "travel" : "chat");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/hints`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode,
+          chatSessionId: sp.get("sessionId") || undefined,
+          characterId: sp.get("characterId") || undefined,
+          debateId: sp.get("debateId") || undefined,
+          roleplayId: sp.get("roleplayId") || undefined,
+          travelId: sp.get("travelId") || undefined,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.status === 403 && json?.isLimitReached) {
+        if ((json.plan ?? json.usage?.plan) === "guest") setGuestUpgradeModalOpen(true);
+        else setSubscriptionModalOpen(true);
+        toast.error(json.message || "Hint limit reached");
+        return;
+      }
+      if (!res.ok || !json?.status) {
+        toast.error(json?.message || "Could not load hints");
+        return;
+      }
+      setHints(json.data?.suggestions || []);
+    } catch {
+      toast.error("Could not load hints");
+    } finally {
+      setIsLoadingHints(false);
+    }
+  };
+
   return (
     <section className="max-[950px]:pt-4 flex flex-col gap-1.5">
+      {hints.length > 0 && (
+        <div className="flex flex-wrap gap-2 pb-1" role="region" aria-label="Reply suggestions">
+          {hints.map((hint, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                setMessage(hint);
+                setHints([]);
+              }}
+              className="text-left text-xs font-medium bg-surface-soft text-ink hover:bg-line px-3 py-1.5 rounded-full outline-none border-0 cursor-pointer"
+            >
+              {hint}
+            </button>
+          ))}
+        </div>
+      )}
       <form
         onSubmit={handleSendMessage}
         className="bg-white max-[950px]:bg-surface-soft rounded-xl w-full flex items-center"
       >
+        <button
+          type="button"
+          onClick={() => void handleFetchHints()}
+          disabled={isLoadingHints || isAwaitingReply}
+          aria-label="Get reply hints"
+          title="Get reply hints"
+          className="ml-3 p-2 rounded-xl text-primary hover:bg-surface-soft outline-none border-0 bg-transparent cursor-pointer disabled:opacity-50 shrink-0"
+        >
+          {isLoadingHints ? (
+            <Loader2 className="w-5 h-5 animate-spin" aria-hidden />
+          ) : (
+            <LuLightbulb className="w-5 h-5" aria-hidden />
+          )}
+        </button>
         {!listening && (
           <>
             <label htmlFor="chat-message" className="sr-only">

@@ -6,16 +6,23 @@ import FeatureCard from "./components/FeatureCard";
 import DashboardHeader from "./components/DashboardHeader";
 import StatsCards from "./components/StatsCards";
 import HomeHero from "./components/HomeHero";
+import WordOfDayCard from "./components/WordOfDayCard";
 import { useStore } from "./store/store";
-import SubscriptionModal from "./components/SubscriptionModal";
+import useGetAPIRequest from "./hooks/useGetAPIRequest";
 
 export default function Home() {
   const { userData } = useAuthentication();
+  const { data: xpRes } = useGetAPIRequest<{
+    xpTotal: number;
+    streak: { current: number };
+  }>("/api/progress/xp", ["xp-progress"], 1000 * 60);
   const setSubscriptionModalOpen = useStore(
     (state) => state.setSubscriptionModalOpen,
   );
 
-  const isFree = !userData || userData.subscriptionPlan === "free";
+  const isFree = !userData || userData.subscriptionPlan === "free" || Boolean(userData.isGuest);
+  const streakCount = xpRes?.data?.streak?.current ?? userData?.streak?.current ?? 0;
+  const xpCount = xpRes?.data?.xpTotal ?? userData?.xpTotal ?? 0;
 
   return (
     <section className="bg-surface min-h-screen">
@@ -28,7 +35,10 @@ export default function Home() {
           <div className="max-w-6xl mx-auto flex flex-col gap-10 md:px-10">
             {/* Stats Overview */}
 
-            <StatsCards streak={12} level={userData?.languageLevel} xp={2450} />
+            <StatsCards streak={streakCount} level={userData?.languageLevel} xp={xpCount} />
+
+            {/* Word of the day */}
+            <WordOfDayCard />
 
             {/* Featured Hub */}
             <section className="animate-in fade-in slide-in-from-bottom-4 duration-700">

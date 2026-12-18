@@ -57,6 +57,14 @@ export interface User {
   voicePreferences?: VoicePreferences;
   isGuest?: boolean;
   guestExpiresAt?: string | null;
+  timezone?: string;
+  xpTotal?: number;
+  dailyGoal?: number;
+  streak?: {
+    current: number;
+    longest: number;
+    lastActiveDay?: string;
+  };
   createdAt: Date;
 }
 

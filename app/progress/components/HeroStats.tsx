@@ -44,7 +44,7 @@ export const HeroStats: React.FC<HeroStatsProps> = ({
               {languageLevel || "Intermediate"}
             </h3>
             <span className="text-[11px] font-bold bg-white/20 text-white/95 px-2 py-0.5 rounded-full mt-1.5 inline-block">
-              Goal: {learningGoal || "Daily Practice"}
+              Goal: {learningGoal || "Daily Practice"} · {totalXp} XP
             </span>
           </div>
         </div>

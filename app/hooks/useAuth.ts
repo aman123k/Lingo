@@ -18,10 +18,27 @@ const useAuthentication = () => {
     1000 * 60 * 5
   );
 
-  // store fetched user once
+  // store fetched user once & sync browser timezone
   useEffect(() => {
     if (userInformation?.data) {
       setUser(userInformation.data);
+      if (typeof window !== "undefined") {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const syncKey = `lingo_tz_${userInformation.data._id || "u"}`;
+        if (
+          tz &&
+          userInformation.data.timezone !== tz &&
+          sessionStorage.getItem(syncKey) !== tz
+        ) {
+          sessionStorage.setItem(syncKey, tz);
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/timezone`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ timezone: tz }),
+          }).catch(() => undefined);
+        }
+      }
     }
   }, [userInformation, setUser]);
 

@@ -1,8 +1,9 @@
 "use client";
 import { useStore } from "@/app/store/store";
 import useAuthentication from "@/app/hooks/useAuth";
-import { X } from "lucide-react";
-import { Check, Mic } from "lucide-react";
+import { X, Play, Check, Mic } from "lucide-react";
+import { playRephraseAudio } from "../voice/speak";
+import toast from "react-hot-toast";
 
 export function CommonSidebarLayout() {
   // Access utility sidebar state and setter from the global store.
@@ -122,6 +123,43 @@ export function CommonSidebarLayout() {
                   </p>
                 </div>
               </section>
+            </section>
+          )}
+          {utilitySidebar?.title === "Say it better" && utilitySidebar.rephrase && (
+            <section className="flex flex-col gap-4 py-5">
+              {(["natural", "casual", "formal"] as const).map((variant) => (
+                <div
+                  key={variant}
+                  className="p-4 rounded-2xl bg-surface-soft flex items-start justify-between gap-3"
+                >
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                      {variant}
+                    </span>
+                    <p className="text-sm font-medium text-ink font-nunito-sans">
+                      {utilitySidebar.rephrase![variant]}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Play ${variant} version`}
+                    onClick={() =>
+                      playRephraseAudio(utilitySidebar.rephrase!.chatId, variant).catch(() =>
+                        toast.error("Could not play audio")
+                      )
+                    }
+                    className="w-8 h-8 rounded-full bg-white text-primary flex items-center justify-center shrink-0 outline-none border-0 cursor-pointer shadow-sm"
+                  >
+                    <Play className="w-3.5 h-3.5" aria-hidden />
+                  </button>
+                </div>
+              ))}
+              {utilitySidebar.rephrase.note && (
+                <div className="p-4 rounded-2xl bg-primary text-white flex flex-col gap-1">
+                  <span className="text-xs font-semibold">Tip</span>
+                  <p className="text-sm font-nunito-sans">{utilitySidebar.rephrase.note}</p>
+                </div>
+              )}
             </section>
           )}
         </div>

@@ -11,7 +11,8 @@ import { speakMessage, stopSpeaking, subscribeTtsLoading } from "../voice/speak"
 
 import { useChatHistory } from "../hooks/useChatHistory";
 import Loader from "@/app/UIKIT/Loader";
-import { CircleAlert, Check, Loader2, SpellCheck } from "lucide-react";
+import { CircleAlert, Check, Loader2, Sparkles, SpellCheck } from "lucide-react";
+import toast from "react-hot-toast";
 
 const normalise = (s: string) =>
   s.trim().toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()?'"]/g, "").replace(/\s+/g, " ");
@@ -35,17 +36,57 @@ function ChatScreen({
   apiEndpoint: string;
   query?: string;
 }) {
-  const { userMessage, isAwaitingReply } = useStore();
+  const {
+    userMessage,
+    isAwaitingReply,
+    streamingText,
+    setUtilitySidebar,
+    setSubscriptionModalOpen,
+    setGuestUpgradeModalOpen,
+  } = useStore();
   const [loadingFeedbackId, setLoadingFeedbackId] = useState<string | null>(null);
-  const [loadingAudioId, setLoadingAudioId] = useState<string | null>(null);
+  const [loadingRephraseId, setLoadingRephraseId] = useState<string | null>(null);
+  const [loadingAudioKey, setLoadingAudioKey] = useState<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = subscribeTtsLoading(setLoadingAudioId);
+    const unsubscribe = subscribeTtsLoading(setLoadingAudioKey);
     return () => {
       unsubscribe();
       stopSpeaking();
     };
   }, []);
+
+  const openRephrase = async (msg: Message) => {
+    if (!msg._id || msg._id.startsWith("temp-") || loadingRephraseId === msg._id) return;
+    setLoadingRephraseId(msg._id);
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/rephrase?chatId=${encodeURIComponent(msg._id)}`,
+        { method: "POST", credentials: "include" }
+      );
+      const json = await res.json().catch(() => null);
+      if (res.status === 403 && json?.isLimitReached) {
+        if ((json.plan ?? json.usage?.plan) === "guest") setGuestUpgradeModalOpen(true);
+        else setSubscriptionModalOpen(true);
+        toast.error(json.message || "Rephrase limit reached");
+        return;
+      }
+      if (!res.ok || !json?.status) {
+        toast.error(json?.message || "Could not rephrase message");
+        return;
+      }
+      setUtilitySidebar({
+        isOpen: true,
+        title: "Say it better",
+        yourWords: msg.content,
+        rephrase: { chatId: msg._id, ...json.data },
+      });
+    } catch {
+      toast.error("Could not rephrase message");
+    } finally {
+      setLoadingRephraseId(null);
+    }
+  };
 
   const { autoScroll, handleScroll, handleTranslate, isLoading, handleGetFeedback } =
     useChatHistory({
@@ -112,13 +153,33 @@ function ChatScreen({
                       aria-label="Replay this message aloud"
                       title="Replay"
                     >
-                      {loadingAudioId && loadingAudioId === msg._id ? (
+                      {loadingAudioKey && loadingAudioKey === msg._id ? (
                         <Loader2 className="h-4 w-4 animate-spin text-muted" aria-hidden />
                       ) : (
                         <MdReplay className={actionIcon} aria-hidden />
                       )}
                       <span className="text-xs text-[#1b1818] font-nunito-sans font-semibold max-[950px]:hidden">
-                        {loadingAudioId && loadingAudioId === msg._id ? "Loading…" : "Replay"}
+                        {loadingAudioKey && loadingAudioKey === msg._id ? "Loading…" : "Replay"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void speakMessage({
+                          id: msg._id,
+                          text: msg.content,
+                          voice: msg.voice,
+                          voiceKey: msg.voiceKey,
+                          slow: true,
+                        })
+                      }
+                      className={actionButton}
+                      aria-label="Replay this message slowly"
+                      title="Slow replay (0.8x)"
+                    >
+                      <span aria-hidden className="text-sm leading-none">🐢</span>
+                      <span className="text-xs text-muted font-nunito-sans font-semibold max-[950px]:hidden">
+                        Slow
                       </span>
                     </button>
                     <button
@@ -171,6 +232,21 @@ function ChatScreen({
               >
                 <button
                   type="button"
+                  onClick={() => openRephrase(msg)}
+                  disabled={loadingRephraseId === msg._id || isPendingSave}
+                  aria-label="Say it better"
+                  title="Say it better"
+                  className="rounded-full px-2.5 py-1 flex items-center gap-1 bg-surface-soft border border-line hover:bg-line text-xs font-semibold text-ink flex-shrink-0 disabled:opacity-50"
+                >
+                  {loadingRephraseId === msg._id ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
+                  )}
+                  <span className="max-[650px]:hidden">Say it better</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => openFeedback(msg)}
                   disabled={isLoadingFeedback || isPendingSave}
                   aria-label={feedbackLabel}
@@ -204,17 +280,25 @@ function ChatScreen({
           })
         )}
 
-        {/* Typing indicator while the tutor is replying. */}
+        {/* Typing / streaming indicator while the tutor is replying. */}
         {isAwaitingReply && (
-          <div
-            className="px-5 py-4 bg-white rounded-xl shadow-md w-max flex gap-1.5 items-center max-[950px]:bg-surface-soft max-[950px]:shadow-none"
-            role="status"
-            aria-label="Tutor is typing"
-          >
-            <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce [animation-delay:-0.3s]" />
-            <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce [animation-delay:-0.15s]" />
-            <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce" />
-          </div>
+          streamingText ? (
+            <div className="px-6 py-4 bg-white rounded-xl shadow-md max-w-max max-[950px]:bg-surface-soft max-[950px]:shadow-none">
+              <p className="font-nunito-sans font-medium text-base text-ink max-[950px]:text-md">
+                {streamingText}
+              </p>
+            </div>
+          ) : (
+            <div
+              className="px-5 py-4 bg-white rounded-xl shadow-md w-max flex gap-1.5 items-center max-[950px]:bg-surface-soft max-[950px]:shadow-none"
+              role="status"
+              aria-label="Tutor is typing"
+            >
+              <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce [animation-delay:-0.3s]" />
+              <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce [animation-delay:-0.15s]" />
+              <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce" />
+            </div>
+          )
         )}
       </section>
     </section>

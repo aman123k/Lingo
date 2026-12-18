@@ -16,6 +16,8 @@ interface CreateStoreState {
   isGuestUpgradeModalOpen: boolean;
   /** True while waiting for the AI's reply (shows the typing bubble). */
   isAwaitingReply: boolean;
+  /** Partial SSE reply text while streaming. */
+  streamingText: string;
   /** Today's allowance for the open learning mode. */
   usage: Usage | null;
 }
@@ -36,6 +38,8 @@ interface Store {
   setGuestUpgradeModalOpen: (isOpen: boolean) => void;
   removeMessage: (id: string) => void;
   setAwaitingReply: (value: boolean) => void;
+  setStreamingText: (text: string) => void;
+  appendStreamingText: (chunk: string) => void;
   setUsage: (usage: Usage | null) => void;
 }
 
@@ -70,6 +74,7 @@ const initialState: CreateStoreState = {
   isSubscriptionModalOpen: false,
   isGuestUpgradeModalOpen: false,
   isAwaitingReply: false,
+  streamingText: "",
   usage: null,
 };
 
@@ -149,6 +154,9 @@ export const useStore = create<Store & CreateStoreState>((set) => ({
       userMessage: (state.userMessage || []).filter((msg) => msg._id !== id),
     })),
   setAwaitingReply: (isAwaitingReply) => set({ isAwaitingReply }),
+  setStreamingText: (streamingText) => set({ streamingText }),
+  appendStreamingText: (chunk) =>
+    set((state) => ({ streamingText: state.streamingText + chunk })),
   setUsage: (usage) => set({ usage }),
 }));
 

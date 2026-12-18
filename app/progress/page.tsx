@@ -15,6 +15,7 @@ import { WeeklyActivityChart } from "./components/WeeklyActivityChart";
 import { AccuracyGauge } from "./components/AccuracyGauge";
 import { ModesDistribution, ModeKey } from "./components/ModesDistribution";
 import { GrammarNotebook } from "./components/GrammarNotebook";
+import ShareProgressButton from "./components/ShareProgressButton";
 
 interface ProgressData {
   totalMessages: number;
@@ -64,7 +65,20 @@ export default function ProgressPage() {
     1000 * 60 * 5, // 5 minutes cache
   );
 
+  const { data: xpRes } = useGetAPIRequest<{
+    xpTotal: number;
+    today: number;
+    dailyGoal: number;
+    streak: { current: number; longest: number };
+    last7Days: Array<{ date: string; xp: number }>;
+  }>("/api/progress/xp", ["xp-progress"], 1000 * 60);
+
   const progress = responseData?.data;
+  const xpData = xpRes?.data;
+  const maxDailyXp = Math.max(
+    10,
+    ...(xpData?.last7Days?.map((d) => d.xp) ?? [0])
+  );
 
   // Active weekly XP (estimate 20 XP per message in the last 7 days)
   const weeklyXp = useMemo(() => {
@@ -209,8 +223,17 @@ export default function ProgressPage() {
                 </p>
               </div>
 
-              {/* Weekly Goal Selector */}
-              <div className="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-gray-100 shadow-sm self-start md:self-auto hover:shadow-md transition-shadow duration-300">
+              {/* Weekly Goal Selector + Share */}
+              <div className="flex items-center gap-3 flex-wrap">
+                {!userData?.isGuest && (
+                  <ShareProgressButton
+                    streak={xpData?.streak?.current ?? progress.currentStreak}
+                    xpTotal={xpData?.xpTotal ?? progress.totalXp}
+                    minutesToday={Math.max(1, Math.round((xpData?.today ?? 0) / 2))}
+                    level={userData?.languageLevel || "Beginner"}
+                  />
+                )}
+                <div className="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-gray-100 shadow-sm self-start md:self-auto hover:shadow-md transition-shadow duration-300">
                 <Target size={18} className="text-brand" />
                 <span className="text-xs font-bold text-slate-500 font-nunito-sans uppercase tracking-wider">
                   Goal:
@@ -236,6 +259,7 @@ export default function ProgressPage() {
                     className="absolute right-0 top-1/2 -translate-y-1/2 text-brand pointer-events-none"
                   />
                 </div>
+              </div>
               </div>
             </div>
 
@@ -269,6 +293,37 @@ export default function ProgressPage() {
               {/* Accuracy Radial Gauge */}
               <AccuracyGauge grammarAccuracy={progress.grammarAccuracy} />
             </div>
+
+            {/* 7-day XP Bar Chart */}
+            {xpData?.last7Days && (
+              <section className="bg-white rounded-2xl p-6 border border-line shadow-sm flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-base font-bold text-ink">Last 7 Days XP</h3>
+                    <p className="text-xs text-muted">
+                      Today: {xpData.today} XP · Total: {xpData.xpTotal} XP
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-7 gap-2 items-end h-32 pt-2">
+                  {xpData.last7Days.map((day) => {
+                    const pct = Math.max(6, Math.round((day.xp / maxDailyXp) * 100));
+                    return (
+                      <div key={day.date} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                        <span className="text-[10px] font-semibold text-muted">{day.xp}</span>
+                        <div className="w-full max-w-[32px] bg-surface-soft rounded-t-lg h-20 flex items-end overflow-hidden">
+                          <div
+                            className="w-full bg-primary rounded-t-lg transition-all duration-500"
+                            style={{ height: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="text-[10px] text-muted">{day.date.slice(5)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
             {/* Learning Modes distribution */}
             <ModesDistribution modeBreakdown={progress.modeBreakdown} />

@@ -25,10 +25,19 @@ export interface Usage {
   plan: string;
 }
 
+export interface RephraseData {
+  chatId: string;
+  natural: string;
+  casual: string;
+  formal: string;
+  note: string;
+}
+
 export interface UtilitySidebarProps {
   isOpen?: boolean;
   title: string;
   yourWords?: string;
   translatedWords?: string;
   description?: string;
+  rephrase?: RephraseData;
 }
