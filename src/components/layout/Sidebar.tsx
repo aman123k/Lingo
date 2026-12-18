@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import {
   BeforeInstallPromptEvent,
@@ -33,6 +33,7 @@ import {
 function Sidebar() {
   const pathname = usePathname();
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const navScrollRef = useRef<HTMLDivElement>(null);
   const [menuCollapsed, setMenuCollapsed] = useState(false);
   const [modesCollapsed, setModesCollapsed] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -40,6 +41,8 @@ function Sidebar() {
 
   useEffect(() => {
     setPendingHref(null);
+    const activeEl = navScrollRef.current?.querySelector<HTMLElement>('[data-active="true"]');
+    activeEl?.scrollIntoView({ block: "nearest" });
   }, [pathname]);
 
   useEffect(() => subscribeInstallPrompt(setInstallPrompt), []);
@@ -110,7 +113,10 @@ function Sidebar() {
         </div>
 
         {/* Navigation Section */}
-        <div className="flex-1 px-4 flex flex-col gap-8 overflow-y-auto no-scrollbar">
+        <div
+          ref={navScrollRef}
+          className="flex-1 px-4 flex flex-col gap-8 overflow-y-auto no-scrollbar"
+        >
           {/* Main Menu */}
           <div>
             <button
@@ -139,6 +145,7 @@ function Sidebar() {
                       className="text-decoration-none block"
                     >
                       <li
+                        data-active={isActive ? "true" : undefined}
                         className={`px-4 py-3 rounded-2xl flex items-center gap-3.5 transition-all duration-200 ease-out group ${
                           isActive
                             ? "bg-brand text-white shadow-lg shadow-brand/25"
@@ -180,7 +187,9 @@ function Sidebar() {
             >
               <ul className="space-y-1.5 list-none p-0 m-0">
                 {learningModes.map((item) => {
-                  const isActive = pathname === item.href;
+                  const activePath = pendingHref ?? pathname;
+                  const isActive =
+                    activePath === item.href || activePath.startsWith(`${item.href}/`);
                   const isLockedForGuest = isGuest && item.href !== "/learning-modes/chat";
                   if (isLockedForGuest) {
                     return (
@@ -202,12 +211,19 @@ function Sidebar() {
                     );
                   }
                   return (
-                    <Link key={item.name} href={item.href} className="text-decoration-none block">
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      prefetch
+                      onClick={() => setPendingHref(item.href)}
+                      className="text-decoration-none block"
+                    >
                       <li
-                        className={`px-4 py-3 rounded-2xl flex items-center gap-3.5 transition-all duration-300 group ${
+                        data-active={isActive ? "true" : undefined}
+                        className={`px-4 py-3 rounded-2xl flex items-center gap-3.5 transition-all duration-200 ease-out group ${
                           isActive
                             ? "bg-indigo-50 text-brand"
-                            : "text-slate-500 hover:bg-slate-50 hover:text-brand"
+                            : "text-slate-500 hover:bg-slate-50 hover:text-brand active:scale-[0.98]"
                         }`}
                       >
                         <item.icon
