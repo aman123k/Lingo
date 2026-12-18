@@ -45,7 +45,8 @@ export default function GuestBanner() {
       className="w-full bg-surface-soft border-b border-line px-4 py-2 text-xs sm:text-sm text-ink flex items-center justify-between gap-2 z-30"
     >
       <p className="flex-1 min-w-0 leading-snug">
-        You&apos;re using Lingo as a guest — 5 messages today. Create a free account to save your progress.
+        You&apos;re using Lingo as a guest — 5 messages today. Create a free account to save your
+        progress.
       </p>
       <div className="flex items-center gap-2 shrink-0">
         <button

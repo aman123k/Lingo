@@ -15,11 +15,7 @@ const usePostAPIRequest = (refetchQueryKey?: string[]) => {
   const toastId = useRef("");
   const queryClient = useQueryClient();
 
-  const postAPIRequest = async ({
-    path,
-    data,
-    headers,
-  }: PostAPIRequestParams) => {
+  const postAPIRequest = async ({ path, data, headers }: PostAPIRequestParams) => {
     try {
       toastId.current = toast.loading(SUCCESS_MESSAGES?.LOADING);
       const response = await fetch(`${url}${path}`, {

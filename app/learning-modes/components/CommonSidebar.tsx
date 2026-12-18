@@ -26,9 +26,7 @@ function CommonSidebar({ header, description }: CommonSidebarProps) {
             <h1 className=" text-ink font-nunito-sans text-xl tracking-wide font-semibold">
               {header}
             </h1>
-            <p className=" text-muted text-base font-medium font-nunito-sans">
-              {description}
-            </p>
+            <p className=" text-muted text-base font-medium font-nunito-sans">{description}</p>
           </section>
         </div>
       </div>

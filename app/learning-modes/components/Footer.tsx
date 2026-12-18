@@ -78,13 +78,15 @@ function Footer({ path }: { path: string }) {
     setHints([]);
     setStreamingText("");
 
-    const handleFinalResponse = (response: {
-      status?: boolean;
-      usage?: { used: number; limit: number | null; remaining: number | null; plan: string };
-      userMessage?: { _id?: string };
-      reply?: { _id?: string; content: string; voice?: string; voiceKey?: string };
-      xp?: { dailyGoalHit?: boolean } | null;
-    } | null) => {
+    const handleFinalResponse = (
+      response: {
+        status?: boolean;
+        usage?: { used: number; limit: number | null; remaining: number | null; plan: string };
+        userMessage?: { _id?: string };
+        reply?: { _id?: string; content: string; voice?: string; voiceKey?: string };
+        xp?: { dailyGoalHit?: boolean } | null;
+      } | null
+    ) => {
       if (response?.usage) setUsage(response.usage);
 
       if (response?.status && response?.reply?.content) {
@@ -108,12 +110,9 @@ function Footer({ path }: { path: string }) {
         queryClient.invalidateQueries({ queryKey: ["xp-progress"] });
         if (response.xp?.dailyGoalHit) {
           const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-          toast.success(
-            reduced
-              ? "Daily goal reached! +20 XP"
-              : "🎉 Daily goal reached! +20 XP",
-            { duration: 4000 }
-          );
+          toast.success(reduced ? "Daily goal reached! +20 XP" : "🎉 Daily goal reached! +20 XP", {
+            duration: 4000,
+          });
         }
       } else {
         removeMessage(tempId);
@@ -181,9 +180,7 @@ function Footer({ path }: { path: string }) {
         }
       } catch (streamErr) {
         if (receivedFirstToken) {
-          toast.error(
-            streamErr instanceof Error ? streamErr.message : "Stream interrupted"
-          );
+          toast.error(streamErr instanceof Error ? streamErr.message : "Stream interrupted");
           handledViaStream = true;
         }
       }
@@ -204,7 +201,9 @@ function Footer({ path }: { path: string }) {
 
   const handleMicClick = () => {
     if (!browserSupportsSpeechRecognition) {
-      toast.error("Voice input isn't supported in this browser. Try Chrome or Edge, or type your message.");
+      toast.error(
+        "Voice input isn't supported in this browser. Try Chrome or Edge, or type your message."
+      );
       return;
     }
 
@@ -240,7 +239,17 @@ function Footer({ path }: { path: string }) {
     setIsLoadingHints(true);
     try {
       const sp = new URLSearchParams(window.location.search);
-      const mode = sp.get("mode") || (path.includes("character") ? "character" : path.includes("debate") ? "debate" : path.includes("roleplay") ? "roleplay" : path.includes("travel") ? "travel" : "chat");
+      const mode =
+        sp.get("mode") ||
+        (path.includes("character")
+          ? "character"
+          : path.includes("debate")
+            ? "debate"
+            : path.includes("roleplay")
+              ? "roleplay"
+              : path.includes("travel")
+                ? "travel"
+                : "chat");
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/hints`, {
         method: "POST",
         credentials: "include",
@@ -322,7 +331,11 @@ function Footer({ path }: { path: string }) {
               maxLength={MAX_MESSAGE_LENGTH}
               autoComplete="off"
               className="w-full rounded-xl p-4 text-ink font-nunito-sans font-medium text-base outline-none"
-              placeholder={outOfMessages ? "Daily limit reached — upgrade to keep chatting" : "Type a message..."}
+              placeholder={
+                outOfMessages
+                  ? "Daily limit reached — upgrade to keep chatting"
+                  : "Type a message..."
+              }
               onChange={(e) => setMessage(e.currentTarget.value)}
             />
           </>

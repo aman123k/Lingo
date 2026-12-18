@@ -32,7 +32,10 @@ export function proxy(request: NextRequest) {
       url.pathname = "/learning-modes/chat";
       return NextResponse.redirect(url);
     }
-    if (!isGuest && (pathname === "/login" || pathname === "/get-started" || pathname === "/forgot-password")) {
+    if (
+      !isGuest &&
+      (pathname === "/login" || pathname === "/get-started" || pathname === "/forgot-password")
+    ) {
       const url = request.nextUrl.clone();
       url.pathname = "/";
       return NextResponse.redirect(url);
@@ -44,7 +47,5 @@ export function proxy(request: NextRequest) {
 
 // Config matching all paths except Next.js internals, API, public files
 export const config = {
-  matcher: [
-    "/((?!api|_next/static|_next/image|Images|favicon.ico).*)",
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|Images|favicon.ico).*)"],
 };

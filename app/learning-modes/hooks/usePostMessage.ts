@@ -17,11 +17,7 @@ const usePostMessageRequest = (refetchQueryKey?: string[]) => {
   const setSubscriptionModalOpen = useStore((state) => state.setSubscriptionModalOpen);
   const setGuestUpgradeModalOpen = useStore((state) => state.setGuestUpgradeModalOpen);
 
-  const postAPIRequest = async ({
-    path,
-    data,
-    headers,
-  }: PostAPIRequestParams) => {
+  const postAPIRequest = async ({ path, data, headers }: PostAPIRequestParams) => {
     try {
       const response = await fetch(`${url}${path}`, {
         method: "post",

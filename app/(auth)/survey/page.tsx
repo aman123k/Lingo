@@ -26,9 +26,7 @@ function Survey() {
   const { surveyRes, setSurveyRes } = useStore();
 
   const { userData } = useAuthentication();
-  const { mutate: postSurvey } = usePostSurvey(
-    GET_USER_INFORMATION("/api/userInformation")
-  );
+  const { mutate: postSurvey } = usePostSurvey(GET_USER_INFORMATION("/api/userInformation"));
 
   const fieldName: string = fieldRecord[currentStep];
   const fieldValue = surveyRes[fieldName as keyof SurveyResponses];
@@ -151,9 +149,7 @@ function Survey() {
                     {survey.options
                       .filter((opt) =>
                         survey.id === 6
-                          ? opt.label
-                              .toLowerCase()
-                              .includes(searchValue.toLowerCase())
+                          ? opt.label.toLowerCase().includes(searchValue.toLowerCase())
                           : true
                       )
                       .map((opt) => {
@@ -186,33 +182,23 @@ function Survey() {
 
         {/* user personal plan */}
         {showPlan && !showRegister && (
-          <PersonalizedPlan
-            setCurrentStep={setCurrentStep}
-            setShowPlan={setShowPlan}
-          />
+          <PersonalizedPlan setCurrentStep={setCurrentStep} setShowPlan={setShowPlan} />
         )}
         {showRegister && (
-          <SingUp
-            setCurrentStep={setCurrentStep}
-            setShowRegister={setShowRegister}
-          />
+          <SingUp setCurrentStep={setCurrentStep} setShowRegister={setShowRegister} />
         )}
         {/* continue button */}
         {!isLoadingSurvey && !showRegister && (
           <button
             onClick={() => {
               const valueToUse =
-                fieldValue !== ""
-                  ? fieldValue
-                  : surveyData[currentStep - 1].options[0]?.label;
+                fieldValue !== "" ? fieldValue : surveyData[currentStep - 1].options[0]?.label;
               handleNext(currentStep, valueToUse);
             }}
             className=" bg-blue-800 py-4 font-nunito-sans text-white tracking-wide 
           rounded-2xl font-medium text-base cursor-pointer hover:bg-blue-900 duration-150 w-full capitalize"
           >
-            {userData && !userData.isSurveyComplete && showPlan
-              ? "Submit"
-              : "Continue"}
+            {userData && !userData.isSurveyComplete && showPlan ? "Submit" : "Continue"}
           </button>
         )}
       </section>

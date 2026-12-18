@@ -41,20 +41,10 @@ function PersonalizedPlan({
                 plan.id > 1 ? " border-t border-dashed " : ""
               }`}
             >
-              <Image
-                src={plan.img}
-                alt=""
-                width={40}
-                height={40}
-                className="rounded-full"
-              />
+              <Image src={plan.img} alt="" width={40} height={40} className="rounded-full" />
               <div className=" flex flex-col gap-0.5">
-                <h2 className="text-ink font-medium text-base nunito-sans">
-                  {plan.title}
-                </h2>
-                <p className="text-xs font-medium text-[#8f8e8e] nunito-sans">
-                  {plan.subText}
-                </p>
+                <h2 className="text-ink font-medium text-base nunito-sans">{plan.title}</h2>
+                <p className="text-xs font-medium text-[#8f8e8e] nunito-sans">{plan.subText}</p>
               </div>
             </div>
           );

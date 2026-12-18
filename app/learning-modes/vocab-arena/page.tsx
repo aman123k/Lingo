@@ -33,4 +33,3 @@ function VocabArena() {
 }
 
 export default VocabArena;
-

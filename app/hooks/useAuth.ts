@@ -25,11 +25,7 @@ const useAuthentication = () => {
       if (typeof window !== "undefined") {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const syncKey = `lingo_tz_${userInformation.data._id || "u"}`;
-        if (
-          tz &&
-          userInformation.data.timezone !== tz &&
-          sessionStorage.getItem(syncKey) !== tz
-        ) {
+        if (tz && userInformation.data.timezone !== tz && sessionStorage.getItem(syncKey) !== tz) {
           sessionStorage.setItem(syncKey, tz);
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/timezone`, {
             method: "PATCH",

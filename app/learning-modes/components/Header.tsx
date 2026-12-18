@@ -12,7 +12,16 @@ import { stopSpeaking } from "../voice/speak";
 import toast from "react-hot-toast";
 import GeneralAvatar from "@/app/UIKIT/GeneralAvatar";
 import useGetAPIRequest from "@/app/hooks/useGetAPIRequest";
-import { Trash2, History, Compass, Volume2, VolumeX, MessageSquarePlus, BookOpen, Flame } from "lucide-react";
+import {
+  Trash2,
+  History,
+  Compass,
+  Volume2,
+  VolumeX,
+  MessageSquarePlus,
+  BookOpen,
+  Flame,
+} from "lucide-react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -48,11 +57,17 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
   const scopeQueryString = scopeQuery.toString();
 
   // Fetch list of previous sessions (scoped by mode and options)
-  const { data: sessionsResponse, isLoading: isSessionsLoading, refetch: refetchSessions } = useGetAPIRequest<{
-    sessionId: string;
-    title: string;
-    latestTimestamp: string;
-  }[]>(
+  const {
+    data: sessionsResponse,
+    isLoading: isSessionsLoading,
+    refetch: refetchSessions,
+  } = useGetAPIRequest<
+    {
+      sessionId: string;
+      title: string;
+      latestTimestamp: string;
+    }[]
+  >(
     `/api/chatSessions?mode=${mode}&${scopeQueryString}`,
     ["chatSessions", mode, query || ""],
     0 // Fetch fresh when requested
@@ -92,10 +107,10 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
     setShowDropdown(false);
     // Generate a new unique session ID using timestamp + random string
     const newSessionId = String(new Date().getTime()) + Math.random().toString(36).substring(2, 9);
-    
+
     const currentUrl = new URL(window.location.href);
     currentUrl.searchParams.set("sessionId", newSessionId);
-    
+
     toast.success("Starting fresh conversation...");
     // Redirect to the new session ID
     window.location.href = currentUrl.pathname + currentUrl.search;
@@ -105,7 +120,7 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
     setShowHistoryModal(false);
     const currentUrl = new URL(window.location.href);
     currentUrl.searchParams.set("sessionId", sessId);
-    
+
     toast.success("Loading historical chat...");
     // Redirect to the selected session ID
     window.location.href = currentUrl.pathname + currentUrl.search;
@@ -140,7 +155,8 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
         refetchSessions();
 
         // If the deleted session is the currently active one, redirect to a new chat
-        const activeUrlSessionId = new URLSearchParams(window.location.search).get("sessionId") || "default";
+        const activeUrlSessionId =
+          new URLSearchParams(window.location.search).get("sessionId") || "default";
         const targetSessId = sessId || "default";
         if (targetSessId === activeUrlSessionId) {
           handleStartNewChat();
@@ -161,15 +177,10 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
     if (!nextEnabled) {
       stopSpeaking();
     }
-    toast(
-      isSpeakerOn
-        ? "Speaker OFF: Voices muted"
-        : "Speaker ON: Voices will play",
-      {
-        icon: isSpeakerOn ? "🔊" : "🔇",
-        duration: 2000,
-      }
-    );
+    toast(isSpeakerOn ? "Speaker OFF: Voices muted" : "Speaker ON: Voices will play", {
+      icon: isSpeakerOn ? "🔊" : "🔇",
+      duration: 2000,
+    });
   };
 
   return (
@@ -225,14 +236,14 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
                 <HiSpeakerXMark size={24} className=" cursor-pointer" />
               )}
             </div>
-            
+
             <div className="relative" ref={dropdownRef}>
               <BsThreeDotsVertical
                 size={24}
                 className="cursor-pointer hover:text-brand transition-colors"
                 onClick={() => setShowDropdown(!showDropdown)}
               />
-              
+
               {showDropdown && (
                 <div className="absolute right-0 top-8 bg-white border border-gray-150 rounded-2xl shadow-xl z-50 p-2 w-52 text-sm text-slate-700 animate-in fade-in slide-in-from-top-2 duration-200">
                   <button
@@ -242,7 +253,7 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
                     <MessageSquarePlus size={16} className="text-brand" />
                     <span>Start New Chat</span>
                   </button>
-                  
+
                   <button
                     onClick={() => {
                       setShowDropdown(false);
@@ -253,7 +264,7 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
                     <History size={16} className="text-brand" />
                     <span>Chat History</span>
                   </button>
-                  
+
                   <Link
                     href="/progress"
                     className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-brand rounded-xl transition-colors font-semibold text-left text-decoration-none block text-slate-700 font-nunito-sans"
@@ -293,7 +304,9 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
               {isSessionsLoading ? (
                 <div className="py-12 text-center text-slate-400 font-semibold flex flex-col items-center gap-3">
                   <span className="w-7 h-7 border-2 border-brand border-t-transparent rounded-full animate-spin"></span>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Loading history...</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Loading history...
+                  </span>
                 </div>
               ) : sessions && sessions.length > 0 ? (
                 sessions.map((session) => (
@@ -318,7 +331,7 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
                         })}
                       </span>
                     </div>
-                    
+
                     <button
                       onClick={(e) => {
                         e.stopPropagation(); // Prevent loading the session

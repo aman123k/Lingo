@@ -75,9 +75,7 @@ export default function ShareProgressButton({
       ctx.font = "28px sans-serif";
       ctx.fillText(new Date().toLocaleDateString(), 90, 1250);
 
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/png")
-      );
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("Could not create PNG");
 
       const file = new File([blob], "lingo-progress.png", { type: "image/png" });

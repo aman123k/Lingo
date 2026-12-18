@@ -28,9 +28,7 @@ export default function WordOfDayCard() {
 
   const wod = data?.data;
   if (isLoading) {
-    return (
-      <div className="bg-white rounded-2xl p-6 border border-line animate-pulse h-36" />
-    );
+    return <div className="bg-white rounded-2xl p-6 border border-line animate-pulse h-36" />;
   }
   if (!wod) return null;
 
@@ -70,9 +68,7 @@ export default function WordOfDayCard() {
           <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-surface-soft text-primary">
             Word of the day · {wod.level}
           </span>
-          <h3 className="text-xl font-bold text-ink font-nunito-sans">
-            {wod.word}
-          </h3>
+          <h3 className="text-xl font-bold text-ink font-nunito-sans">{wod.word}</h3>
           <span className="text-xs italic text-muted">{wod.partOfSpeech}</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -110,13 +106,9 @@ export default function WordOfDayCard() {
       {(wod.translation || wod.synonyms?.length > 0) && (
         <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted">
           {wod.translation && (
-            <span className="font-semibold text-primary">
-              Translation: {wod.translation}
-            </span>
+            <span className="font-semibold text-primary">Translation: {wod.translation}</span>
           )}
-          {wod.synonyms?.length > 0 && (
-            <span>Synonyms: {wod.synonyms.join(", ")}</span>
-          )}
+          {wod.synonyms?.length > 0 && <span>Synonyms: {wod.synonyms.join(", ")}</span>}
         </div>
       )}
     </section>

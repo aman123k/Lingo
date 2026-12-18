@@ -143,9 +143,8 @@ function SingUp({
           </div>
           <hr className="text-[#bbbbbb]" />
           <p className=" text-sm text-[#bbbbbb] font-medium max-[650px]:text-[9px]">
-            By signing up, you accept our Terms and Conditions and Privacy
-            Policy. Occasionally, we’ll send you our newsletters, with learning
-            tips and special offers.
+            By signing up, you accept our Terms and Conditions and Privacy Policy. Occasionally,
+            we’ll send you our newsletters, with learning tips and special offers.
           </p>
         </div>
       )}
@@ -182,9 +181,8 @@ function SingUp({
           />
           <hr className="text-[#bbbbbb] mt-3 mb-1.5" />
           <p className=" text-sm text-[#bbbbbb] font-medium max-[650px]:text-[9px]">
-            By signing up, you agree to our terms and privacy policy. We might
-            send you helpful tips or updates, and you can unsubscribe whenever
-            you like.
+            By signing up, you agree to our terms and privacy policy. We might send you helpful tips
+            or updates, and you can unsubscribe whenever you like.
           </p>
           <button
             onClick={handleSingUp}
@@ -195,9 +193,7 @@ function SingUp({
           </button>
 
           <hr className="text-[#bbbbbb]" />
-          <div
-            className={` text-center text-[#c3c3c3] text-base font-medium font-nunito-sans`}
-          >
+          <div className={` text-center text-[#c3c3c3] text-base font-medium font-nunito-sans`}>
             Already a member?{" "}
             <Link href="/login">
               <span className="text-link underline">Log in</span>

@@ -5,11 +5,7 @@ import { ApiResponse } from "../interface/interface";
 
 const url = process.env.NEXT_PUBLIC_API_URL;
 
-const useGetAPIRequest = <T>(
-  path: string,
-  key: string[],
-  staleTime: number
-) => {
+const useGetAPIRequest = <T>(path: string, key: string[], staleTime: number) => {
   return useQuery<ApiResponse<T>>({
     queryKey: key,
     queryFn: () => getAPIRequest({ path }),

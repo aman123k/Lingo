@@ -12,14 +12,7 @@ import {
 } from "lucide-react";
 
 export type ModeKey =
-  | "chat"
-  | "character"
-  | "debate"
-  | "roleplay"
-  | "business"
-  | "vocab"
-  | "story"
-  | "travel";
+  "chat" | "character" | "debate" | "roleplay" | "business" | "vocab" | "story" | "travel";
 
 interface ModesDistributionProps {
   modeBreakdown: Partial<Record<ModeKey, number>>;
@@ -38,14 +31,46 @@ const MODES: { key: ModeKey; label: string; Icon: LucideIcon; tone: string }[] =
 
 // Full class names so Tailwind can see them at build time.
 const TONES: Record<string, { card: string; icon: string; text: string }> = {
-  blue: { card: "bg-blue-50/50 border-blue-100/50", icon: "bg-blue-100 text-brand", text: "text-brand" },
-  purple: { card: "bg-purple-50/50 border-purple-100/50", icon: "bg-purple-100 text-purple-600", text: "text-purple-600" },
-  amber: { card: "bg-amber-50/50 border-amber-100/50", icon: "bg-amber-100 text-amber-700", text: "text-amber-700" },
-  emerald: { card: "bg-emerald-50/50 border-emerald-100/50", icon: "bg-emerald-100 text-emerald-700", text: "text-emerald-700" },
-  sky: { card: "bg-sky-50/50 border-sky-100/50", icon: "bg-sky-100 text-sky-700", text: "text-sky-700" },
-  rose: { card: "bg-rose-50/50 border-rose-100/50", icon: "bg-rose-100 text-rose-600", text: "text-rose-600" },
-  indigo: { card: "bg-indigo-50/50 border-indigo-100/50", icon: "bg-indigo-100 text-indigo-600", text: "text-indigo-600" },
-  teal: { card: "bg-teal-50/50 border-teal-100/50", icon: "bg-teal-100 text-teal-700", text: "text-teal-700" },
+  blue: {
+    card: "bg-blue-50/50 border-blue-100/50",
+    icon: "bg-blue-100 text-brand",
+    text: "text-brand",
+  },
+  purple: {
+    card: "bg-purple-50/50 border-purple-100/50",
+    icon: "bg-purple-100 text-purple-600",
+    text: "text-purple-600",
+  },
+  amber: {
+    card: "bg-amber-50/50 border-amber-100/50",
+    icon: "bg-amber-100 text-amber-700",
+    text: "text-amber-700",
+  },
+  emerald: {
+    card: "bg-emerald-50/50 border-emerald-100/50",
+    icon: "bg-emerald-100 text-emerald-700",
+    text: "text-emerald-700",
+  },
+  sky: {
+    card: "bg-sky-50/50 border-sky-100/50",
+    icon: "bg-sky-100 text-sky-700",
+    text: "text-sky-700",
+  },
+  rose: {
+    card: "bg-rose-50/50 border-rose-100/50",
+    icon: "bg-rose-100 text-rose-600",
+    text: "text-rose-600",
+  },
+  indigo: {
+    card: "bg-indigo-50/50 border-indigo-100/50",
+    icon: "bg-indigo-100 text-indigo-600",
+    text: "text-indigo-600",
+  },
+  teal: {
+    card: "bg-teal-50/50 border-teal-100/50",
+    icon: "bg-teal-100 text-teal-700",
+    text: "text-teal-700",
+  },
 };
 
 /** Messages per learning mode, with each mode's share of the total. */

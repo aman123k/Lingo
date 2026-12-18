@@ -4,9 +4,7 @@ interface AccuracyGaugeProps {
   grammarAccuracy: number;
 }
 
-export const AccuracyGauge: React.FC<AccuracyGaugeProps> = ({
-  grammarAccuracy,
-}) => {
+export const AccuracyGauge: React.FC<AccuracyGaugeProps> = ({ grammarAccuracy }) => {
   return (
     <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col gap-6 justify-between">
       {/* Accuracy Gauge header */}
@@ -71,14 +69,15 @@ export const AccuracyGauge: React.FC<AccuracyGaugeProps> = ({
             {grammarAccuracy >= 90
               ? "Excellent"
               : grammarAccuracy >= 75
-              ? "Good"
-              : grammarAccuracy >= 50
-              ? "Improving"
-              : "Needs Practice"}
+                ? "Good"
+                : grammarAccuracy >= 50
+                  ? "Improving"
+                  : "Needs Practice"}
           </span>
         </div>
         <p className="text-[10px] text-slate-400 font-medium leading-relaxed">
-          Accuracy rates estimate formatting and grammatical fluency. Avoid mistakes to build a perfect rating!
+          Accuracy rates estimate formatting and grammatical fluency. Avoid mistakes to build a
+          perfect rating!
         </p>
       </div>
     </div>

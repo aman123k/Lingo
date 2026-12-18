@@ -18,13 +18,13 @@ type Props = {
 function CharacterPage({ params }: Props) {
   const { character } = use(params);
 
-  const { data: CardGridArray, isLoading } = useGetAPIRequest<
-    cardGridInterface[]
-  >("/api/allCharacter", GET_USER_COMMON("/api/allCharacter"), 1000 * 60 * 5);
-
-  const currentCharacters = CardGridArray?.data?.find(
-    (cat) => cat._id === character
+  const { data: CardGridArray, isLoading } = useGetAPIRequest<cardGridInterface[]>(
+    "/api/allCharacter",
+    GET_USER_COMMON("/api/allCharacter"),
+    1000 * 60 * 5
   );
+
+  const currentCharacters = CardGridArray?.data?.find((cat) => cat._id === character);
   if (isLoading) return;
   return (
     <section className=" bg-surface max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">

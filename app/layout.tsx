@@ -10,13 +10,10 @@ const nunitoSans = Nunito_Sans({
   variable: "--font-nunito-sans",
 });
 
-
-
 export const metadata: Metadata = {
   title: "Lingo",
   icons: "/Images/logo-white.svg",
-  description:
-    "Your friendly companion for mastering English, one conversation at a time",
+  description: "Your friendly companion for mastering English, one conversation at a time",
 };
 
 export default function RootLayout({
@@ -26,10 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${nunitoSans.variable} font-sans text-ink`}
-        suppressHydrationWarning={true}
-      >
+      <body className={`${nunitoSans.variable} font-sans text-ink`} suppressHydrationWarning={true}>
         <Providers>{children}</Providers>
       </body>
     </html>

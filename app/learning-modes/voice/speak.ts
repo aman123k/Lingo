@@ -100,10 +100,7 @@ if (typeof window !== "undefined") {
 }
 
 export function cleanEmoji(text: string) {
-  return text.replace(
-    /([\u2700-\u27BF]|[\uE000-\uF8FF]|[\uD83C-\uDBFF\uDC00-\uDFFF])/g,
-    ""
-  );
+  return text.replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|[\uD83C-\uDBFF\uDC00-\uDFFF])/g, "");
 }
 
 export interface BrowserVoiceHint {
@@ -119,11 +116,7 @@ export const hintFromVoiceId = (voiceId?: string): BrowserVoiceHint => {
       : voiceId.startsWith("af_") || voiceId.startsWith("bf_")
         ? "female"
         : undefined;
-  const accent = voiceId.startsWith("b")
-    ? "UK"
-    : voiceId.startsWith("a")
-      ? "US"
-      : undefined;
+  const accent = voiceId.startsWith("b") ? "UK" : voiceId.startsWith("a") ? "US" : undefined;
   return { gender, accent };
 };
 
@@ -144,8 +137,7 @@ export function speakWithBrowser(
   const speak = () => {
     const voices = synth.getVoices();
     const browser = getBrowser();
-    const preferredVoices =
-      voicePack[browser as keyof typeof voicePack] || voicePack.default;
+    const preferredVoices = voicePack[browser as keyof typeof voicePack] || voicePack.default;
 
     const langRe = hint?.accent === "UK" ? /^en[-_]GB/i : /^en/i;
 
@@ -356,13 +348,10 @@ export async function playVoicePreview(voiceId: string): Promise<void> {
     const controller = new AbortController();
     activeAbortController = controller;
 
-    const res = await fetch(
-      `${apiBase}/api/voices/preview?voice=${encodeURIComponent(voiceId)}`,
-      {
-        credentials: "include",
-        signal: controller.signal,
-      }
-    );
+    const res = await fetch(`${apiBase}/api/voices/preview?voice=${encodeURIComponent(voiceId)}`, {
+      credentials: "include",
+      signal: controller.signal,
+    });
     if (!res.ok) {
       throw new Error(`Preview HTTP ${res.status}`);
     }
@@ -420,10 +409,7 @@ export async function playRephraseAudio(
 /** Plays the Word of the Day audio from `/api/tts/word`. */
 export async function playWordOfDayAudio(date: string): Promise<void> {
   const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
-  await playCachedTtsUrl(
-    `wod|${date}`,
-    `${apiBase}/api/tts/word?date=${encodeURIComponent(date)}`
-  );
+  await playCachedTtsUrl(`wod|${date}`, `${apiBase}/api/tts/word?date=${encodeURIComponent(date)}`);
 }
 
 const spokenMessageIds = new Set<string>();

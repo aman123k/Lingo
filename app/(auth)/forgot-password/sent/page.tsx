@@ -63,9 +63,8 @@ function ConfirmPasswordContent() {
               </h1>
 
               <p className=" text-base leading-[24px] max-[650px]:text-sm text-subtle nunito-sans tracking-[0.2px]">
-                We just sent you a password reset code to your email address. If
-                you did not receive it, please check your spam folder or click
-                below.
+                We just sent you a password reset code to your email address. If you did not receive
+                it, please check your spam folder or click below.
               </p>
             </div>
           </header>

@@ -19,15 +19,7 @@ const generateColorFromName = (name = "") => {
   return color;
 };
 
-function GeneralAvatar({
-  height,
-  width,
-  name,
-}: {
-  height: number;
-  width: number;
-  name: string;
-}) {
+function GeneralAvatar({ height, width, name }: { height: number; width: number; name: string }) {
   const backgroundColor = generateColorFromName(name);
 
   return (

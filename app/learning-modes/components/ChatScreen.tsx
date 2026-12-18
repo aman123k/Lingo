@@ -15,7 +15,11 @@ import { CircleAlert, Check, Loader2, Sparkles, SpellCheck } from "lucide-react"
 import toast from "react-hot-toast";
 
 const normalise = (s: string) =>
-  s.trim().toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()?'"]/g, "").replace(/\s+/g, " ");
+  s
+    .trim()
+    .toLowerCase()
+    .replace(/[.,/#!$%^&*;:{}=\-_`~()?'"]/g, "")
+    .replace(/\s+/g, " ");
 
 /** True once feedback exists and it says the message was already correct. */
 const isMessageCorrect = (msg: Message) => {
@@ -29,13 +33,7 @@ const actionButton =
 const actionIcon =
   "group-hover:bg-[#ABB1E9] p-0.5 rounded-full group-hover:text-white bg-surface-soft text-lg";
 
-function ChatScreen({
-  apiEndpoint,
-  query,
-}: {
-  apiEndpoint: string;
-  query?: string;
-}) {
+function ChatScreen({ apiEndpoint, query }: { apiEndpoint: string; query?: string }) {
   const {
     userMessage,
     isAwaitingReply,
@@ -177,7 +175,9 @@ function ChatScreen({
                       aria-label="Replay this message slowly"
                       title="Slow replay (0.8x)"
                     >
-                      <span aria-hidden className="text-sm leading-none">🐢</span>
+                      <span aria-hidden className="text-sm leading-none">
+                        🐢
+                      </span>
                       <span className="text-xs text-muted font-nunito-sans font-semibold max-[950px]:hidden">
                         Slow
                       </span>
@@ -187,7 +187,9 @@ function ChatScreen({
                       onClick={() => handleTranslate(msg)}
                       disabled={msg.isTranslating}
                       className={`${actionButton} disabled:opacity-60`}
-                      aria-label={msg.showTranslation ? "Hide translation" : "Translate this message"}
+                      aria-label={
+                        msg.showTranslation ? "Hide translation" : "Translate this message"
+                      }
                       aria-pressed={Boolean(msg.showTranslation)}
                       title={msg.showTranslation ? "Hide translation" : "Translate"}
                     >
@@ -218,12 +220,12 @@ function ChatScreen({
             const feedbackLabel = isPendingSave
               ? "Saving your message…"
               : isLoadingFeedback
-              ? "Checking your grammar…"
-              : !hasFeedback
-                ? "Check grammar for this message"
-                : isCorrect
-                  ? "No mistakes found — view feedback"
-                  : "Mistakes found — view corrections";
+                ? "Checking your grammar…"
+                : !hasFeedback
+                  ? "Check grammar for this message"
+                  : isCorrect
+                    ? "No mistakes found — view feedback"
+                    : "Mistakes found — view corrections";
 
             return (
               <div
@@ -253,13 +255,15 @@ function ChatScreen({
                   title={feedbackLabel}
                   className={`rounded-full p-1.5 flex items-center justify-center transition-colors duration-300 flex-shrink-0 disabled:opacity-50 disabled:cursor-wait
                     focus-visible:outline-2 focus-visible:outline-primary
-                    ${isLoadingFeedback
-                      ? "bg-slate-100"
-                      : !hasFeedback
-                        ? "bg-surface-soft border border-line hover:bg-line"
-                        : isCorrect
-                          ? "bg-green-500 hover:bg-green-600"
-                          : "bg-warning hover:bg-[#E08F22]"}`}
+                    ${
+                      isLoadingFeedback
+                        ? "bg-slate-100"
+                        : !hasFeedback
+                          ? "bg-surface-soft border border-line hover:bg-line"
+                          : isCorrect
+                            ? "bg-green-500 hover:bg-green-600"
+                            : "bg-warning hover:bg-[#E08F22]"
+                    }`}
                 >
                   {isLoadingFeedback ? (
                     <Loader2 className="h-4 w-4 text-slate-500 animate-spin" aria-hidden />
@@ -281,8 +285,8 @@ function ChatScreen({
         )}
 
         {/* Typing / streaming indicator while the tutor is replying. */}
-        {isAwaitingReply && (
-          streamingText ? (
+        {isAwaitingReply &&
+          (streamingText ? (
             <div className="px-6 py-4 bg-white rounded-xl shadow-md max-w-max max-[950px]:bg-surface-soft max-[950px]:shadow-none">
               <p className="font-nunito-sans font-medium text-base text-ink max-[950px]:text-md">
                 {streamingText}
@@ -298,8 +302,7 @@ function ChatScreen({
               <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce [animation-delay:-0.15s]" />
               <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce" />
             </div>
-          )
-        )}
+          ))}
       </section>
     </section>
   );

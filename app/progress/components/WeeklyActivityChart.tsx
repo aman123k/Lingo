@@ -47,14 +47,13 @@ export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({
             // Calculate height percentage
             const heightPercent = maxWeeklyCount > 0 ? (day.count / maxWeeklyCount) * 80 : 0;
             return (
-              <div
-                key={day.date}
-                className="flex flex-col items-center flex-1 group z-10"
-              >
+              <div key={day.date} className="flex flex-col items-center flex-1 group z-10">
                 {/* Tooltip on hover */}
                 <div className="opacity-0 group-hover:opacity-100 absolute bottom-[90%] transform -translate-y-2 bg-slate-800 text-white text-[10px] font-bold px-2 py-1 rounded-md shadow-md transition-opacity duration-300 pointer-events-none flex flex-col items-center">
                   <span>{day.count} messages</span>
-                  <span className="text-[8px] text-slate-300 font-medium">+{day.count * 15} XP</span>
+                  <span className="text-[8px] text-slate-300 font-medium">
+                    +{day.count * 15} XP
+                  </span>
                 </div>
 
                 {/* SVG Bar representation with gradient */}

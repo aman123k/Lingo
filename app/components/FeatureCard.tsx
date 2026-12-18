@@ -33,8 +33,8 @@ function FeatureCard({
   };
 
   return (
-    <Link 
-      href={isLocked ? "#" : link} 
+    <Link
+      href={isLocked ? "#" : link}
       onClick={handleClick}
       className="group block text-decoration-none"
     >

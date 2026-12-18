@@ -1,8 +1,5 @@
 // Typed helpers to generate stable React Query keys across the app.
-export const GET_USER_INFORMATION = (path: string) => [
-  "GET_USER_INFORMATION",
-  path,
-];
+export const GET_USER_INFORMATION = (path: string) => ["GET_USER_INFORMATION", path];
 
 export const GET_USER_MESSAGES = (path: string) => ["GET_USER_MESSAGES", path];
 

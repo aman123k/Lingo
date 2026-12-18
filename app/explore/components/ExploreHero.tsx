@@ -15,8 +15,7 @@ const ExploreHero = () => {
 
           <div className="absolute inset-0 flex flex-col justify-center px-8 md:px-16 gap-6 z-10">
             <div className="flex items-center gap-2 bg-indigo-500/30 backdrop-blur-md border border-indigo-200/20 px-3 py-1 rounded-full text-[10px] font-semibold tracking-widest text-white uppercase w-fit">
-              <Sparkles size={12} className="text-amber-400" /> Current
-              Highlight
+              <Sparkles size={12} className="text-amber-400" /> Current Highlight
             </div>
 
             <div className="space-y-4">
@@ -25,8 +24,7 @@ const ExploreHero = () => {
                 <span className="text-brand italic">Roleplay</span>
               </h2>
               <p className="text-slate-300 text-xs md:text-sm font-semibold uppercase tracking-widest max-w-sm">
-                Step into real-world scenarios and master conversational English
-                naturally.
+                Step into real-world scenarios and master conversational English naturally.
               </p>
             </div>
 

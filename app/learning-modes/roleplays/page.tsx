@@ -11,9 +11,11 @@ import useAuthentication from "@/app/hooks/useAuth";
 
 function Roleplay() {
   useAuthentication();
-  const { data: CardGridArray, isLoading } = useGetAPIRequest<
-    cardGridInterface[]
-  >("/api/allRoleplays", GET_USER_COMMON("/api/allRoleplays"), 1000 * 60 * 5);
+  const { data: CardGridArray, isLoading } = useGetAPIRequest<cardGridInterface[]>(
+    "/api/allRoleplays",
+    GET_USER_COMMON("/api/allRoleplays"),
+    1000 * 60 * 5
+  );
   return (
     <section className=" bg-surface max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
       <section className="flex max-[950px]:flex-col">
@@ -24,19 +26,11 @@ function Roleplay() {
         <section
           className={`w-[55%] px-6 max-[950px]:px-4 max-[950px]:w-full min-[950px]:relative`}
         >
-          <Header
-            title="Roleplays"
-            tutorName=""
-            isShowBottomHeader={false}
-            img=""
-          />
+          <Header title="Roleplays" tutorName="" isShowBottomHeader={false} img="" />
           {isLoading ? (
             <Loader />
           ) : (
-            <CardGrid
-              CardGridArray={CardGridArray?.data || []}
-              path="learning-modes/roleplays"
-            />
+            <CardGrid CardGridArray={CardGridArray?.data || []} path="learning-modes/roleplays" />
           )}
         </section>
         <CommonSidebar

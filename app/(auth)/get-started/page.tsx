@@ -25,12 +25,7 @@ function GetStarted() {
       >
         <div className="px-8 overflow-scroll w-full h-full max-[650px]:px-4">
           <div className=" w-full  h-[300px] absolute top-0 left-0 -z-10">
-            <Image
-              src="/Images/getStarted.webp"
-              alt="getStarted"
-              width={800}
-              height={200}
-            />
+            <Image src="/Images/getStarted.webp" alt="getStarted" width={800} height={200} />
           </div>
 
           <SwiperSlider />

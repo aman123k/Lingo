@@ -25,9 +25,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           <p className="text-gray-400 font-semibold text-[10px] uppercase tracking-widest">
             Current Streak
           </p>
-          <h4 className="text-xl font-bold text-slate-800 tracking-tight">
-            {currentStreak} Days
-          </h4>
+          <h4 className="text-xl font-bold text-slate-800 tracking-tight">{currentStreak} Days</h4>
           <span className="text-[10px] font-bold text-slate-400 uppercase">
             Best: {longestStreak} days
           </span>
@@ -43,9 +41,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           <p className="text-gray-400 font-semibold text-[10px] uppercase tracking-widest">
             Total Earned XP
           </p>
-          <h4 className="text-xl font-bold text-slate-800 tracking-tight">
-            {totalXp} XP
-          </h4>
+          <h4 className="text-xl font-bold text-slate-800 tracking-tight">{totalXp} XP</h4>
           <span className="text-[10px] font-bold text-emerald-500 uppercase">
             Level Up Boost Active
           </span>
@@ -64,9 +60,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           <h4 className="text-xl font-bold text-slate-800 tracking-tight">
             {totalMessages} Messages
           </h4>
-          <span className="text-[10px] font-bold text-brand uppercase">
-            All modes active
-          </span>
+          <span className="text-[10px] font-bold text-brand uppercase">All modes active</span>
         </div>
       </div>
     </div>

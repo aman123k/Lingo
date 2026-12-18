@@ -21,8 +21,7 @@ interface RazorpayInstance {
   on: (event: "payment.failed", handler: (res: RazorpayFailure) => void) => void;
 }
 type RazorpayConstructor = new (options: Record<string, unknown>) => RazorpayInstance;
-const getRazorpay = () =>
-  (window as unknown as { Razorpay?: RazorpayConstructor }).Razorpay;
+const getRazorpay = () => (window as unknown as { Razorpay?: RazorpayConstructor }).Razorpay;
 
 const SubscriptionModal = () => {
   const { isSubscriptionModalOpen, setSubscriptionModalOpen, setUser } = useStore();
@@ -110,7 +109,9 @@ const SubscriptionModal = () => {
 
             const verifyResult = await verifyResponse.json();
             if (verifyResult.status) {
-              toast.success(verifyResult.message || "Upgrade completed successfully!", { id: "payment-toast" });
+              toast.success(verifyResult.message || "Upgrade completed successfully!", {
+                id: "payment-toast",
+              });
               // Save updated user to Zustand
               setUser(verifyResult.data);
               queryClient.invalidateQueries({
@@ -119,7 +120,9 @@ const SubscriptionModal = () => {
               // Close subscription modal
               setSubscriptionModalOpen(false);
             } else {
-              toast.error(verifyResult.message || "Payment verification failed.", { id: "payment-toast" });
+              toast.error(verifyResult.message || "Payment verification failed.", {
+                id: "payment-toast",
+              });
             }
           } catch (err) {
             console.error("Signature verification error:", err);
@@ -159,18 +162,23 @@ const SubscriptionModal = () => {
       onClick={() => setSubscriptionModalOpen(false)}
       onKeyDown={(e) => e.key === "Escape" && setSubscriptionModalOpen(false)}
     >
-      <div 
+      <div
         className="bg-gradient-to-b from-[#0F1C3F] to-[#0A1229] border border-white/10 text-white w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl relative p-8 md:p-10 flex flex-col gap-6 max-h-[95vh] overflow-y-auto font-nunito-sans"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
-        <button 
+        <button
           onClick={() => setSubscriptionModalOpen(false)}
           aria-label="Close"
           className="absolute top-6 right-6 text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 p-2 rounded-full transition-all border-0 outline-none cursor-pointer"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2.5"
+              d="M6 18L18 6M6 6l12 12"
+            />
           </svg>
         </button>
 
@@ -179,22 +187,26 @@ const SubscriptionModal = () => {
           <span className="bg-gradient-to-r from-amber-400 to-yellow-500 text-black text-[10px] font-black uppercase px-3 py-1 rounded-full w-max mx-auto tracking-wider font-nunito-sans">
             Upgrade to Premium
           </span>
-          <h2 id="subscription-title" className="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400 leading-tight font-nunito-sans">
+          <h2
+            id="subscription-title"
+            className="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400 leading-tight font-nunito-sans"
+          >
             Unlock Your English Potential
           </h2>
           <p className="text-gray-400 text-sm md:text-base max-w-md mx-auto leading-relaxed font-nunito-sans">
-            Choose the plan that fits your learning journey and start speaking like a native speaker today.
+            Choose the plan that fits your learning journey and start speaking like a native speaker
+            today.
           </p>
         </div>
 
         {/* Plan Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 font-nunito-sans">
           {/* Gold Monthly Plan */}
-          <div 
+          <div
             onClick={() => setSelectedPlan("gold")}
             className={`border rounded-2xl p-6 cursor-pointer transition-all flex flex-col justify-between h-64 relative hover:scale-[1.01] font-nunito-sans ${
-              selectedPlan === "gold" 
-                ? "border-blue-500 bg-blue-950/20 shadow-[0_0_25px_rgba(59,130,246,0.2)]" 
+              selectedPlan === "gold"
+                ? "border-blue-500 bg-blue-950/20 shadow-[0_0_25px_rgba(59,130,246,0.2)]"
                 : "border-white/5 bg-white/5 hover:bg-white/10 hover:border-white/15"
             }`}
           >
@@ -203,7 +215,9 @@ const SubscriptionModal = () => {
                 <h3 className="text-xl font-bold text-white flex items-center gap-2 font-nunito-sans">
                   Gold Monthly
                 </h3>
-                <p className="text-xs text-gray-400 mt-1 font-nunito-sans">Perfect for consistent learners</p>
+                <p className="text-xs text-gray-400 mt-1 font-nunito-sans">
+                  Perfect for consistent learners
+                </p>
               </div>
               {selectedPlan === "gold" && (
                 <span className="bg-blue-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider font-nunito-sans">
@@ -214,15 +228,51 @@ const SubscriptionModal = () => {
 
             <ul className="text-xs text-gray-300 mt-4 flex flex-col gap-2 flex-grow font-nunito-sans">
               <li className="flex items-center gap-2 font-nunito-sans">
-                <svg className="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" /></svg>
+                <svg
+                  className="w-3.5 h-3.5 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.5"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
                 Unlimited Natural Chats
               </li>
               <li className="flex items-center gap-2 font-nunito-sans">
-                <svg className="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" /></svg>
+                <svg
+                  className="w-3.5 h-3.5 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.5"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
                 Unlimited Character, Debate & Roleplay
               </li>
               <li className="flex items-center gap-2 font-nunito-sans">
-                <svg className="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" /></svg>
+                <svg
+                  className="w-3.5 h-3.5 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.5"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
                 20 daily messages for Business, Vocab, Story, Travel
               </li>
             </ul>
@@ -233,11 +283,11 @@ const SubscriptionModal = () => {
           </div>
 
           {/* Platinum Yearly Plan */}
-          <div 
+          <div
             onClick={() => setSelectedPlan("platinum")}
             className={`border rounded-2xl p-6 cursor-pointer transition-all flex flex-col justify-between h-64 relative hover:scale-[1.01] font-nunito-sans ${
-              selectedPlan === "platinum" 
-                ? "border-amber-400 bg-amber-950/20 shadow-[0_0_25px_rgba(245,158,11,0.2)]" 
+              selectedPlan === "platinum"
+                ? "border-amber-400 bg-amber-950/20 shadow-[0_0_25px_rgba(245,158,11,0.2)]"
                 : "border-white/5 bg-white/5 hover:bg-white/10 hover:border-white/15"
             }`}
           >
@@ -246,7 +296,9 @@ const SubscriptionModal = () => {
                 <h3 className="text-xl font-bold text-amber-400 flex items-center gap-2 font-nunito-sans">
                   Platinum Yearly
                 </h3>
-                <p className="text-xs text-gray-400 mt-1 font-nunito-sans">Complete fluency mastery</p>
+                <p className="text-xs text-gray-400 mt-1 font-nunito-sans">
+                  Complete fluency mastery
+                </p>
               </div>
               <span className="bg-amber-500 text-black text-[9px] font-black uppercase px-2 py-0.5 rounded-full tracking-wider flex-shrink-0 font-nunito-sans">
                 Save 33%
@@ -255,21 +307,58 @@ const SubscriptionModal = () => {
 
             <ul className="text-xs text-gray-300 mt-4 flex flex-col gap-2 flex-grow font-nunito-sans">
               <li className="flex items-center gap-2 font-nunito-sans">
-                <svg className="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" /></svg>
+                <svg
+                  className="w-3.5 h-3.5 text-amber-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.5"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
                 Unlimited Natural Chats
               </li>
               <li className="flex items-center gap-2 font-nunito-sans">
-                <svg className="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" /></svg>
+                <svg
+                  className="w-3.5 h-3.5 text-amber-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.5"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
                 Unlimited Character, Debate & Roleplay
               </li>
               <li className="flex items-center gap-2 text-amber-300 font-semibold font-nunito-sans">
-                <svg className="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" /></svg>
+                <svg
+                  className="w-3.5 h-3.5 text-amber-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.5"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
                 Unlimited Business, Vocab, Story, Travel
               </li>
             </ul>
 
             <div className="text-2xl font-black text-white mt-4 border-t border-white/5 pt-3 font-nunito-sans">
-              ₹5,999<span className="text-xs font-normal text-gray-400 font-nunito-sans">/year</span>
+              ₹5,999
+              <span className="text-xs font-normal text-gray-400 font-nunito-sans">/year</span>
             </div>
           </div>
         </div>
@@ -284,7 +373,9 @@ const SubscriptionModal = () => {
               : "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-950/20"
           } disabled:opacity-50`}
         >
-          {isPending ? "Opening Checkout Pop-up..." : `Proceed to Pay ₹${selectedPlan === "gold" ? "799" : "5,999"}`}
+          {isPending
+            ? "Opening Checkout Pop-up..."
+            : `Proceed to Pay ₹${selectedPlan === "gold" ? "799" : "5,999"}`}
         </button>
 
         {/* Footer */}

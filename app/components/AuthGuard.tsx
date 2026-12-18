@@ -40,7 +40,10 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     if (isLoading) {
       if (isPublicPath) {
         // If they are visiting login/auth pages and are likely logged in, show loader instead of form to avoid flickering
-        if (hasAuthCookieFlag && (pathname === "/login" || pathname === "/get-started" || pathname === "/forgot-password")) {
+        if (
+          hasAuthCookieFlag &&
+          (pathname === "/login" || pathname === "/get-started" || pathname === "/forgot-password")
+        ) {
           setAuthorized(false);
         } else {
           setAuthorized(true);
@@ -107,7 +110,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   const isPublicPath = allowedPaths.includes(pathname);
   const hasAuthCookieFlag = getClientCookie("lingo_logged_in") === "true";
-  const isAuthPage = pathname === "/login" || pathname === "/get-started" || pathname === "/forgot-password";
+  const isAuthPage =
+    pathname === "/login" || pathname === "/get-started" || pathname === "/forgot-password";
 
   // While loading, block page and show loader if:
   // 1. It is a protected route and we don't have the logged_in cookie flag (meaning we're logged out)

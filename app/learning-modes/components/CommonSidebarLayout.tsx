@@ -12,11 +12,7 @@ export function CommonSidebarLayout() {
   // Access user data from authentication hook.
   const { userData } = useAuthentication();
   return (
-    <section
-      className={`${
-        utilitySidebar?.isOpen ? "w-[30%] " : "hidden"
-      } bg-white px-5`}
-    >
+    <section className={`${utilitySidebar?.isOpen ? "w-[30%] " : "hidden"} bg-white px-5`}>
       {/* Overlay to close the sidebar when clicked outside on smaller screens. */}
       <div
         className="max-[950px]:absolute max-[950px]:h-full max-[950px]:bg-ink max-[950px]:left-0 max-[950px]:top-0 
@@ -115,12 +111,8 @@ export function CommonSidebarLayout() {
                 </div>
                 <hr className=" border-gray-200" />
                 <div className=" bg-warning px-4 py-4 rounded-2xl text-white flex-col flex gap-3">
-                  <span className="  text-xs font-semibold font-nunito-sans  ">
-                    Explanation
-                  </span>
-                  <p className=" text-base font-nunito-sans">
-                    {utilitySidebar?.description}
-                  </p>
+                  <span className="  text-xs font-semibold font-nunito-sans  ">Explanation</span>
+                  <p className=" text-base font-nunito-sans">{utilitySidebar?.description}</p>
                 </div>
               </section>
             </section>

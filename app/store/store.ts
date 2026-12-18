@@ -63,8 +63,7 @@ const initialState: CreateStoreState = {
   utilitySidebar: {
     isOpen: true,
     title: "Information",
-    description:
-      "AI will assess your messages and give you personalized feedback",
+    description: "AI will assess your messages and give you personalized feedback",
   },
   accountSidebar: {
     isOpen: false,
@@ -155,8 +154,7 @@ export const useStore = create<Store & CreateStoreState>((set) => ({
     })),
   setAwaitingReply: (isAwaitingReply) => set({ isAwaitingReply }),
   setStreamingText: (streamingText) => set({ streamingText }),
-  appendStreamingText: (chunk) =>
-    set((state) => ({ streamingText: state.streamingText + chunk })),
+  appendStreamingText: (chunk) => set((state) => ({ streamingText: state.streamingText + chunk })),
   setUsage: (usage) => set({ usage }),
 }));
 

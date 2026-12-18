@@ -15,12 +15,7 @@ import useGoogleAuth from "@/app/hooks/useGoogleAuth";
 import { startGithubLogin } from "@/app/utils/githubOAuth";
 
 export default function GuestUpgradeModal() {
-  const {
-    isGuestUpgradeModalOpen,
-    setGuestUpgradeModalOpen,
-    setUser,
-    surveyRes,
-  } = useStore();
+  const { isGuestUpgradeModalOpen, setGuestUpgradeModalOpen, setUser, surveyRes } = useStore();
   const queryClient = useQueryClient();
   const googleAuth = useGoogleAuth();
 
@@ -32,10 +27,7 @@ export default function GuestUpgradeModal() {
   if (!isGuestUpgradeModalOpen) return null;
 
   const canSubmit =
-    Boolean(name.trim()) &&
-    isValidEmail(email) &&
-    isStrongPassword(password) &&
-    !isSubmitting;
+    Boolean(name.trim()) && isValidEmail(email) && isStrongPassword(password) && !isSubmitting;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,19 +35,16 @@ export default function GuestUpgradeModal() {
 
     setIsSubmitting(true);
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/guest/upgrade`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            password,
-          }),
-        }
-      );
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/guest/upgrade`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        }),
+      });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.status) {
         toast.error(json?.message || "Could not create account");

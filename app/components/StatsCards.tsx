@@ -23,9 +23,7 @@ const StatsCards: React.FC<StatsCardsProps> = ({
           <p className="text-gray-400 font-semibold text-[10px] uppercase tracking-widest">
             Current Streak
           </p>
-          <h4 className="text-xl font-bold text-slate-800 tracking-tight">
-            {streak} Days
-          </h4>
+          <h4 className="text-xl font-bold text-slate-800 tracking-tight">{streak} Days</h4>
         </div>
       </div>
 
@@ -38,9 +36,7 @@ const StatsCards: React.FC<StatsCardsProps> = ({
           <p className="text-gray-400 font-semibold text-[10px] uppercase tracking-widest">
             Fluency Level
           </p>
-          <h4 className="text-xl font-bold text-slate-800 tracking-tight">
-            {level}
-          </h4>
+          <h4 className="text-xl font-bold text-slate-800 tracking-tight">{level}</h4>
         </div>
       </div>
 
@@ -53,9 +49,7 @@ const StatsCards: React.FC<StatsCardsProps> = ({
           <p className="text-gray-400 font-semibold text-[10px] uppercase tracking-widest">
             Total XP
           </p>
-          <h4 className="text-xl font-bold text-slate-800 tracking-tight">
-            {xp}
-          </h4>
+          <h4 className="text-xl font-bold text-slate-800 tracking-tight">{xp}</h4>
         </div>
       </div>
     </div>

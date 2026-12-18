@@ -24,10 +24,7 @@ function PasswordInput({
 
   return (
     <div className=" flex flex-col gap-5 max-[650px]:gap-3.5">
-      <label
-        htmlFor="password"
-        className=" text-base font-semibold text-ink font-nunito-sans"
-      >
+      <label htmlFor="password" className=" text-base font-semibold text-ink font-nunito-sans">
         {label}
       </label>
       <div
@@ -44,17 +41,13 @@ function PasswordInput({
         />
         {showPassword ? (
           <AiOutlineEyeInvisible
-            className={`${
-              value ? "text-ink" : "text-[#c4c4c4]"
-            } cursor-pointer  transition-colors`}
+            className={`${value ? "text-ink" : "text-[#c4c4c4]"} cursor-pointer  transition-colors`}
             size={24}
             onClick={() => setShowPassword(false)}
           />
         ) : (
           <AiOutlineEye
-            className={`${
-              value ? "text-ink" : "text-[#c4c4c4]"
-            } cursor-pointer transition-colors`}
+            className={`${value ? "text-ink" : "text-[#c4c4c4]"} cursor-pointer transition-colors`}
             size={24}
             onClick={() => setShowPassword(true)}
           />

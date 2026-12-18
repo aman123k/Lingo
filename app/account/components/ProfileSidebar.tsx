@@ -97,9 +97,7 @@ function ProfileSidebar() {
     if (!userProfile || !userData) return false;
 
     if (isProfile) {
-      return (
-        userProfile.name !== userData.name || Boolean(updatePass)
-      );
+      return userProfile.name !== userData.name || Boolean(updatePass);
     }
 
     if (isSettings) {
@@ -296,7 +294,9 @@ function ProfileSidebar() {
                 >
                   {userProfile?.email}
                 </p>
-                <span className="text-xs text-muted">Your email can&apos;t be changed. Contact support if you need help.</span>
+                <span className="text-xs text-muted">
+                  Your email can&apos;t be changed. Contact support if you need help.
+                </span>
               </div>
 
               {userData?.loginWith === "PASSWORD" ? (
@@ -321,7 +321,8 @@ function ProfileSidebar() {
                 </>
               ) : (
                 <p className="text-sm text-muted font-nunito-sans">
-                  You sign in with {userData?.loginWith === "GITHUB" ? "GitHub" : "Google"}, so there&apos;s no password to change here.
+                  You sign in with {userData?.loginWith === "GITHUB" ? "GitHub" : "Google"}, so
+                  there&apos;s no password to change here.
                 </p>
               )}
             </section>
@@ -346,18 +347,14 @@ function ProfileSidebar() {
                     label="Change your target language level"
                     value={userProfile.languageLevel}
                     options={surveyData[0]?.options}
-                    onChange={(languageLevel) =>
-                      setUserProfile((p) => ({ ...p!, languageLevel }))
-                    }
+                    onChange={(languageLevel) => setUserProfile((p) => ({ ...p!, languageLevel }))}
                   />
                   {/* Learning Style */}
                   <SelectField
                     label="Change your target learning style"
                     value={userProfile.learningStyle}
                     options={surveyData[3]?.options}
-                    onChange={(learningStyle) =>
-                      setUserProfile((p) => ({ ...p!, learningStyle }))
-                    }
+                    onChange={(learningStyle) => setUserProfile((p) => ({ ...p!, learningStyle }))}
                   />
                 </>
               )}
@@ -418,7 +415,9 @@ function ProfileSidebar() {
                                 <Lock className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden />
                               )}
                               <div className="flex flex-col">
-                                <span className={`text-sm font-semibold ${selected ? "text-primary" : "text-ink"}`}>
+                                <span
+                                  className={`text-sm font-semibold ${selected ? "text-primary" : "text-ink"}`}
+                                >
                                   {v.label} · {v.gender === "female" ? "Female" : "Male"}
                                 </span>
                                 <span className="text-xs text-muted">{v.description}</span>
@@ -514,9 +513,7 @@ function ProfileSidebar() {
                 type="text"
                 placeholder="Subject"
                 value={addSupport.subTitle}
-                onChange={(e) =>
-                  setAddSupport((pre) => ({ ...pre, subTitle: e.target.value }))
-                }
+                onChange={(e) => setAddSupport((pre) => ({ ...pre, subTitle: e.target.value }))}
               />
 
               <textarea

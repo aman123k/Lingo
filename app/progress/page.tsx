@@ -52,8 +52,7 @@ export default function ProgressPage() {
   const [selectedGoal, setSelectedGoal] = useState("Regular");
 
   // Send local timezone offset to backend so stats are correct for the user
-  const timezoneOffset =
-    typeof window !== "undefined" ? new Date().getTimezoneOffset() : 0;
+  const timezoneOffset = typeof window !== "undefined" ? new Date().getTimezoneOffset() : 0;
 
   const {
     data: responseData,
@@ -63,7 +62,7 @@ export default function ProgressPage() {
   } = useGetAPIRequest<ProgressData>(
     `/api/userProgress?timezoneOffset=${timezoneOffset}`,
     GET_USER_COMMON("/api/userProgress"),
-    1000 * 60 * 5, // 5 minutes cache
+    1000 * 60 * 5 // 5 minutes cache
   );
 
   const { data: xpRes } = useGetAPIRequest<{
@@ -76,18 +75,12 @@ export default function ProgressPage() {
 
   const progress = responseData?.data;
   const xpData = xpRes?.data;
-  const maxDailyXp = Math.max(
-    10,
-    ...(xpData?.last7Days?.map((d) => d.xp) ?? [0])
-  );
+  const maxDailyXp = Math.max(10, ...(xpData?.last7Days?.map((d) => d.xp) ?? [0]));
 
   // Active weekly XP (estimate 20 XP per message in the last 7 days)
   const weeklyXp = useMemo(() => {
     if (!progress?.weeklyActivity) return 0;
-    const totalCount = progress.weeklyActivity.reduce(
-      (sum, d) => sum + d.count,
-      0,
-    );
+    const totalCount = progress.weeklyActivity.reduce((sum, d) => sum + d.count, 0);
     return totalCount * 20;
   }, [progress?.weeklyActivity]);
 
@@ -152,7 +145,6 @@ export default function ProgressPage() {
     return Math.max(...counts, 5);
   }, [progress?.weeklyActivity]);
 
-
   if (isAuthLoading || isProgressLoading) {
     return (
       <section className="bg-surface min-h-screen">
@@ -186,12 +178,10 @@ export default function ProgressPage() {
           <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10 flex flex-col justify-center items-center">
             <div className="text-center p-8 bg-white rounded-3xl border border-slate-100 shadow-lg max-w-md mx-auto">
               <XCircle className="mx-auto text-red-500 mb-4" size={50} />
-              <h3 className="text-xl font-bold text-slate-800 mb-2">
-                Failed to load progress
-              </h3>
+              <h3 className="text-xl font-bold text-slate-800 mb-2">Failed to load progress</h3>
               <p className="text-slate-500 mb-6 text-sm">
-                There was a problem loading your personalized statistics. Please
-                check your connection and try again.
+                There was a problem loading your personalized statistics. Please check your
+                connection and try again.
               </p>
               <button
                 onClick={() => refetch()}
@@ -235,21 +225,21 @@ export default function ProgressPage() {
                   />
                 )}
                 <div className="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-gray-100 shadow-sm self-start md:self-auto hover:shadow-md transition-shadow duration-300">
-                <Target size={18} className="text-brand" />
-                <span className="text-xs font-bold text-slate-500 font-nunito-sans uppercase tracking-wider">
-                  Goal:
-                </span>
-                <SelectField
-                  compact
-                  value={selectedGoal}
-                  options={GOALS.map((g) => ({
-                    value: g.name,
-                    label: `${g.name} (${g.xp} XP)`,
-                  }))}
-                  onChange={setSelectedGoal}
-                  placeholder="Select goal"
-                />
-              </div>
+                  <Target size={18} className="text-brand" />
+                  <span className="text-xs font-bold text-slate-500 font-nunito-sans uppercase tracking-wider">
+                    Goal:
+                  </span>
+                  <SelectField
+                    compact
+                    value={selectedGoal}
+                    options={GOALS.map((g) => ({
+                      value: g.name,
+                      label: `${g.name} (${g.xp} XP)`,
+                    }))}
+                    onChange={setSelectedGoal}
+                    placeholder="Select goal"
+                  />
+                </div>
               </div>
             </div>
 
@@ -299,7 +289,10 @@ export default function ProgressPage() {
                   {xpData.last7Days.map((day) => {
                     const pct = Math.max(6, Math.round((day.xp / maxDailyXp) * 100));
                     return (
-                      <div key={day.date} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                      <div
+                        key={day.date}
+                        className="flex flex-col items-center gap-1.5 h-full justify-end"
+                      >
                         <span className="text-[10px] font-semibold text-muted">{day.xp}</span>
                         <div className="w-full max-w-[32px] bg-surface-soft rounded-t-lg h-20 flex items-end overflow-hidden">
                           <div

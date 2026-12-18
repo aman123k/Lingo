@@ -68,10 +68,7 @@ function Sidebar() {
       <aside className="w-72 flex-shrink-0 h-screen bg-white border-r border-gray-100 flex flex-col max-[950px]:hidden overflow-hidden">
         {/* Logo Section - Keeping original structure as requested */}
         <div className="p-8 pb-10">
-          <Link
-            href={"/"}
-            className="flex items-center gap-4 text-decoration-none"
-          >
+          <Link href={"/"} className="flex items-center gap-4 text-decoration-none">
             <Image
               src="/Images/logo-blue.svg"
               alt="logo"
@@ -80,9 +77,7 @@ function Sidebar() {
               className="hover:scale-110 transition-transform"
             />
             <div className="flex-col flex gap-0.5">
-              <h1 className="text-xl font-bold text-slate-900 leading-none">
-                Lingo
-              </h1>
+              <h1 className="text-xl font-bold text-slate-900 leading-none">Lingo</h1>
               <p className="text-[11px] text-slate-400 font-medium tracking-wide">
                 Master English Daily
               </p>
@@ -111,11 +106,7 @@ function Sidebar() {
                 {menuItems.map((item) => {
                   const isActive = pathname === item.href;
                   return (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      className="text-decoration-none block"
-                    >
+                    <Link key={item.name} href={item.href} className="text-decoration-none block">
                       <li
                         className={`px-4 py-3 rounded-2xl flex items-center gap-3.5 transition-all duration-300 group ${
                           isActive
@@ -132,12 +123,7 @@ function Sidebar() {
                         >
                           {item.name}
                         </span>
-                        {isActive && (
-                          <ChevronRight
-                            size={14}
-                            className="ml-auto opacity-50"
-                          />
-                        )}
+                        {isActive && <ChevronRight size={14} className="ml-auto opacity-50" />}
                       </li>
                     </Link>
                   );
@@ -174,7 +160,10 @@ function Sidebar() {
                           aria-label={`${item.name} (Create account to unlock)`}
                           className="w-full px-4 py-3 rounded-2xl flex items-center gap-3.5 text-slate-400 hover:bg-slate-50 hover:text-brand transition-all duration-300 group bg-transparent border-0 outline-none cursor-pointer text-left"
                         >
-                          <item.icon size={18} className="text-slate-400 group-hover:text-brand transition-colors" />
+                          <item.icon
+                            size={18}
+                            className="text-slate-400 group-hover:text-brand transition-colors"
+                          />
                           <span className="font-medium text-[14px] flex-1">{item.name}</span>
                           <Lock size={14} className="text-slate-400 shrink-0" aria-hidden />
                         </button>
@@ -182,11 +171,7 @@ function Sidebar() {
                     );
                   }
                   return (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      className="text-decoration-none block"
-                    >
+                    <Link key={item.name} href={item.href} className="text-decoration-none block">
                       <li
                         className={`px-4 py-3 rounded-2xl flex items-center gap-3.5 transition-all duration-300 group ${
                           isActive
@@ -214,7 +199,6 @@ function Sidebar() {
 
         {/* Account + Plan Section */}
         <div className="px-4 pb-5 pt-4 border-t border-gray-100 mt-auto flex flex-col gap-2">
-
           {/* Subscription plan badge */}
           {isGuest ? (
             <div
@@ -236,45 +220,84 @@ function Sidebar() {
                 transition-all duration-300 group"
             >
               {/* animated shimmer */}
-              <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700
-                bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none" />
+              <div
+                className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700
+                bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none"
+              />
               <div className="w-7 h-7 rounded-lg bg-brand/10 flex items-center justify-center flex-shrink-0">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C398E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#1C398E"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                 </svg>
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-[11px] font-bold text-brand leading-none">Upgrade to Premium</span>
+                <span className="text-[11px] font-bold text-brand leading-none">
+                  Upgrade to Premium
+                </span>
                 <span className="text-[10px] text-slate-400 mt-0.5">Unlock all features</span>
               </div>
-              <svg className="ml-auto flex-shrink-0 text-brand/50 group-hover:text-brand transition-colors" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 18l6-6-6-6"/>
+              <svg
+                className="ml-auto flex-shrink-0 text-brand/50 group-hover:text-brand transition-colors"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M9 18l6-6-6-6" />
               </svg>
             </div>
           ) : (
-            <div className={`flex items-center gap-3 px-4 py-3 rounded-2xl border ${
-              plan === "gold"
-                ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200/60"
-                : "bg-gradient-to-r from-indigo-50 to-violet-50 border-indigo-200/60"
-            }`}>
-              <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                plan === "gold" ? "bg-amber-100" : "bg-indigo-100"
-              }`}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill={plan === "gold" ? "#d97706" : "#4f46e5"} stroke="none">
-                  <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/>
+            <div
+              className={`flex items-center gap-3 px-4 py-3 rounded-2xl border ${
+                plan === "gold"
+                  ? "bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200/60"
+                  : "bg-gradient-to-r from-indigo-50 to-violet-50 border-indigo-200/60"
+              }`}
+            >
+              <div
+                className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                  plan === "gold" ? "bg-amber-100" : "bg-indigo-100"
+                }`}
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill={plan === "gold" ? "#d97706" : "#4f46e5"}
+                  stroke="none"
+                >
+                  <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
                 </svg>
               </div>
               <div className="flex flex-col min-w-0">
-                <span className={`text-[11px] font-bold leading-none ${
-                  plan === "gold" ? "text-amber-700" : "text-indigo-700"
-                }`}>
+                <span
+                  className={`text-[11px] font-bold leading-none ${
+                    plan === "gold" ? "text-amber-700" : "text-indigo-700"
+                  }`}
+                >
                   {plan === "gold" ? "Gold Plan" : "Platinum Plan"}
                 </span>
                 <span className="text-[10px] text-slate-400 mt-0.5">Active subscription</span>
               </div>
-              <span className={`ml-auto text-[9px] font-black uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
-                plan === "gold" ? "bg-amber-200 text-amber-700" : "bg-indigo-200 text-indigo-700"
-              }`}>Active</span>
+              <span
+                className={`ml-auto text-[9px] font-black uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
+                  plan === "gold" ? "bg-amber-200 text-amber-700" : "bg-indigo-200 text-indigo-700"
+                }`}
+              >
+                Active
+              </span>
             </div>
           )}
 
@@ -292,8 +315,18 @@ function Sidebar() {
                   {userData?.email || "Settings"}
                 </span>
               </div>
-              <svg className="ml-auto text-slate-300 group-hover:text-slate-400 transition-colors" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 18l6-6-6-6"/>
+              <svg
+                className="ml-auto text-slate-300 group-hover:text-slate-400 transition-colors"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M9 18l6-6-6-6" />
               </svg>
             </div>
           </Link>
@@ -304,15 +337,8 @@ function Sidebar() {
       <nav className="min-[950px]:hidden z-50 fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b border-gray-100">
         <div className="flex items-center justify-between px-6 py-4">
           <Link href="/" className="flex items-center gap-2">
-            <Image
-              src="/Images/logo-blue.svg"
-              alt="logo"
-              width={28}
-              height={28}
-            />
-            <span className="text-lg font-bold text-slate-900 tracking-tight">
-              Lingo
-            </span>
+            <Image src="/Images/logo-blue.svg" alt="logo" width={28} height={28} />
+            <span className="text-lg font-bold text-slate-900 tracking-tight">Lingo</span>
           </Link>
           <Link href="/account">
             <RiAccountCircleFill size={30} className="text-brand" />
@@ -326,18 +352,11 @@ function Sidebar() {
           {menuItems.map((item) => {
             const isActive = pathname === item.href;
             return (
-              <Link
-                key={item.name}
-                href={item.href}
-                className="text-decoration-none"
-              >
+              <Link key={item.name} href={item.href} className="text-decoration-none">
                 <div
                   className={`flex flex-col items-center gap-1 transition-colors ${isActive ? "text-brand" : "text-slate-400"}`}
                 >
-                  <item.icon
-                    size={20}
-                    className={isActive ? "stroke-[2.5px]" : ""}
-                  />
+                  <item.icon size={20} className={isActive ? "stroke-[2.5px]" : ""} />
                   <span className="text-[10px] font-semibold uppercase tracking-widest">
                     {item.name === "Dashboard" ? "Home" : item.name}
                   </span>

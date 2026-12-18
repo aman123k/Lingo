@@ -7,13 +7,7 @@ import useAuthentication from "@/app/hooks/useAuth";
 import { useStore } from "@/app/store/store";
 import { Lock } from "lucide-react";
 
-function CardGrid({
-  CardGridArray,
-  path,
-}: {
-  path: string;
-  CardGridArray: cardGridInterface[];
-}) {
+function CardGrid({ CardGridArray, path }: { path: string; CardGridArray: cardGridInterface[] }) {
   const { userData } = useAuthentication();
   const setSubscriptionModalOpen = useStore((state) => state.setSubscriptionModalOpen);
   const isFree = !userData || userData.subscriptionPlan === "free";

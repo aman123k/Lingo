@@ -10,10 +10,7 @@ interface inputProps {
 function Input({ text, placeholder, htmlFor, value, setValue }: inputProps) {
   return (
     <div className=" flex flex-col gap-5 max-[650px]:gap-3.5">
-      <label
-        htmlFor={htmlFor}
-        className=" text-base font-semibold text-ink font-nunito-sans"
-      >
+      <label htmlFor={htmlFor} className=" text-base font-semibold text-ink font-nunito-sans">
         {text}
       </label>
       <input

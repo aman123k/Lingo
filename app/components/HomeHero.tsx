@@ -25,8 +25,8 @@ const HomeHero = () => {
                 <span className="text-indigo-300 italic">Conversations</span>
               </h2>
               <p className="text-slate-200 text-xs md:text-sm font-medium uppercase tracking-widest leading-relaxed max-w-sm">
-                Chat freely with your personal AI tutor to build natural fluency
-                and confidence every day.
+                Chat freely with your personal AI tutor to build natural fluency and confidence
+                every day.
               </p>
             </div>
 

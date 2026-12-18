@@ -157,10 +157,9 @@ function Login() {
 
           <hr className="text-[#bbbbbb] mt-3 mb-1.5" />
           <p className=" text-xs text-[#bbbbbb] font-medium max-[650px]:text-[9px]">
-            If your Google, Apple, or Facebook email is different from the one
-            you entered, we’ll treat it as a new signup. By signing up, you
-            agree to our Terms & Privacy Policy. We may send you tips and
-            updates sometimes, and you can unsubscribe anytime.
+            If your Google, Apple, or Facebook email is different from the one you entered, we’ll
+            treat it as a new signup. By signing up, you agree to our Terms & Privacy Policy. We may
+            send you tips and updates sometimes, and you can unsubscribe anytime.
           </p>
         </section>
       </section>

@@ -69,8 +69,7 @@ export function getBrowser() {
   const ua = window.navigator.userAgent;
 
   // Detect Brave browser using its specific API
-  if (navigator.brave && typeof navigator.brave.isBrave === "function")
-    return "brave";
+  if (navigator.brave && typeof navigator.brave.isBrave === "function") return "brave";
   // Detect Edge browser
   if (/Edg/.test(ua)) return "edge";
   // Detect Chrome browser (and exclude Edge, which also contains "Chrome")

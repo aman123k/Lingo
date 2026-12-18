@@ -16,9 +16,7 @@ export default function Home() {
     xpTotal: number;
     streak: { current: number };
   }>("/api/progress/xp", ["xp-progress"], 1000 * 60);
-  const setSubscriptionModalOpen = useStore(
-    (state) => state.setSubscriptionModalOpen,
-  );
+  const setSubscriptionModalOpen = useStore((state) => state.setSubscriptionModalOpen);
 
   const isFree = !userData || userData.subscriptionPlan === "free" || Boolean(userData.isGuest);
   const streakCount = xpRes?.data?.streak?.current ?? userData?.streak?.current ?? 0;

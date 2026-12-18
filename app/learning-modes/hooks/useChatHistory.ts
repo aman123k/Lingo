@@ -23,9 +23,7 @@ interface UseChatHistoryReturn {
   isFetchingHistory: boolean;
 }
 
-export const useChatHistory = (
-  options: UseChatHistoryOptions = {}
-): UseChatHistoryReturn => {
+export const useChatHistory = (options: UseChatHistoryOptions = {}): UseChatHistoryReturn => {
   const { apiEndpoint, enableAutoSpeak, query } = options;
 
   const {
@@ -43,7 +41,8 @@ export const useChatHistory = (
   const [isFetchingHistory, setIsFetchingHistory] = useState(false);
 
   // Build the history endpoint with page, active sessionId and the mode's scope query.
-  const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const searchParams =
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   const urlSessionId = searchParams?.get("sessionId") || "";
 
   let fullEndpoint = `${apiEndpoint}?page=${page}`;

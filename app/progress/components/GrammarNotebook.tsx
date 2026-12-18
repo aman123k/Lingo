@@ -15,9 +15,7 @@ interface GrammarNotebookProps {
   grammarMistakes: Mistake[];
 }
 
-export const GrammarNotebook: React.FC<GrammarNotebookProps> = ({
-  grammarMistakes,
-}) => {
+export const GrammarNotebook: React.FC<GrammarNotebookProps> = ({ grammarMistakes }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedModeFilter, setSelectedModeFilter] = useState("all");
   const [expandedMistake, setExpandedMistake] = useState<string | null>(null);
@@ -129,7 +127,9 @@ export const GrammarNotebook: React.FC<GrammarNotebookProps> = ({
                         {mistake.original}
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                        <span className={`text-[9px] font-bold border px-2 py-0.5 rounded-full ${badgeColor}`}>
+                        <span
+                          className={`text-[9px] font-bold border px-2 py-0.5 rounded-full ${badgeColor}`}
+                        >
                           {modeLabel}
                         </span>
                         <span className="text-[10px] text-slate-400 font-semibold">

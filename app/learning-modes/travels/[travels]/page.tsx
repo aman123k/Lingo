@@ -17,9 +17,11 @@ type Props = {
 function TravelPage({ params }: Props) {
   const { travels } = use(params);
 
-  const { data: CardGridArray, isLoading } = useGetAPIRequest<
-    cardGridInterface[]
-  >("/api/allTravels", GET_USER_COMMON("/api/allTravels"), 1000 * 60 * 5);
+  const { data: CardGridArray, isLoading } = useGetAPIRequest<cardGridInterface[]>(
+    "/api/allTravels",
+    GET_USER_COMMON("/api/allTravels"),
+    1000 * 60 * 5
+  );
 
   const currentTravel = CardGridArray?.data?.find((cat) => cat._id === travels);
 

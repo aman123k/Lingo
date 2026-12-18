@@ -51,11 +51,7 @@ const SelectField = ({
 
   return (
     <div ref={containerRef} className={`relative flex flex-col ${compact ? "" : "gap-1.5"}`}>
-      {label && (
-        <span className="text-base font-semibold text-ink font-nunito-sans">
-          {label}
-        </span>
-      )}
+      {label && <span className="text-base font-semibold text-ink font-nunito-sans">{label}</span>}
 
       <button
         type="button"
@@ -69,7 +65,9 @@ const SelectField = ({
             : "w-full flex items-center justify-between gap-2 bg-surface-soft px-4 py-3 rounded-xl text-left outline-none border-0 cursor-pointer"
         }
       >
-        <span className={selected ? (compact ? "text-brand" : "text-ink font-medium") : "text-muted"}>
+        <span
+          className={selected ? (compact ? "text-brand" : "text-ink font-medium") : "text-muted"}
+        >
           {selected ? `${selected.icon ? `${selected.icon} ` : ""}${selected.label}` : placeholder}
         </span>
         <ChevronDown

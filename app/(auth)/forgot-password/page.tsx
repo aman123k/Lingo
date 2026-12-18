@@ -53,8 +53,8 @@ function ForgotPassword() {
               </h1>
 
               <p className=" text-base leading-[24px] max-[650px]:text-sm text-subtle nunito-sans tracking-[0.2px]">
-                Enter your email address and we&apos;ll send you a one-time
-                password (OTP) to reset your password.
+                Enter your email address and we&apos;ll send you a one-time password (OTP) to reset
+                your password.
               </p>
             </div>
           </header>

@@ -16,14 +16,11 @@ export const useGuestLogin = () => {
     if (isLoading) return;
     setIsLoading(true);
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/guest`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/guest`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.status) {
         toast.error(json?.message || "Could not start guest session");

@@ -11,9 +11,11 @@ import useAuthentication from "@/app/hooks/useAuth";
 
 function Travels() {
   useAuthentication();
-  const { data: CardGridArray, isLoading } = useGetAPIRequest<
-    cardGridInterface[]
-  >("/api/allTravels", GET_USER_COMMON("/api/allTravels"), 1000 * 60 * 5);
+  const { data: CardGridArray, isLoading } = useGetAPIRequest<cardGridInterface[]>(
+    "/api/allTravels",
+    GET_USER_COMMON("/api/allTravels"),
+    1000 * 60 * 5
+  );
 
   return (
     <section className=" bg-surface max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
@@ -25,19 +27,11 @@ function Travels() {
         <section
           className={`w-[55%] px-6 max-[950px]:px-4 max-[950px]:w-full min-[950px]:relative`}
         >
-          <Header
-            title="Travel Survival"
-            tutorName=""
-            isShowBottomHeader={false}
-            img=""
-          />
+          <Header title="Travel Survival" tutorName="" isShowBottomHeader={false} img="" />
           {isLoading ? (
             <Loader />
           ) : (
-            <CardGrid
-              CardGridArray={CardGridArray?.data || []}
-              path="learning-modes/travels"
-            />
+            <CardGrid CardGridArray={CardGridArray?.data || []} path="learning-modes/travels" />
           )}
         </section>
         <CommonSidebar

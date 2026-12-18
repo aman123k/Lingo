@@ -19,9 +19,11 @@ type Props = {
 function DebatePage({ params }: Props) {
   const { debates } = use(params);
 
-  const { data: CardGridArray, isLoading } = useGetAPIRequest<
-    cardGridInterface[]
-  >("/api/allDebates", GET_USER_COMMON("/api/allDebates"), 1000 * 60 * 5);
+  const { data: CardGridArray, isLoading } = useGetAPIRequest<cardGridInterface[]>(
+    "/api/allDebates",
+    GET_USER_COMMON("/api/allDebates"),
+    1000 * 60 * 5
+  );
 
   const currentDebate = CardGridArray?.data?.find((cat) => cat._id === debates);
 

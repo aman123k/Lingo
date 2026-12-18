@@ -42,33 +42,36 @@
 
 Lingo offers **9 specialized learning modes** designed for different language goals:
 
-| Icon | Learning Mode | Route | Description |
-| :--- | :--- | :--- | :--- |
-| 💬 | **Natural Chats** | `/learning-modes/chat` | Conversational fluency practice with AI tutor Jennifer. Streaming responses and real-time grammar feedback. |
-| 🎭 | **Character Dialogues** | `/learning-modes/characters` | Immersion practice with historical and famous personalities (e.g. Einstein, Shiva) with authentic speaking styles. |
-| 🗣️ | **Intellectual Debates** | `/learning-modes/debates` | Argue opposing viewpoints on philosophical, social, and technical topics to build formal vocabulary and reasoning. |
-| 🌍 | **Immersive Roleplays** | `/learning-modes/roleplays` | Practice real-world scenarios (booking hotels, job interviews, ordering food, retail shopping). |
-| ✈️ | **Travel Scenarios** | `/learning-modes/travels` | Specialized travel English dialogues (airport check-in, customs control, taxi navigation, tourist assistance). |
-| 💼 | **Business Coach** | `/learning-modes/business-coach` | Professional workplace communication, interview coaching, corporate pitch rehearsals, and business writing. |
-| 📖 | **Co-Write Story** | `/learning-modes/co-write-story` | Collaborative creative storytelling with AI to expand narrative vocabulary and expressive writing skills. |
-| ⚔️ | **Vocab Arena** | `/learning-modes/vocab-arena` | Gamified vocabulary challenges, flashcards, context usage quizzes, and speed drills. |
-| 🎙️ | **Voice Practice Mode** | `/learning-modes/voice` | Dedicated hands-free spoken conversation mode with audio wave visualizer and immediate vocal feedback. |
+| Icon | Learning Mode            | Route                            | Description                                                                                                        |
+| :--- | :----------------------- | :------------------------------- | :----------------------------------------------------------------------------------------------------------------- |
+| 💬   | **Natural Chats**        | `/learning-modes/chat`           | Conversational fluency practice with AI tutor Jennifer. Streaming responses and real-time grammar feedback.        |
+| 🎭   | **Character Dialogues**  | `/learning-modes/characters`     | Immersion practice with historical and famous personalities (e.g. Einstein, Shiva) with authentic speaking styles. |
+| 🗣️   | **Intellectual Debates** | `/learning-modes/debates`        | Argue opposing viewpoints on philosophical, social, and technical topics to build formal vocabulary and reasoning. |
+| 🌍   | **Immersive Roleplays**  | `/learning-modes/roleplays`      | Practice real-world scenarios (booking hotels, job interviews, ordering food, retail shopping).                    |
+| ✈️   | **Travel Scenarios**     | `/learning-modes/travels`        | Specialized travel English dialogues (airport check-in, customs control, taxi navigation, tourist assistance).     |
+| 💼   | **Business Coach**       | `/learning-modes/business-coach` | Professional workplace communication, interview coaching, corporate pitch rehearsals, and business writing.        |
+| 📖   | **Co-Write Story**       | `/learning-modes/co-write-story` | Collaborative creative storytelling with AI to expand narrative vocabulary and expressive writing skills.          |
+| ⚔️   | **Vocab Arena**          | `/learning-modes/vocab-arena`    | Gamified vocabulary challenges, flashcards, context usage quizzes, and speed drills.                               |
+| 🎙️   | **Voice Practice Mode**  | `/learning-modes/voice`          | Dedicated hands-free spoken conversation mode with audio wave visualizer and immediate vocal feedback.             |
 
 ---
 
 ## 🖥️ Pages & Application Routes
 
 ### 🏠 Dashboard (`/`)
+
 - Personalized hero banner with daily motivational quotes and level progress.
 - Quick stats widget: Current streak (days), Language level (Beginner → Advanced), Total XP earned.
 - Interactive mode selection cards for direct access to all learning modes.
 - Responsive persistent sidebar with navigation to Explore, Progress, Account, and Settings.
 
 ### 🔍 Explore (`/explore`)
+
 - Content library for searching and filtering characters, debate topics, roleplays, and travel scenarios.
 - Filter chips by category and keyword search bar for quick navigation.
 
 ### 📊 Progress (`/progress`)
+
 - **Hero Level Banner**: Current English proficiency tier and progress bar to next level.
 - **Streak & XP Counters**: Active consecutive days, peak streak record, total XP, total messages sent.
 - **Weekly Activity Chart**: Day-by-day bar chart visualization of user participation.
@@ -77,12 +80,14 @@ Lingo offers **9 specialized learning modes** designed for different language go
 - **Grammar Notebook**: Searchable, expandable repository of all past grammatical errors, corrections, and rule explanations.
 
 ### 👤 Account (`/account`)
+
 - Profile details modification (display name, avatar preview).
 - Security settings: Password update, session management, account deletion.
 - **Subscription Management**: View plan tier, renew or upgrade subscription via Razorpay.
 - **Support Form**: Direct ticketing form for bug reporting and feedback submission.
 
 ### 🔐 Auth & Onboarding Routes
+
 - **`/get-started`**: Account creation via email/password or Google OAuth / GitHub OAuth.
 - **`/login`**: Secure user authentication page with auto-redirect for valid sessions.
 - **`/survey`**: Onboarding wizard capturing native language, target level, learning goals, daily commitment target, and preferred learning style.
@@ -93,6 +98,7 @@ Lingo offers **9 specialized learning modes** designed for different language go
 ## 💳 Subscription & Payments
 
 Lingo integrates with **Razorpay** to offer flexible subscription plans:
+
 - **Order Generation**: Requests Razorpay order ID from `/api/payment/order`.
 - **Payment Gateway Modal**: Secure pop-up checkout handling cards, UPI, net banking, and wallets.
 - **Payment Verification**: Cryptographic signature validation via `/api/payment/verify` to activate user subscription tier instantly.
@@ -169,6 +175,7 @@ NEXT_PUBLIC_GOOGLE_API_KEY=your-google-api-key
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js v18.0.0 or higher
 - npm / yarn / pnpm
 - Running [Lingo Backend Server](../server/README.md) at `http://localhost:8080`
@@ -176,11 +183,13 @@ NEXT_PUBLIC_GOOGLE_API_KEY=your-google-api-key
 ### Installation
 
 1. Navigate to the client directory:
+
    ```bash
    cd client
    ```
 
 2. Install project dependencies:
+
    ```bash
    npm install
    ```

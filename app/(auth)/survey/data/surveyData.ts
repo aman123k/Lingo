@@ -88,8 +88,7 @@ export const surveyData: SurveyData[] = [
   {
     id: 7,
     title: "How often do you want to practice?",
-    subText:
-      "We will remind you that it’s time to practice based on your schedule.",
+    subText: "We will remind you that it’s time to practice based on your schedule.",
     options: [
       { icon: "⏱️", label: "A few minutes a day" },
       { icon: "📅", label: "A few times each week" },

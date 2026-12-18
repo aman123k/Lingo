@@ -19,13 +19,13 @@ type Props = {
 function RoleplayPage({ params }: Props) {
   const { roleplays } = use(params);
 
-  const { data: CardGridArray, isLoading } = useGetAPIRequest<
-    cardGridInterface[]
-  >("/api/allRoleplays", GET_USER_COMMON("/api/allRoleplays"), 1000 * 60 * 5);
-
-  const currentRoleplay = CardGridArray?.data?.find(
-    (cat) => cat._id === roleplays
+  const { data: CardGridArray, isLoading } = useGetAPIRequest<cardGridInterface[]>(
+    "/api/allRoleplays",
+    GET_USER_COMMON("/api/allRoleplays"),
+    1000 * 60 * 5
   );
+
+  const currentRoleplay = CardGridArray?.data?.find((cat) => cat._id === roleplays);
 
   if (isLoading) return;
   return (

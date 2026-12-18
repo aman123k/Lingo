@@ -37,12 +37,7 @@ function SwiperSlider() {
               </p>
 
               <div className=" w-[210px] h-[210px] mt-5 mix-blend-multiply">
-                <Image
-                  src={slide.img}
-                  alt={slide.title}
-                  width={1000}
-                  height={1000}
-                />
+                <Image src={slide.img} alt={slide.title} width={1000} height={1000} />
               </div>
             </div>
           </SwiperSlide>
