@@ -102,7 +102,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   // Prevent SSR/hydration mismatches by returning null/loader on initial mount
   if (!mounted) {
     return (
-      <div className="relative min-h-screen min-w-full bg-surface">
+      <div className="relative min-h-dvh min-w-full bg-surface">
         <Loader />
       </div>
     );
@@ -118,7 +118,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   // 2. It is an auth page and we DO have the logged_in cookie flag (meaning we're probably logged in and will redirect)
   if (isLoading && ((!isPublicPath && !hasAuthCookieFlag) || (isAuthPage && hasAuthCookieFlag))) {
     return (
-      <div className="relative min-h-screen min-w-full bg-surface">
+      <div className="relative min-h-dvh min-w-full bg-surface">
         <Loader />
       </div>
     );
@@ -127,7 +127,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   // If not authorized yet (e.g. redirecting), show page loader
   if (!authorized) {
     return (
-      <div className="relative min-h-screen min-w-full bg-surface">
+      <div className="relative min-h-dvh min-w-full bg-surface">
         <Loader />
       </div>
     );

@@ -23,8 +23,8 @@ export default function Home() {
   const xpCount = xpRes?.data?.xpTotal ?? userData?.xpTotal ?? 0;
 
   return (
-    <section className="bg-surface min-h-screen">
-      <section className="flex flex-col md:flex-row h-screen max-w-[1600px] mx-auto overflow-hidden">
+    <section className="bg-surface min-h-dvh">
+      <section className="flex flex-col md:flex-row h-dvh max-w-[1600px] mx-auto overflow-hidden">
         <Sidebar />
 
         <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10">

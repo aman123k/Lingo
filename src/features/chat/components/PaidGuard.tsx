@@ -25,7 +25,7 @@ export function PaidGuard({ children, featureName, featureDesc }: PaidGuardProps
 
   if (isLoading) {
     return (
-      <div className="flex-1 flex items-center justify-center min-h-screen">
+      <div className="flex-1 flex items-center justify-center min-h-dvh">
         <Loader />
       </div>
     );
@@ -40,7 +40,7 @@ export function PaidGuard({ children, featureName, featureDesc }: PaidGuardProps
 
   // Free user — show upgrade wall
   return (
-    <div className="flex-1 flex flex-col items-center justify-center min-h-screen bg-surface px-6">
+    <div className="flex-1 flex flex-col items-center justify-center min-h-dvh bg-surface px-6">
       {/* ── Mobile back button ── */}
       <button
         onClick={() => router.back()}

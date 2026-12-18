@@ -38,7 +38,8 @@ export default function InstallAppPrompt() {
     setDismissed(Boolean(dismissedAt && Date.now() - dismissedAt < FOURTEEN_DAYS_MS));
 
     const ua = navigator.userAgent;
-    const isIos = /iPad|iPhone|iPod/.test(ua) && !(window as { MSStream?: unknown }).MSStream;
+    const isIpadOs = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    const isIos = (/iPad|iPhone|iPod/.test(ua) || isIpadOs) && !(window as { MSStream?: unknown }).MSStream;
     const inApp = /FBAN|FBAV|Instagram|Line|Twitter|WhatsApp/i.test(ua);
     const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
 

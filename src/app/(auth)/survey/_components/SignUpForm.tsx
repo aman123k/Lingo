@@ -53,7 +53,7 @@ function SignUpForm({
   const googleAuth = useGoogleAuth();
 
   // Handle user registration form submission with validation
-  const handleSingUp = async () => {
+  const handleSignUp = async () => {
     if (!userInfo.name.trim()) {
       toast.error(ERROR_MESSAGES.REQUIRED_NAME);
     } else if (!isValidEmail(userInfo.email)) {
@@ -185,7 +185,7 @@ function SignUpForm({
             or updates, and you can unsubscribe whenever you like.
           </p>
           <button
-            onClick={handleSingUp}
+            onClick={handleSignUp}
             className=" bg-blue-800 py-4 font-nunito-sans text-white tracking-wide 
                   rounded-2xl font-medium text-base cursor-pointer hover:bg-blue-900 duration-150 w-full capitalize"
           >

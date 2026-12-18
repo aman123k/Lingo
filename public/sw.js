@@ -1,4 +1,4 @@
-const VERSION = "lingo-v1";
+const VERSION = "lingo-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const MAX_STATIC_ENTRIES = 150;
 
@@ -64,10 +64,18 @@ self.addEventListener("fetch", (event) => {
 
   // Navigation requests: network-first, fallback to cache, then /offline.html
   if (request.mode === "navigate") {
+    const shouldCacheNav = url.search === "" || url.search === "?source=pwa";
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.ok && !response.headers.has("Set-Cookie")) {
+          if (
+            shouldCacheNav &&
+            response &&
+            response.ok &&
+            !response.redirected &&
+            response.type === "basic" &&
+            !response.headers.has("Set-Cookie")
+          ) {
             const copy = response.clone();
             caches.open(STATIC_CACHE).then((c) => c.put(request, copy));
           }

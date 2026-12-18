@@ -19,7 +19,7 @@ function ForgotPassword() {
   // Hook for making POST API requests with loading states and error handling
   const { mutateAsync } = usePostAPIRequest();
 
-  const handleSentOTP = async () => {
+  const handleSendOTP = async () => {
     const path = "/api/forgot-password";
     const response = await mutateAsync({ path, data: { email } });
     if (response?.status) {
@@ -68,7 +68,7 @@ function ForgotPassword() {
             />
             <button
               type="button"
-              onClick={handleSentOTP}
+              onClick={handleSendOTP}
               disabled={!checkEmail}
               className={`${
                 checkEmail

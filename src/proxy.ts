@@ -48,9 +48,7 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Config matching all paths except Next.js internals, API, public files
+// Config matching all paths except Next.js internals, API, and static/metadata files with extensions
 export const config = {
-  matcher: [
-    "/((?!api|_next/static|_next/image|Images|icons|screenshots|sw\\.js|manifest\\.webmanifest|offline\\.html|favicon\\.ico).*)",
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|Images|icons|screenshots|.*\\..*).*)"],
 };

@@ -147,8 +147,8 @@ export default function ProgressPage() {
 
   if (isAuthLoading || isProgressLoading) {
     return (
-      <section className="bg-surface min-h-screen">
-        <section className="flex flex-col md:flex-row h-screen max-w-[1600px] mx-auto overflow-hidden">
+      <section className="bg-surface min-h-dvh">
+        <section className="flex flex-col md:flex-row h-dvh max-w-[1600px] mx-auto overflow-hidden">
           <Sidebar />
           <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10">
             <DashboardHeader userName={userData?.name} />
@@ -172,8 +172,8 @@ export default function ProgressPage() {
 
   if (isError || !progress) {
     return (
-      <section className="bg-surface min-h-screen">
-        <section className="flex flex-col md:flex-row h-screen max-w-[1600px] mx-auto overflow-hidden">
+      <section className="bg-surface min-h-dvh">
+        <section className="flex flex-col md:flex-row h-dvh max-w-[1600px] mx-auto overflow-hidden">
           <Sidebar />
           <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10 flex flex-col justify-center items-center">
             <div className="text-center p-8 bg-white rounded-3xl border border-slate-100 shadow-lg max-w-md mx-auto">
@@ -197,8 +197,8 @@ export default function ProgressPage() {
   }
 
   return (
-    <section className="bg-surface min-h-screen">
-      <section className="flex flex-col md:flex-row h-screen max-w-[1600px] mx-auto overflow-hidden">
+    <section className="bg-surface min-h-dvh">
+      <section className="flex flex-col md:flex-row h-dvh max-w-[1600px] mx-auto overflow-hidden">
         <Sidebar />
 
         <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10">

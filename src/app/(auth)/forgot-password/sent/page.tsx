@@ -32,7 +32,7 @@ function ConfirmPasswordContent() {
       router.push("/");
     }
   };
-  const handleSentOTP = async () => {
+  const handleSendOTP = async () => {
     const path = "/api/forgot-password";
     await mutateAsync({ path, data: { email } });
   };
@@ -110,7 +110,7 @@ function ConfirmPasswordContent() {
           >
             <button
               type="button"
-              onClick={handleSentOTP}
+              onClick={handleSendOTP}
               className="text-link underline cursor-pointer"
             >
               Resend OTP

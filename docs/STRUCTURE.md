@@ -135,3 +135,21 @@ Lingo/
 | `app/interface/cardGridInterface.tsx` | `src/types/card.ts` |
 | `app/interface/messageInterface.tsx` | `src/types/message.ts` |
 | `app/interface/interface.tsx` | `src/types/user.ts` |
+
+## 5. PWA
+
+- **Icons & Splash Screens**: Generated via `npm run icons` ([generate-icons.mjs](file:///Users/sudeeshkumar/Desktop/Lingo-folder/Lingo/scripts/generate-icons.mjs)) into `public/icons/`, `public/splash/`, `public/screenshots/`, `public/favicon.ico`, and `src/app/icon.png`.
+- **Service Worker**: `public/sw.js` (`VERSION = "lingo-v2"`). Navigation requests use network-first and only cache `200` non-redirected `basic` responses without `Set-Cookie` (for empty query or `?source=pwa`). Same-origin static assets use cache-first with a 150-entry LRU limit. API calls (`/api/*`, cross-origin `NEXT_PUBLIC_API_URL`) and `/callback` are never cached.
+- **Splash Screens**: All 12 portrait iPhone/iPad `apple-touch-startup-image` sizes (`1290x2796`, `1179x2556`, `1284x2778`, `1170x2532`, `1125x2436`, `1242x2688`, `828x1792`, `750x1334`, `2048x2732`, `1668x2388`, `1640x2360`, `1620x2160`) are generated and linked in `src/app/layout.tsx`.
+
+### Known platform limits
+
+- **Cross-site Auth Cookie on iOS (ITP)**:
+  - Because `Lingo` (Vercel) and `Lingo-server` (Render) are currently deployed on different sites (`SameSite=None; Secure`), iOS Safari and installed iOS Home Screen PWAs with Intelligent Tracking Prevention (ITP) may block or purge third-party httpOnly cookies (`Lingo`).
+  - **Recommended production fix**: Serve both under the same registrable domain (e.g. `app.<domain>` for Next.js and `api.<domain>` for Express). In `Lingo-server/src/modules/auth/authCookie.ts`, set `sameSite: "lax"` and `domain: process.env.COOKIE_DOMAIN` (e.g. `.<domain>`), and set `NEXT_PUBLIC_API_URL=https://api.<domain>` in `Lingo` and `CLIENT_URL=https://app.<domain>` in `Lingo-server`.
+- **OAuth in Standalone Mode**:
+  - Google OAuth (`@react-oauth/google` popup) and GitHub OAuth (`/callback` redirect) work inside standalone mode on Android Chrome and desktop Chrome/Edge.
+  - On iOS standalone mode, external OAuth redirects (such as GitHub) can open in an in-app Safari view rather than returning directly to the standalone window; users can tap "Continue in the app" or re-open from the home screen once signed in (assuming same-site cookies are configured).
+- **Microphone & Audio Playback**:
+  - Speech recognition (`react-speech-recognition`) and Kokoro TTS playback (`HTMLAudioElement`) work in standalone mode on Android Chrome and desktop Chrome/Edge.
+  - On iOS 16.4+ standalone PWAs, `SpeechRecognition` / `webkitSpeechRecognition` support varies by iOS version and Safari permissions, and audio autoplay requires an initial user gesture (handled by `speak.ts` unlock on first `pointerdown`/`keydown`).

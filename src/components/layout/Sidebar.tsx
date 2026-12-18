@@ -74,7 +74,7 @@ function Sidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="w-72 flex-shrink-0 h-screen bg-white border-r border-gray-100 flex flex-col max-[950px]:hidden overflow-hidden">
+      <aside className="w-72 flex-shrink-0 h-dvh bg-white border-r border-gray-100 flex flex-col max-[950px]:hidden overflow-hidden">
         {/* Logo Section - Keeping original structure as requested */}
         <div className="p-8 pb-10">
           <Link href={"/"} className="flex items-center gap-4 text-decoration-none">

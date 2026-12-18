@@ -6,7 +6,23 @@ const ROOT = process.cwd();
 const LOGO_BLUE = path.join(ROOT, "public/Images/logo-blue.svg");
 const LOGO_WHITE = path.join(ROOT, "public/Images/logo-white.svg");
 const ICONS_DIR = path.join(ROOT, "public/icons");
+const SPLASH_DIR = path.join(ROOT, "public/splash");
 const SCREENSHOTS_DIR = path.join(ROOT, "public/screenshots");
+
+const IOS_SPLASH_SIZES = [
+  [1290, 2796],
+  [1179, 2556],
+  [1284, 2778],
+  [1170, 2532],
+  [1125, 2436],
+  [1242, 2688],
+  [828, 1792],
+  [750, 1334],
+  [2048, 2732],
+  [1668, 2388],
+  [1640, 2360],
+  [1620, 2160],
+];
 
 const BG_WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
 const BG_SURFACE = { r: 247, g: 247, b: 254, alpha: 1 };
@@ -106,10 +122,31 @@ async function main() {
   await renderIcon(logoBlue, 32, 0.82, BG_WHITE, fav32Path);
   const fav32Buf = await fs.readFile(fav32Path);
   await fs.writeFile(path.join(ROOT, "public/favicon.ico"), wrapPngAsIco(fav32Buf, 32));
-  await renderIcon(logoBlue, 192, 0.8, BG_WHITE, path.join(ROOT, "app/icon.png"));
+  await renderIcon(logoBlue, 192, 0.8, BG_WHITE, path.join(ROOT, "src/app/icon.png"));
+
+  await fs.mkdir(SPLASH_DIR, { recursive: true });
+  for (const [width, height] of IOS_SPLASH_SIZES) {
+    const logoSize = Math.round(Math.min(width, height) * 0.24);
+    const logoPng = await sharp(logoBlue, { density: 300 })
+      .resize(logoSize, logoSize, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png()
+      .toBuffer();
+
+    await sharp({
+      create: {
+        width,
+        height,
+        channels: 4,
+        background: BG_SURFACE,
+      },
+    })
+      .composite([{ input: logoPng, gravity: "center" }])
+      .png()
+      .toFile(path.join(SPLASH_DIR, `apple-splash-${width}x${height}.png`));
+  }
 
   await generateScreenshots(logoWhite);
-  console.log("Generated PWA icons and screenshots in public/icons and public/screenshots");
+  console.log("Generated PWA icons, iOS splash screens, and screenshots");
 }
 
 main().catch((err) => {
