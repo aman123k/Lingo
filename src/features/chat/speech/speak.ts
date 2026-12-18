@@ -3,7 +3,7 @@ import { getTtsStatus } from "@/features/chat/speech/ttsToggle";
 import { getBrowser, voicePack } from "@/features/chat/speech/voicePack";
 
 const MONGO_ID_RE = /^[a-f\d]{24}$/i;
-const MAX_CACHE_ENTRIES = 50;
+const MAX_CACHE_ENTRIES = 150;
 // Tiny silent PCM WAV used to unlock HTMLAudioElement on the first user gesture
 const SILENT_WAV_DATA_URI =
   "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
@@ -21,6 +21,8 @@ let activePlaySeq = 0;
 
 // In-memory cache of `${messageId}|${voiceKey}` -> Blob objectURL so Replay is instant
 const audioUrlCache = new Map<string, string>();
+// Number of parts each spoken message has, keyed like audioUrlCache (without the part number).
+const partTotals = new Map<string, number>();
 
 type TtsStateListener = (loadingMessageId: string | null) => void;
 const stateListeners = new Set<TtsStateListener>();
@@ -220,8 +222,8 @@ const cacheObjectUrl = (key: string, url: string) => {
 };
 
 /**
- * Speaks an AI message using the server Kokoro TTS endpoint (`/api/tts?messageId=<id>&v=<voiceKey>`),
- * caching the Blob URL in memory by `${id}|${voiceKey}` for instant Replay and falling back to
+ * Speaks an AI message using the server Kokoro TTS endpoint (`/api/tts?messageId=<id>&part=<n>`),
+ * playing sentence-sized parts back to back, caching each part's Blob URL for instant Replay, and falling back to
  * gender-matched browser `speechSynthesis` if the message has no Mongo id or the server fails.
  */
 export async function speakMessage({
@@ -260,76 +262,114 @@ export async function speakMessage({
   const resolvedVoiceKey = voiceKey || "default";
   const slowSuffix = slow ? "|slow" : "";
   const cacheKey = `${id}|${resolvedVoiceKey}${slowSuffix}`;
-  let objectUrl = audioUrlCache.get(cacheKey);
-  if (!objectUrl) {
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
-    const controller = new AbortController();
-    activeAbortController = controller;
-    setLoadingId(id);
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+  const controller = new AbortController();
+  activeAbortController = controller;
 
-    try {
-      const res = await fetch(
-        `${apiBase}/api/tts?messageId=${encodeURIComponent(id)}&v=${encodeURIComponent(resolvedVoiceKey)}${slow ? "&slow=1" : ""}`,
-        {
-          credentials: "include",
-          signal: controller.signal,
+  // The reply is fetched in sentence-sized parts: part 0 plays while part 1 downloads, so the
+  // first words are heard after one short sentence is ready instead of the whole reply.
+  const getPart = async (index: number): Promise<{ url: string; total: number }> => {
+    const partKey = `${cacheKey}#${index}`;
+    const cachedUrl = audioUrlCache.get(partKey);
+    const cachedTotal = partTotals.get(cacheKey);
+    if (cachedUrl && cachedTotal) return { url: cachedUrl, total: cachedTotal };
+
+    const res = await fetch(
+      `${apiBase}/api/tts?messageId=${encodeURIComponent(id)}&v=${encodeURIComponent(resolvedVoiceKey)}&part=${index}${slow ? "&slow=1" : ""}`,
+      { credentials: "include", signal: controller.signal }
+    );
+    if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
+    const total = Number(res.headers.get("X-Tts-Parts")) || 1;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    cacheObjectUrl(partKey, url);
+    partTotals.set(cacheKey, total);
+    const headerVoice = res.headers.get("X-Voice");
+    if (headerVoice) audio.dataset.lastVoice = headerVoice;
+    return { url, total };
+  };
+
+  setLoadingId(id);
+  let index = 0;
+  let next = getPart(0);
+  try {
+    while (true) {
+      let part: { url: string; total: number };
+      try {
+        part = await next;
+      } catch (err: unknown) {
+        if ((err as { name?: string })?.name === "AbortError" || playSeq !== activePlaySeq) return;
+        setLoadingId(null);
+        // Only fall back to the browser voice if nothing has been played yet.
+        if (index === 0) {
+          speakWithBrowser(
+            text,
+            fallbackHint,
+            err instanceof Error ? err.message : "server request failed"
+          );
+        } else {
+          console.warn("[TTS] Stopped: a later part failed to load", err);
         }
-      );
-
-      if (!res.ok) {
-        throw new Error(`TTS HTTP ${res.status}`);
-      }
-
-      const headerVoice = res.headers.get("X-Voice") || voice;
-      const headerKey = res.headers.get("X-Voice-Key") || resolvedVoiceKey;
-      const blob = await res.blob();
-      if (playSeq !== activePlaySeq) return;
-
-      objectUrl = URL.createObjectURL(blob);
-      cacheObjectUrl(cacheKey, objectUrl);
-      cacheObjectUrl(`${id}|${headerKey}${slowSuffix}`, objectUrl);
-      if (headerVoice) {
-        audio.dataset.lastVoice = headerVoice;
-      }
-    } catch (err: unknown) {
-      if ((err as { name?: string })?.name === "AbortError" || playSeq !== activePlaySeq) {
         return;
       }
-      setLoadingId(null);
-      speakWithBrowser(
-        text,
-        fallbackHint,
-        err instanceof Error ? err.message : "server request failed"
-      );
-      return;
-    } finally {
-      if (activeAbortController === controller) {
-        activeAbortController = null;
+      if (playSeq !== activePlaySeq) return;
+
+      if (index + 1 < part.total) {
+        next = getPart(index + 1);
+        next.catch(() => undefined); // handled when awaited above
       }
-    }
-  }
 
-  if (playSeq !== activePlaySeq) return;
+      try {
+        await playAndWait(audio, part.url, playSeq);
+      } catch (err: unknown) {
+        setLoadingId(null);
+        if ((err as { name?: string })?.name === "NotAllowedError" || index > 0) return;
+        speakWithBrowser(
+          text,
+          hintFromVoiceId(voice || audio.dataset.lastVoice),
+          err instanceof Error ? err.message : "audio.play() failed"
+        );
+        return;
+      }
+      if (playSeq !== activePlaySeq) return;
 
-  try {
-    setLoadingId(id);
-    audio.volume = 1;
-    audio.src = objectUrl;
-    audio.currentTime = 0;
-    await audio.play();
-    setLoadingId(null);
-  } catch (err: unknown) {
-    setLoadingId(null);
-    if ((err as { name?: string })?.name === "NotAllowedError") {
-      return;
+      index += 1;
+      if (index >= part.total) return;
     }
-    speakWithBrowser(
-      text,
-      hintFromVoiceId(voice || audio.dataset.lastVoice),
-      err instanceof Error ? err.message : "audio.play() failed"
-    );
+  } finally {
+    if (activeAbortController === controller) activeAbortController = null;
   }
 }
+
+/** Plays one clip on the shared element and resolves when it ends (or is stopped). */
+const playAndWait = (audio: HTMLAudioElement, url: string, playSeq: number) =>
+  new Promise<void>((resolve, reject) => {
+    const done = () => {
+      audio.removeEventListener("ended", done);
+      audio.removeEventListener("pause", done);
+      audio.removeEventListener("error", onError);
+      resolve();
+    };
+    const onError = () => {
+      audio.removeEventListener("ended", done);
+      audio.removeEventListener("pause", done);
+      audio.removeEventListener("error", onError);
+      reject(new Error("audio playback error"));
+    };
+    if (playSeq !== activePlaySeq) return resolve();
+    audio.volume = 1;
+    audio.src = url;
+    audio.currentTime = 0;
+    audio.addEventListener("ended", done);
+    audio.addEventListener("pause", done);
+    audio.addEventListener("error", onError);
+    audio.play().catch((err) => {
+      audio.removeEventListener("ended", done);
+      audio.removeEventListener("pause", done);
+      audio.removeEventListener("error", onError);
+      reject(err);
+    });
+  });
 
 /** Plays a fixed sample sentence for a given catalog voice ID. */
 export async function playVoicePreview(voiceId: string): Promise<void> {

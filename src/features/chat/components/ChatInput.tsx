@@ -12,10 +12,15 @@ import { useStore } from "@/store/appStore";
 import usePostMessageRequest from "@/features/chat/hooks/usePostMessage";
 import Lottie from "lottie-react";
 import { speakOnce } from "@/features/chat/speech/speak";
+import { getTtsStatus } from "@/features/chat/speech/ttsToggle";
 import voice_wave from "@/features/chat/data/voice-wave.json";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 
 const MAX_MESSAGE_LENGTH = 1000; // same limit as the server
+const SILENCE_MS = 1500; // send a spoken message this long after the speaker stops
+
+const isMobileDevice = () =>
+  typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
 function ChatInput({ path }: { path: string }) {
   const [message, setMessage] = useState("");
@@ -134,7 +139,7 @@ function ChatInput({ path }: { path: string }) {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, chatSessionId }),
+          body: JSON.stringify({ message: text, chatSessionId, speak: getTtsStatus() }),
         });
 
         const contentType = res.headers.get("Content-Type") || "";
@@ -192,7 +197,7 @@ function ChatInput({ path }: { path: string }) {
       if (!handledViaStream) {
         const response = await mutateAsync({
           path,
-          data: { message: text, chatSessionId },
+          data: { message: text, chatSessionId, speak: getTtsStatus() },
         });
         handleFinalResponse(response);
       }
@@ -216,7 +221,9 @@ function ChatInput({ path }: { path: string }) {
       SpeechRecognition.stopListening();
     } else {
       resetTranscript();
-      SpeechRecognition.startListening({ continuous: true, language: "en-US" });
+      // Mobile browsers end recognition on their own as soon as the speaker pauses, which is much
+      // faster than waiting for our silence timer (and continuous mode repeats words on Android).
+      SpeechRecognition.startListening({ continuous: !isMobileDevice(), language: "en-US" });
     }
   };
 
@@ -228,12 +235,12 @@ function ChatInput({ path }: { path: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listening, transcript]);
 
-  // Stop listening after 3 seconds of silence.
+  // Stop listening after a short silence.
   useEffect(() => {
     if (listening && transcript) {
       const timeoutId = setTimeout(() => {
         SpeechRecognition.stopListening();
-      }, 3000);
+      }, SILENCE_MS);
       return () => clearTimeout(timeoutId);
     }
   }, [listening, transcript]);
