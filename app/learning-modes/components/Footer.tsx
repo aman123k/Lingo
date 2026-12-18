@@ -9,7 +9,7 @@ import { LuMic, LuSquare } from "react-icons/lu";
 import { useStore } from "@/app/store/store";
 import usePostMessageRequest from "../hooks/usePostMessage";
 import Lottie from "lottie-react";
-import { speakFemale } from "../voice/speak";
+import { speakOnce } from "../voice/speak";
 import voice_wave from "../data/voice_wave.json";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 
@@ -87,7 +87,10 @@ function Footer({ path }: { path: string }) {
           content: response.reply.content,
           timestamp: new Date(),
         });
-        speakFemale(response.reply.content);
+        speakOnce({
+          id: response.reply._id,
+          text: response.reply.content,
+        });
       } else {
         // Not saved on the server: take it back out of the chat and restore the text.
         removeMessage(tempId);

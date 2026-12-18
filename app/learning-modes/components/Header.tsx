@@ -8,6 +8,7 @@ import { HiSpeakerWave, HiSpeakerXMark } from "react-icons/hi2";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { useRouter, usePathname } from "next/navigation";
 import { toggleTts } from "../function/toggleTts";
+import { stopSpeaking } from "../voice/speak";
 import toast from "react-hot-toast";
 import GeneralAvatar from "@/app/UIKIT/GeneralAvatar";
 import useGetAPIRequest from "@/app/hooks/useGetAPIRequest";
@@ -145,8 +146,12 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
   };
 
   const handleClick = () => {
-    setIsSpeakerOn(!isSpeakerOn);
-    toggleTts(!isSpeakerOn);
+    const nextEnabled = !isSpeakerOn;
+    setIsSpeakerOn(nextEnabled);
+    toggleTts(nextEnabled);
+    if (!nextEnabled) {
+      stopSpeaking();
+    }
     toast(
       isSpeakerOn
         ? "Speaker OFF: Voices muted"

@@ -8,7 +8,20 @@ import AuthGuard from "./components/AuthGuard";
 import SubscriptionModal from "./components/SubscriptionModal";
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            // Chat history must not reload (and re-speak the last reply) every time the tab regains focus.
+            refetchOnWindowFocus: false,
+            // One quick retry instead of three, so a restarting server doesn't cause a burst of failed calls.
+            retry: 1,
+            retryDelay: 1500,
+          },
+        },
+      })
+  );
 
   return (
     <QueryClientProvider client={queryClient}>

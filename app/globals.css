@@ -39,10 +39,16 @@ body {
   }
 }
 
-/* Visible keyboard focus everywhere (mouse clicks don't show it). */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+/*
+ * Visible keyboard focus for links and buttons only (mouse clicks don't show it).
+ * Text fields are excluded: they show the blinking cursor instead of an outline.
+ * In the base layer so any component's own classes (e.g. outline-none) always win.
+ */
+@layer base {
+  :where(a, button, [role="button"]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

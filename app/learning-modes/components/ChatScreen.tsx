@@ -3,11 +3,11 @@
 // auto-scroll, inline translation and grammar feedback via the chat history hook.
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { MdReplay, MdTranslate } from "react-icons/md";
 import { useStore } from "@/app/store/store";
 import { Message } from "@/app/interface/messageInterface";
-import { speakFemale } from "../voice/speak";
+import { speakMessage, stopSpeaking, subscribeTtsLoading } from "../voice/speak";
 
 import { useChatHistory } from "../hooks/useChatHistory";
 import Loader from "@/app/UIKIT/Loader";
@@ -37,6 +37,15 @@ function ChatScreen({
 }) {
   const { userMessage, isAwaitingReply } = useStore();
   const [loadingFeedbackId, setLoadingFeedbackId] = useState<string | null>(null);
+  const [loadingAudioId, setLoadingAudioId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = subscribeTtsLoading(setLoadingAudioId);
+    return () => {
+      unsubscribe();
+      stopSpeaking();
+    };
+  }, []);
 
   const { autoScroll, handleScroll, handleTranslate, isLoading, handleGetFeedback } =
     useChatHistory({
@@ -91,14 +100,18 @@ function ChatScreen({
                   <div className="flex gap-2.5 items-center">
                     <button
                       type="button"
-                      onClick={() => speakFemale(msg.content)}
+                      onClick={() => void speakMessage({ id: msg._id, text: msg.content })}
                       className={actionButton}
                       aria-label="Replay this message aloud"
                       title="Replay"
                     >
-                      <MdReplay className={actionIcon} aria-hidden />
+                      {loadingAudioId && loadingAudioId === msg._id ? (
+                        <Loader2 className="h-4 w-4 animate-spin text-muted" aria-hidden />
+                      ) : (
+                        <MdReplay className={actionIcon} aria-hidden />
+                      )}
                       <span className="text-xs text-[#1b1818] font-nunito-sans font-semibold max-[950px]:hidden">
-                        Replay
+                        {loadingAudioId && loadingAudioId === msg._id ? "Loading…" : "Replay"}
                       </span>
                     </button>
                     <button

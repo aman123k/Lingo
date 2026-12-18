@@ -5,7 +5,7 @@ import { useStore } from "@/app/store/store";
 import { Message } from "@/app/interface/messageInterface";
 import useGetAPIRequest from "@/app/hooks/useGetAPIRequest";
 import { GET_USER_MESSAGES } from "@/app/queryKeys/allQueryKeys";
-import { speakFemale } from "../voice/speak";
+import { speakOnce } from "../voice/speak";
 import usePostMessageRequest from "./usePostMessage";
 
 interface UseChatHistoryOptions {
@@ -77,8 +77,10 @@ export const useChatHistory = (
     if (chatHistory?.data) {
       if (page === 1) {
         setInitialMessages(chatHistory.data);
-        if (enableAutoSpeak && chatHistory.data.length > 0) {
-          speakFemale(chatHistory.data[chatHistory.data.length - 1].content);
+        // Speak the latest tutor message once — not again when the same history is re-fetched.
+        const lastMessage = chatHistory.data[chatHistory.data.length - 1];
+        if (enableAutoSpeak && lastMessage?.role === "model") {
+          speakOnce({ id: lastMessage._id, text: lastMessage.content });
         }
       } else {
         setPreviousMessages(chatHistory.data);
