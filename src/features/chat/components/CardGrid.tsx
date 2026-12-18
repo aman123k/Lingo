@@ -26,7 +26,7 @@ function CardGrid({ CardGridArray, path }: { path: string; CardGridArray: cardGr
                 }
               }}
               key={item._id}
-              className="w-full relative flex-shrink-0 rounded-3xl overflow-hidden cursor-pointer"
+              className="w-full relative isolate flex-shrink-0 rounded-3xl overflow-hidden cursor-pointer"
             >
               <div className=" absolute bg-black w-full h-full left-0 top-0 opacity-50 z-10"></div>
               {isFree && (

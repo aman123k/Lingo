@@ -38,7 +38,7 @@ function FeatureCard({
       onClick={handleClick}
       className="group block text-decoration-none"
     >
-      <div className="bg-white rounded-[2rem] p-6 flex flex-col sm:flex-row items-center gap-6 border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-indigo-900/5 transition-all duration-500 relative overflow-hidden group-hover:-translate-y-1">
+      <div className="bg-white rounded-[2rem] p-6 flex flex-col sm:flex-row items-center gap-6 border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-indigo-900/5 transition-all duration-500 relative isolate overflow-hidden group-hover:-translate-y-1">
         {/* Background Decorative Element */}
         <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50/50 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-indigo-100/50 transition-colors" />
 

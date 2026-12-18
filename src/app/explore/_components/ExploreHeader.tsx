@@ -8,7 +8,7 @@ interface ExploreHeaderProps {
 
 const ExploreHeader: React.FC<ExploreHeaderProps> = ({ searchQuery, setSearchQuery }) => {
   return (
-    <header className="py-8 px-8 flex flex-col gap-6 sticky top-0 bg-surface z-20 border-b border-gray-200 backdrop-blur-sm bg-opacity-80">
+    <header className="py-6 px-8 flex flex-col gap-5 border-b border-gray-200">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold text-ink tracking-tight">Explore</h1>
       </div>

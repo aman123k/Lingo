@@ -20,7 +20,7 @@ interface CategoryChipsProps {
 
 const CategoryChips: React.FC<CategoryChipsProps> = ({ selectedCategory, setSelectedCategory }) => {
   return (
-    <div className="flex gap-3 overflow-x-auto no-scrollbar py-6 px-8 scroll-smooth items-center sticky top-[164px] bg-surface/95 backdrop-blur-md z-10 border-b border-gray-100">
+    <div className="flex gap-3 overflow-x-auto no-scrollbar py-4 px-8 scroll-smooth items-center border-b border-gray-100">
       {categories.map((category) => (
         <button
           key={category}

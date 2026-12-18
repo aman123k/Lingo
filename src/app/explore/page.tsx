@@ -132,11 +132,13 @@ function Explore() {
         <section
           className={`h-[100dvh] overflow-scroll no-scrollbar max-[850px]:pb-36 flex-1 bg-white md:bg-surface`}
         >
-          <ExploreHeader searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-          <CategoryChips
-            selectedCategory={selectedCategory}
-            setSelectedCategory={setSelectedCategory}
-          />
+          <div className="sticky top-0 z-30 bg-surface/95 backdrop-blur-md">
+            <ExploreHeader searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+            <CategoryChips
+              selectedCategory={selectedCategory}
+              setSelectedCategory={setSelectedCategory}
+            />
+          </div>
 
           <div className="flex flex-col gap-10">
             {searchQuery === "" && selectedCategory === "All" && <ExploreHero />}
