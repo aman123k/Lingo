@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Search, Sparkles, ChevronRight, CheckCircle2 } from "lucide-react";
+import SelectField from "@/app/UIKIT/SelectField";
 
 interface Mistake {
   _id: string;
@@ -50,17 +51,19 @@ export const GrammarNotebook: React.FC<GrammarNotebookProps> = ({
           {/* Mode select */}
           <div className="flex items-center gap-2 bg-slate-50 border border-slate-100 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-500">
             <span>Mode:</span>
-            <select
+            <SelectField
+              compact
               value={selectedModeFilter}
-              onChange={(e) => setSelectedModeFilter(e.target.value)}
-              className="bg-transparent text-brand font-black focus:outline-none cursor-pointer"
-            >
-              <option value="all">All Modes</option>
-              <option value="chat">Natural Chats</option>
-              <option value="character">Character Talks</option>
-              <option value="debate">Debates</option>
-              <option value="roleplay">Roleplays</option>
-            </select>
+              options={[
+                { value: "all", label: "All Modes" },
+                { value: "chat", label: "Natural Chats" },
+                { value: "character", label: "Character Talks" },
+                { value: "debate", label: "Debates" },
+                { value: "roleplay", label: "Roleplays" },
+              ]}
+              onChange={setSelectedModeFilter}
+              placeholder="All Modes"
+            />
           </div>
 
           {/* Search Bar */}

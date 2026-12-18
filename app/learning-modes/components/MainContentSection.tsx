@@ -43,7 +43,7 @@ export function MainContentSection({
     <section
       className={`${
         !utilitySidebar?.isOpen ? "w-full" : "w-[55%] max-[950px]:w-full"
-      } px-6 max-[950px]:px-4 relative ease-in-out duration-500`}
+      } h-[100dvh] min-h-0 flex flex-col px-6 max-[950px]:px-4 relative ease-in-out duration-500 overflow-hidden`}
     >
       <Header
         title={title}

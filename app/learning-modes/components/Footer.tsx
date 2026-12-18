@@ -274,7 +274,7 @@ function Footer({ path }: { path: string }) {
   };
 
   return (
-    <section className="max-[950px]:pt-4 flex flex-col gap-1.5">
+    <section className="shrink-0 pb-3 max-[950px]:pt-2 flex flex-col gap-1.5">
       {hints.length > 0 && (
         <div className="flex flex-wrap gap-2 pb-1" role="region" aria-label="Reply suggestions">
           {hints.map((hint, idx) => (

@@ -6,7 +6,8 @@ import DashboardHeader from "../components/DashboardHeader";
 import useAuthentication from "../hooks/useAuth";
 import useGetAPIRequest from "../hooks/useGetAPIRequest";
 import { GET_USER_COMMON } from "../queryKeys/allQueryKeys";
-import { Target, ChevronDown, XCircle, RefreshCw } from "lucide-react";
+import { Target, XCircle, RefreshCw } from "lucide-react";
+import SelectField from "../UIKIT/SelectField";
 
 // Import modular components
 import { HeroStats } from "./components/HeroStats";
@@ -238,27 +239,16 @@ export default function ProgressPage() {
                 <span className="text-xs font-bold text-slate-500 font-nunito-sans uppercase tracking-wider">
                   Goal:
                 </span>
-                <div className="relative group">
-                  <select
-                    value={selectedGoal}
-                    onChange={(e) => setSelectedGoal(e.target.value)}
-                    className="appearance-none bg-transparent pr-8 text-sm font-extrabold text-brand focus:outline-none cursor-pointer font-nunito-sans"
-                  >
-                    {GOALS.map((g) => (
-                      <option
-                        key={g.name}
-                        value={g.name}
-                        className="text-slate-800"
-                      >
-                        {g.name} ({g.xp} XP)
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    size={14}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 text-brand pointer-events-none"
-                  />
-                </div>
+                <SelectField
+                  compact
+                  value={selectedGoal}
+                  options={GOALS.map((g) => ({
+                    value: g.name,
+                    label: `${g.name} (${g.xp} XP)`,
+                  }))}
+                  onChange={setSelectedGoal}
+                  placeholder="Select goal"
+                />
               </div>
               </div>
             </div>

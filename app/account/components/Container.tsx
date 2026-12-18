@@ -44,7 +44,7 @@ function Container() {
     setAccountSidebar({ isOpen: true, title });
   };
 
-  // Downloads everything Lingo stores about the user as a JSON file.
+  // Downloads everything Lingo stores about the user as an Excel workbook (.xlsx).
   const handleExport = async () => {
     const id = toast.loading("Preparing your data…");
     try {
@@ -58,7 +58,7 @@ function Container() {
       const blob = await response.blob();
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `lingo-data-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `lingo-data-${new Date().toISOString().slice(0, 10)}.xlsx`;
       link.click();
       URL.revokeObjectURL(link.href);
       toast.success("Your data has been downloaded.", { id });
