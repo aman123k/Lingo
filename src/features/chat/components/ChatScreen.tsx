@@ -18,8 +18,10 @@ import { useStore } from "@/store/appStore";
 import { Message } from "@/types/message";
 import { speakMessage, stopSpeaking, subscribeTtsLoading } from "@/features/chat/speech/speak";
 import { useChatHistory } from "@/features/chat/hooks/useChatHistory";
-import { Check, ChevronDown, CircleAlert, Loader2, Sparkles, SpellCheck } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, Loader2, Mic, Sparkles, SpellCheck } from "lucide-react";
 import toast from "react-hot-toast";
+import { PronunciationSheet } from "@/features/chat/components/PronunciationSheet";
+import { VocabPopover } from "@/features/chat/components/VocabPopover";
 
 const normalise = (s: string) =>
   s
@@ -86,6 +88,8 @@ interface MessageRowProps {
   onTranslate: (msg: Message) => void;
   onOpenFeedback: (msg: Message) => void;
   onOpenRephrase: (msg: Message) => void;
+  onOpenPronunciation: (msg: Message) => void;
+  onTapWord: (word: string, msg: Message) => void;
 }
 
 const MessageRow = memo(function MessageRow({
@@ -96,6 +100,8 @@ const MessageRow = memo(function MessageRow({
   onTranslate,
   onOpenFeedback,
   onOpenRephrase,
+  onOpenPronunciation,
+  onTapWord,
 }: MessageRowProps) {
   const timeStr = formatTimeLabel(msg.timestamp);
 
@@ -108,8 +114,23 @@ const MessageRow = memo(function MessageRow({
           flex flex-col gap-3"
       >
         <div className="flex flex-col gap-2 max-[950px]:bg-surface-soft max-[950px]:p-4 max-[950px]:rounded-xl">
-          <p className="font-nunito-sans font-medium text-base text-ink max-[950px]:text-md">
-            {msg.content}
+          <p className="font-nunito-sans font-medium text-base text-ink max-[950px]:text-md select-text">
+            {msg._id && !msg._id.startsWith("temp-")
+              ? msg.content.split(/(\s+)/).map((part, idx) => {
+                  const isWord = /[\p{L}\p{N}]/u.test(part);
+                  if (!isWord) return <React.Fragment key={idx}>{part}</React.Fragment>;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => onTapWord(part, msg)}
+                      className="inline p-0 m-0 border-0 bg-transparent font-inherit text-inherit underline decoration-dotted decoration-primary/35 hover:decoration-primary hover:text-primary cursor-pointer select-text"
+                    >
+                      {part}
+                    </button>
+                  );
+                })
+              : msg.content}
           </p>
           {msg.showTranslation && msg.translatedContent && (
             <p className="font-nunito-sans text-sm text-muted border-t border-line pt-2">
@@ -186,6 +207,20 @@ const MessageRow = memo(function MessageRow({
                   : "Translate"}
             </span>
           </button>
+          {msg._id && !msg._id.startsWith("temp-") && (
+            <button
+              type="button"
+              onClick={() => onOpenPronunciation(msg)}
+              className={actionButton}
+              aria-label="Practise saying this message"
+              title="Practise saying it"
+            >
+              <Mic className={actionIcon} aria-hidden />
+              <span className="text-xs text-muted font-nunito-sans font-semibold max-[950px]:hidden">
+                Practise saying it
+              </span>
+            </button>
+          )}
         </div>
       </div>
     );
@@ -274,6 +309,13 @@ function ChatScreen({ apiEndpoint, query }: { apiEndpoint: string; query?: strin
   const [loadingFeedbackId, setLoadingFeedbackId] = useState<string | null>(null);
   const [loadingRephraseId, setLoadingRephraseId] = useState<string | null>(null);
   const [loadingAudioId, setLoadingAudioId] = useState<string | null>(null);
+  const [pronunciationMsg, setPronunciationMsg] = useState<Message | null>(null);
+  const [vocabTarget, setVocabTarget] = useState<{ word: string; messageId: string } | null>(null);
+
+  const handleTapWord = useCallback((word: string, msg: Message) => {
+    if (!msg._id || msg._id.startsWith("temp-")) return;
+    setVocabTarget({ word, messageId: msg._id });
+  }, []);
 
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -617,6 +659,8 @@ function ChatScreen({ apiEndpoint, query }: { apiEndpoint: string; query?: strin
                     onTranslate={handleTranslate}
                     onOpenFeedback={openFeedback}
                     onOpenRephrase={openRephrase}
+                    onOpenPronunciation={setPronunciationMsg}
+                    onTapWord={handleTapWord}
                   />
                 ))}
               </div>
@@ -663,6 +707,9 @@ function ChatScreen({ apiEndpoint, query }: { apiEndpoint: string; query?: strin
           </span>
         )}
       </button>
+
+      <PronunciationSheet message={pronunciationMsg} onClose={() => setPronunciationMsg(null)} />
+      <VocabPopover target={vocabTarget} onClose={() => setVocabTarget(null)} />
     </section>
   );
 }

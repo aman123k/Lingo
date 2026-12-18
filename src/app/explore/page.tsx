@@ -95,6 +95,16 @@ function Explore() {
         categories: ["Business English", "Interview Prep"],
       },
       {
+        id: "mock-interview",
+        name: "Mock Job Interview",
+        description: "Practise 6 tailored interview questions and get a detailed scorecard.",
+        link: "/learning-modes/interview",
+        span1: "#Interview",
+        span2: "#Career",
+        imageUrl: "/Images/business-coach.webp",
+        categories: ["Interview Prep", "Business English"],
+      },
+      {
         id: "vocab-arena",
         name: "Vocab Arena",
         description: "Play a fun word-guessing game with Jennifer to expand your vocabulary.",

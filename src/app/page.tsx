@@ -5,6 +5,7 @@ import useAuthentication from "@/hooks/useAuth";
 import FeatureCard from "@/components/home/FeatureCard";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import StatsCards from "@/components/home/StatsCards";
+import LeagueCard from "@/components/home/LeagueCard";
 import HomeHero from "@/components/home/HomeHero";
 import WordOfDayCard from "@/components/home/WordOfDayCard";
 import { useStore } from "@/store/appStore";
@@ -46,6 +47,13 @@ const LEARNING_MODES = [
     description: "Master professional English, emails and negotiations.",
     link: "/learning-modes/business-coach",
     tags: ["#Business", "#Career"],
+    image: "/Images/business-coach.webp",
+  },
+  {
+    title: "Mock Job Interview",
+    description: "Practise 6 role-specific interview questions and get a scorecard.",
+    link: "/learning-modes/interview",
+    tags: ["#Interview", "#Career"],
     image: "/Images/business-coach.webp",
   },
   {
@@ -93,6 +101,8 @@ export default function Home() {
 
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-4 flex flex-col gap-6 sm:gap-8">
             <StatsCards streak={streakCount} level={userData?.languageLevel} xp={xpCount} />
+
+            <LeagueCard />
 
             <div className="grid grid-cols-1 xl:grid-cols-[3fr_2fr] gap-6 sm:gap-8 items-start">
               <HomeHero />

@@ -6,6 +6,7 @@ const MOBILE_BAR_PATHS = new Set([
   "/",
   "/explore",
   "/progress",
+  "/words",
   "/learning-modes/debates",
   "/learning-modes/roleplays",
   "/learning-modes/travels",

@@ -39,6 +39,7 @@ function ChatInput({ path }: { path: string }) {
     setUsage,
     setSubscriptionModalOpen,
     setGuestUpgradeModalOpen,
+    setUtilitySidebar,
   } = useStore();
 
   const { mutateAsync } = usePostMessageRequest();
@@ -94,6 +95,11 @@ function ChatInput({ path }: { path: string }) {
         userMessage?: { _id?: string };
         reply?: { _id?: string; content: string; voice?: string; voiceKey?: string };
         xp?: { dailyGoalHit?: boolean } | null;
+        scorecard?: {
+          overallScore: number;
+          questions: Array<{ question: string; score: number; better_answer: string }>;
+          tips: string[];
+        };
       } | null
     ) => {
       if (response?.usage) setUsage(response.usage);
@@ -117,6 +123,13 @@ function ChatInput({ path }: { path: string }) {
           voiceKey: response.reply.voiceKey,
         });
         queryClient.invalidateQueries({ queryKey: ["xp-progress"] });
+        if (response.scorecard) {
+          setUtilitySidebar({
+            isOpen: true,
+            title: "Interview Scorecard",
+            interviewScorecard: response.scorecard,
+          });
+        }
         if (response.xp?.dailyGoalHit) {
           const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
           toast.success(reduced ? "Daily goal reached! +20 XP" : "🎉 Daily goal reached! +20 XP", {

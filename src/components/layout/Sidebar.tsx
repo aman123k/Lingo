@@ -25,16 +25,22 @@ import {
   Briefcase,
   Trophy,
   BookOpen,
+  Bookmark,
   Plane,
   Lock,
 } from "lucide-react";
 
 function Sidebar() {
   const pathname = usePathname();
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [menuCollapsed, setMenuCollapsed] = useState(false);
   const [modesCollapsed, setModesCollapsed] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const { setSubscriptionModalOpen, setGuestUpgradeModalOpen } = useStore();
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
 
   useEffect(() => subscribeInstallPrompt(setInstallPrompt), []);
   const { userData } = useAuthentication();
@@ -46,12 +52,14 @@ function Sidebar() {
     { name: "Dashboard", href: "/", icon: Home },
     { name: "Explore", href: "/explore", icon: Compass },
     { name: "Progress", href: "/progress", icon: TrendingUp },
+    { name: "My Words", href: "/words", icon: Bookmark },
   ];
 
   const mobileTabs = [
     { name: "Home", href: "/", icon: Home },
     { name: "Practice", href: "/learning-modes/chat", icon: MessageSquare },
     { name: "Explore", href: "/explore", icon: Compass },
+    { name: "Words", href: "/words", icon: Bookmark },
     { name: "Progress", href: "/progress", icon: TrendingUp },
   ];
 
@@ -116,18 +124,25 @@ function Sidebar() {
               />
             </button>
             <div
-              className={`transition-all duration-500 overflow-hidden ${menuCollapsed ? "max-h-0 opacity-0" : "max-h-[200px] opacity-100"}`}
+              className={`transition-all duration-500 overflow-hidden ${menuCollapsed ? "max-h-0 opacity-0" : "max-h-[260px] opacity-100"}`}
             >
               <ul className="space-y-1.5 list-none p-0 m-0">
                 {menuItems.map((item) => {
-                  const isActive = pathname === item.href;
+                  const activePath = pendingHref ?? pathname;
+                  const isActive = activePath === item.href;
                   return (
-                    <Link key={item.name} href={item.href} className="text-decoration-none block">
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      prefetch
+                      onClick={() => setPendingHref(item.href)}
+                      className="text-decoration-none block"
+                    >
                       <li
-                        className={`px-4 py-3 rounded-2xl flex items-center gap-3.5 transition-all duration-300 group ${
+                        className={`px-4 py-3 rounded-2xl flex items-center gap-3.5 transition-all duration-200 ease-out group ${
                           isActive
                             ? "bg-brand text-white shadow-lg shadow-brand/25"
-                            : "text-slate-500 hover:bg-slate-50 hover:text-brand"
+                            : "text-slate-500 hover:bg-slate-50 hover:text-brand active:scale-[0.98]"
                         }`}
                       >
                         <item.icon
@@ -399,21 +414,25 @@ function Sidebar() {
         aria-label="Main"
         className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-line pb-[env(safe-area-inset-bottom)] min-[950px]:hidden z-40"
       >
-        <div className="h-16 grid grid-cols-4">
+        <div className="h-16 grid grid-cols-5">
           {mobileTabs.map((item) => {
-            const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            const activePath = pendingHref ?? pathname;
+            const isActive =
+              item.href === "/" ? activePath === "/" : activePath.startsWith(item.href);
             return (
               <Link
                 key={item.name}
                 href={item.href}
+                prefetch
+                onClick={() => setPendingHref(item.href)}
                 aria-current={isActive ? "page" : undefined}
-                className="text-decoration-none flex items-center justify-center"
+                className="text-decoration-none flex items-center justify-center active:scale-95 transition-transform duration-150"
               >
                 <div
                   className={`flex flex-col items-center gap-1 transition-colors ${isActive ? "text-brand" : "text-slate-400"}`}
                 >
                   <span
-                    className={`h-7 w-12 rounded-full flex items-center justify-center transition-colors ${isActive ? "bg-brand/10" : ""}`}
+                    className={`h-7 w-11 rounded-full flex items-center justify-center transition-colors ${isActive ? "bg-brand/10" : ""}`}
                   >
                     <item.icon size={20} className={isActive ? "stroke-[2.5px]" : ""} />
                   </span>

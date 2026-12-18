@@ -34,6 +34,45 @@ const useAuthentication = () => {
             body: JSON.stringify({ timezone: tz }),
           }).catch(() => undefined);
         }
+
+        const savedRaw = localStorage.getItem("lingo_saved_words");
+        const migrateKey = `lingo_words_migrated_${userInformation.data._id || "u"}`;
+        if (savedRaw && sessionStorage.getItem(migrateKey) !== "1") {
+          sessionStorage.setItem(migrateKey, "1");
+          try {
+            const parsed = JSON.parse(savedRaw) as Array<{
+              word?: string;
+              meaning?: string;
+              example?: string;
+              translation?: string;
+              source?: string;
+            }>;
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/words`, {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  words: parsed.map((w) => ({
+                    word: w.word,
+                    meaning: w.meaning,
+                    example: w.example,
+                    translation: w.translation,
+                    source: w.source || "wod",
+                  })),
+                }),
+              })
+                .then((res) => {
+                  if (res.ok) localStorage.removeItem("lingo_saved_words");
+                })
+                .catch(() => undefined);
+            } else {
+              localStorage.removeItem("lingo_saved_words");
+            }
+          } catch {
+            localStorage.removeItem("lingo_saved_words");
+          }
+        }
       }
     }
   }, [userInformation, setUser]);

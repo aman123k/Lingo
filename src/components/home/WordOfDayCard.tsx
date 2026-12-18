@@ -43,14 +43,22 @@ export default function WordOfDayCard() {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     try {
-      const raw = localStorage.getItem("lingo_saved_words") || "[]";
-      const list = JSON.parse(raw) as Array<{ word: string; date: string }>;
-      if (!list.some((w) => w.word === wod.word)) {
-        list.push({ word: wod.word, date: wod.date });
-        localStorage.setItem("lingo_saved_words", JSON.stringify(list));
-      }
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+      const res = await fetch(`${apiBase}/api/words`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          word: wod.word,
+          meaning: wod.meaning,
+          example: wod.example,
+          translation: wod.translation,
+          source: "wod",
+        }),
+      });
+      if (!res.ok) throw new Error("Save failed");
       setSaved(true);
       toast.success(`Saved "${wod.word}" to your words`);
     } catch {
@@ -82,7 +90,7 @@ export default function WordOfDayCard() {
           </button>
           <button
             type="button"
-            onClick={handleSave}
+            onClick={() => void handleSave()}
             aria-label={saved ? `${wod.word} saved` : `Save ${wod.word} to my words`}
             className="h-10 px-3 rounded-full bg-surface-soft text-ink text-xs font-semibold flex items-center gap-1.5 outline-none border-0 cursor-pointer"
           >

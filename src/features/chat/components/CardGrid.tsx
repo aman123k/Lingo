@@ -40,15 +40,23 @@ function CardGrid({ CardGridArray, path }: { path: string; CardGridArray: cardGr
                 </div>
               )}
               <div>
-                <Image
-                  src={item.imageUrl}
-                  loader={imageLoaderFor(item.imageUrl)}
-                  alt=""
-                  height={200}
-                  width={200}
-                  sizes="(max-width: 950px) 50vw, 300px"
-                  className="w-full max-[650px]:min-h-[130px] bg-slate-200"
-                />
+                {item.imageUrl ? (
+                  <Image
+                    src={item.imageUrl}
+                    loader={imageLoaderFor(item.imageUrl)}
+                    alt=""
+                    height={200}
+                    width={200}
+                    sizes="(max-width: 950px) 50vw, 300px"
+                    className="w-full max-[650px]:min-h-[130px] bg-slate-200"
+                  />
+                ) : (
+                  <div className="w-full h-[180px] max-[650px]:h-[130px] bg-gradient-to-br from-primary to-[#2d50c7] flex items-center justify-center">
+                    <span className="text-5xl font-extrabold text-white/90">
+                      {item.name.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                )}
               </div>
               <h2
                 className=" absolute z-10 top-0 left-0 text-white px-6 

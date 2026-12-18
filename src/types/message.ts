@@ -33,6 +33,35 @@ export interface RephraseData {
   note: string;
 }
 
+export interface SessionSummaryData {
+  score: number;
+  strengths: string[];
+  mistakes: Array<{ original: string; corrected: string; why: string }>;
+  newWords: Array<{ word: string; meaning: string }>;
+  nextStep: string;
+}
+
+export interface InterviewScorecardData {
+  overallScore: number;
+  questions: Array<{ question: string; score: number; better_answer: string }>;
+  tips: string[];
+}
+
+export interface DebateCriterion {
+  score: number;
+  tip: string;
+}
+
+export interface DebateScorecardData {
+  argument: DebateCriterion;
+  evidence: DebateCriterion;
+  rebuttal: DebateCriterion;
+  vocabulary: DebateCriterion;
+  fluency: DebateCriterion;
+  overall: number;
+  verdict: string;
+}
+
 export interface UtilitySidebarProps {
   isOpen?: boolean;
   title: string;
@@ -40,4 +69,9 @@ export interface UtilitySidebarProps {
   translatedWords?: string;
   description?: string;
   rephrase?: RephraseData;
+  sessionSummary?: SessionSummaryData;
+  sessionSummaryLoading?: boolean;
+  interviewScorecard?: InterviewScorecardData;
+  debateScorecard?: DebateScorecardData;
+  debateScorecardLoading?: boolean;
 }

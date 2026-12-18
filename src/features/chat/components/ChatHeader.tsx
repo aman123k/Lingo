@@ -21,10 +21,13 @@ import {
   MessageSquarePlus,
   BookOpen,
   Flame,
+  ClipboardCheck,
+  Gavel,
 } from "lucide-react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { imageLoaderFor } from "@/lib/cloudinary";
+import { useStore } from "@/store/appStore";
 
 type HeaderProps = {
   title: string;
@@ -46,6 +49,7 @@ function ChatHeader({
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
+  const { setUtilitySidebar, setSubscriptionModalOpen, setGuestUpgradeModalOpen } = useStore();
   const [isSpeakerOn, setIsSpeakerOn] = useState(true);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
@@ -122,6 +126,124 @@ function ChatHeader({
     toast.success("Starting fresh conversation...");
     // Redirect to the new session ID
     window.location.href = currentUrl.pathname + currentUrl.search;
+  };
+
+  const handleGetSessionSummary = async () => {
+    setShowDropdown(false);
+    const activeSessionId =
+      new URLSearchParams(window.location.search).get("sessionId") || "default";
+
+    const payload: Record<string, string> = {
+      mode,
+      chatSessionId: activeSessionId,
+    };
+    for (const key of ["characterId", "debateId", "roleplayId", "travelId"]) {
+      const val = scopeQuery.get(key);
+      if (val) payload[key] = val;
+    }
+
+    setUtilitySidebar({
+      isOpen: true,
+      title: "Session Summary",
+      sessionSummaryLoading: true,
+      sessionSummary: undefined,
+    });
+
+    try {
+      const url = process.env.NEXT_PUBLIC_API_URL || "";
+      const res = await fetch(`${url}/api/session-summary`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json().catch(() => ({}));
+
+      if (res.status === 403 && json?.isLimitReached) {
+        setUtilitySidebar({ isOpen: false, sessionSummaryLoading: false });
+        toast.error(json.message || "Limit reached");
+        if (json.plan === "guest") setGuestUpgradeModalOpen(true);
+        else setSubscriptionModalOpen(true);
+        return;
+      }
+
+      if (!res.ok || !json?.status || !json?.data) {
+        setUtilitySidebar({ isOpen: false, sessionSummaryLoading: false });
+        toast.error(json?.message || "Could not generate session summary");
+        return;
+      }
+
+      setUtilitySidebar({
+        isOpen: true,
+        title: "Session Summary",
+        sessionSummaryLoading: false,
+        sessionSummary: json.data,
+      });
+
+      if (json.xpAwarded > 0) {
+        queryClient.invalidateQueries({ queryKey: ["xp-progress"] });
+        toast.success(`Session summary ready! +${json.xpAwarded} XP`);
+      }
+    } catch (error) {
+      console.error(error);
+      setUtilitySidebar({ isOpen: false, sessionSummaryLoading: false });
+      toast.error("Error generating session summary");
+    }
+  };
+
+  const handleJudgeDebate = async () => {
+    setShowDropdown(false);
+    const activeSessionId =
+      new URLSearchParams(window.location.search).get("sessionId") || "default";
+    const debateId = scopeQuery.get("debateId") || pathname.split("/").pop() || "";
+
+    setUtilitySidebar({
+      isOpen: true,
+      title: "Debate Scorecard",
+      debateScorecardLoading: true,
+      debateScorecard: undefined,
+    });
+
+    try {
+      const url = process.env.NEXT_PUBLIC_API_URL || "";
+      const res = await fetch(`${url}/api/debate/scorecard`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ debateId, chatSessionId: activeSessionId }),
+      });
+      const json = await res.json().catch(() => ({}));
+
+      if (res.status === 403 && json?.isLimitReached) {
+        setUtilitySidebar({ isOpen: false, debateScorecardLoading: false });
+        toast.error(json.message || "Upgrade to judge debates");
+        if (json.plan === "guest") setGuestUpgradeModalOpen(true);
+        else setSubscriptionModalOpen(true);
+        return;
+      }
+
+      if (!res.ok || !json?.status || !json?.data) {
+        setUtilitySidebar({ isOpen: false, debateScorecardLoading: false });
+        toast.error(json?.message || "Could not judge debate");
+        return;
+      }
+
+      setUtilitySidebar({
+        isOpen: true,
+        title: "Debate Scorecard",
+        debateScorecardLoading: false,
+        debateScorecard: json.data,
+      });
+
+      if (json.xpAwarded > 0) {
+        queryClient.invalidateQueries({ queryKey: ["xp-progress"] });
+        toast.success(`Debate judged! +${json.xpAwarded} XP`);
+      }
+    } catch (error) {
+      console.error(error);
+      setUtilitySidebar({ isOpen: false, debateScorecardLoading: false });
+      toast.error("Error judging debate");
+    }
   };
 
   const handleLoadSession = (sessId: string) => {
@@ -239,6 +361,16 @@ function ChatHeader({
             </h3>
           </div>
           <div className="flex items-center gap-1 min-[950px]:gap-4 pr-2 min-[950px]:pr-4 shrink-0">
+            {mode === "debate" && (
+              <button
+                type="button"
+                onClick={() => void handleJudgeDebate()}
+                className="max-[650px]:hidden min-h-10 px-3 rounded-full bg-surface-soft text-primary text-xs font-bold flex items-center gap-1.5 border border-line cursor-pointer hover:bg-line/50"
+              >
+                <Gavel size={14} aria-hidden />
+                <span>Judge my debate</span>
+              </button>
+            )}
             <div
               className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-soft text-xs font-bold text-ink"
               aria-label={`Current streak ${currentStreak} days`}
@@ -273,6 +405,24 @@ function ChatHeader({
 
               {showDropdown && (
                 <div className="absolute right-0 top-11 bg-white border border-gray-150 rounded-2xl shadow-xl z-50 p-2 w-52 text-sm text-slate-700 animate-in fade-in slide-in-from-top-2 duration-200">
+                  {mode === "debate" && (
+                    <button
+                      onClick={() => void handleJudgeDebate()}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-brand rounded-xl transition-colors font-semibold text-left border-none cursor-pointer bg-transparent text-slate-700"
+                    >
+                      <Gavel size={16} className="text-brand shrink-0" />
+                      <span>Judge my debate</span>
+                    </button>
+                  )}
+
+                  <button
+                    onClick={handleGetSessionSummary}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-brand rounded-xl transition-colors font-semibold text-left border-none cursor-pointer bg-transparent text-slate-700"
+                  >
+                    <ClipboardCheck size={16} className="text-brand shrink-0" />
+                    <span>End session &amp; get summary</span>
+                  </button>
+
                   <button
                     onClick={handleStartNewChat}
                     className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-brand rounded-xl transition-colors font-semibold text-left border-none cursor-pointer bg-transparent text-slate-700"

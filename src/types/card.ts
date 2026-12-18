@@ -4,4 +4,11 @@ export interface cardGridInterface {
   imageUrl: string;
   name: string;
   slug: string;
+  ownerId?: string;
+  role?: string;
+  personalityTraits?: string[];
+  backstory?: string;
+  interests?: string[];
+  gender?: "male" | "female" | "neutral";
+  voice?: string;
 }
