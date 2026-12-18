@@ -3,10 +3,13 @@ import React from "react";
 import Image from "next/image";
 import SwiperSlider from "./component/SwiperSlide";
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import useAuthentication from "../../hooks/useAuth";
+import { useGuestLogin } from "../../hooks/useGuestLogin";
 
 function GetStarted() {
   useAuthentication();
+  const { continueAsGuest, isLoading: isGuestLoading } = useGuestLogin();
   return (
     <section className=" bg-blue-900 h-[100dvh]  flex-col flex justify-center items-center py-10 max-[650px]:py-0">
       <Image
@@ -52,6 +55,16 @@ function GetStarted() {
                 Log in
               </button>
             </Link>
+            <button
+              type="button"
+              onClick={() => void continueAsGuest()}
+              disabled={isGuestLoading}
+              aria-label="Continue as guest"
+              className="bg-surface-soft text-ink py-3.5 font-nunito-sans rounded-2xl font-medium text-sm cursor-pointer w-full outline-none border-0 flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              {isGuestLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+              Continue as guest
+            </button>
           </div>
           <div className=" border-t border-gray-200 mt-4 text-center py-4 text-gray-500 tracking-wide">
             @Lingo

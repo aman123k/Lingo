@@ -15,6 +15,7 @@ interface PostAPIRequestParams {
 const usePostMessageRequest = (refetchQueryKey?: string[]) => {
   const queryClient = useQueryClient();
   const setSubscriptionModalOpen = useStore((state) => state.setSubscriptionModalOpen);
+  const setGuestUpgradeModalOpen = useStore((state) => state.setGuestUpgradeModalOpen);
 
   const postAPIRequest = async ({
     path,
@@ -36,7 +37,12 @@ const usePostMessageRequest = (refetchQueryKey?: string[]) => {
         return json;
       } else {
         if (response.status === 403 || json.isLimitReached) {
-          setSubscriptionModalOpen(true);
+          const plan = json.plan ?? json.usage?.plan;
+          if (plan === "guest") {
+            setGuestUpgradeModalOpen(true);
+          } else {
+            setSubscriptionModalOpen(true);
+          }
         }
         toast.error(json.message || "An error occurred");
         return json;

@@ -20,15 +20,17 @@ import {
   Trophy,
   BookOpen,
   Plane,
+  Lock,
 } from "lucide-react";
 
 function Sidebar() {
   const pathname = usePathname();
   const [menuCollapsed, setMenuCollapsed] = useState(false);
   const [modesCollapsed, setModesCollapsed] = useState(false);
-  const { setSubscriptionModalOpen } = useStore();
+  const { setSubscriptionModalOpen, setGuestUpgradeModalOpen } = useStore();
   const { userData } = useAuthentication();
 
+  const isGuest = Boolean(userData?.isGuest);
   const plan = userData?.subscriptionPlan ?? "free";
 
   const menuItems = [
@@ -162,6 +164,23 @@ function Sidebar() {
               <ul className="space-y-1.5 list-none p-0 m-0">
                 {learningModes.map((item) => {
                   const isActive = pathname === item.href;
+                  const isLockedForGuest = isGuest && item.href !== "/learning-modes/chat";
+                  if (isLockedForGuest) {
+                    return (
+                      <li key={item.name}>
+                        <button
+                          type="button"
+                          onClick={() => setGuestUpgradeModalOpen(true)}
+                          aria-label={`${item.name} (Create account to unlock)`}
+                          className="w-full px-4 py-3 rounded-2xl flex items-center gap-3.5 text-slate-400 hover:bg-slate-50 hover:text-brand transition-all duration-300 group bg-transparent border-0 outline-none cursor-pointer text-left"
+                        >
+                          <item.icon size={18} className="text-slate-400 group-hover:text-brand transition-colors" />
+                          <span className="font-medium text-[14px] flex-1">{item.name}</span>
+                          <Lock size={14} className="text-slate-400 shrink-0" aria-hidden />
+                        </button>
+                      </li>
+                    );
+                  }
                   return (
                     <Link
                       key={item.name}
@@ -197,7 +216,18 @@ function Sidebar() {
         <div className="px-4 pb-5 pt-4 border-t border-gray-100 mt-auto flex flex-col gap-2">
 
           {/* Subscription plan badge */}
-          {plan === "free" ? (
+          {isGuest ? (
+            <div
+              onClick={() => setGuestUpgradeModalOpen(true)}
+              className="flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer bg-surface-soft border border-line hover:border-primary transition-all duration-200 group"
+            >
+              <div className="flex flex-col min-w-0">
+                <span className="text-[11px] font-bold text-primary leading-none">Guest Mode</span>
+                <span className="text-[10px] text-muted mt-0.5">Create a free account</span>
+              </div>
+              <ChevronRight size={14} className="ml-auto text-muted group-hover:text-primary" />
+            </div>
+          ) : plan === "free" ? (
             <div
               onClick={() => setSubscriptionModalOpen(true)}
               className="relative overflow-hidden flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer

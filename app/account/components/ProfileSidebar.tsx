@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { X } from "lucide-react";
+import { Lock, Play, Loader2, X } from "lucide-react";
 import { useStore } from "@/app/store/store";
 import useAuthentication from "@/app/hooks/useAuth";
 import Input from "@/app/UIKIT/Input";
-import { User } from "@/app/interface/interface";
+import { User, VoicePreferences } from "@/app/interface/interface";
 import PasswordInput from "@/app/UIKIT/PasswordInput";
 import { surveyData } from "@/app/(auth)/survey/data/surveyData";
 import SelectField from "@/app/UIKIT/SelectField";
@@ -13,10 +13,21 @@ import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { ERROR_MESSAGES } from "@/app/constants/messages";
 import { isStrongPassword } from "@/app/utils/validation";
+import { playVoicePreview, stopSpeaking } from "@/app/learning-modes/voice/speak";
+
+type VoiceOption = {
+  id: string;
+  label: string;
+  gender: "female" | "male";
+  accent: "US" | "UK";
+  description: string;
+};
+
+const VOICE_SPEEDS = [0.8, 0.9, 1.0, 1.1, 1.2];
 
 function ProfileSidebar() {
   // Access utility sidebar state and setter from the global store.
-  const { accountSidebar, setAccountSidebar, setUser } = useStore();
+  const { accountSidebar, setAccountSidebar, setUser, setSubscriptionModalOpen } = useStore();
   // Access user data from authentication hook.
   const { userData } = useAuthentication();
   const [userProfile, setUserProfile] = useState<User>(() => userData as User);
@@ -26,6 +37,20 @@ function ProfileSidebar() {
     subTitle: "",
     subDescription: "",
   });
+  const [voices, setVoices] = useState<VoiceOption[]>([]);
+  const [canCustomizeVoice, setCanCustomizeVoice] = useState(false);
+  const [voicePrefs, setVoicePrefs] = useState<Required<VoicePreferences>>({
+    tutorVoice: "af_heart",
+    speed: 1.0,
+    characterVoices: true,
+  });
+  const [savedVoicePrefs, setSavedVoicePrefs] = useState<Required<VoicePreferences>>({
+    tutorVoice: "af_heart",
+    speed: 1.0,
+    characterVoices: true,
+  });
+  const [previewingId, setPreviewingId] = useState<string | null>(null);
+  const [isSavingVoice, setIsSavingVoice] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -39,6 +64,34 @@ function ProfileSidebar() {
   const isProfile = accountSidebar?.title === "Profile";
   const isSettings = accountSidebar?.title === "Settings";
   const isSupport = accountSidebar?.title === "Support";
+  const isVoice = accountSidebar?.title === "Voice";
+
+  useEffect(() => {
+    if (!accountSidebar?.isOpen || !isVoice) return;
+    let cancelled = false;
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/voices`, {
+      credentials: "include",
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        if (cancelled || !json?.status) return;
+        setVoices(json.voices || []);
+        setCanCustomizeVoice(Boolean(json.canCustomize));
+        const prefs: Required<VoicePreferences> = {
+          tutorVoice: json.preferences?.tutorVoice || "af_heart",
+          speed: json.preferences?.speed ?? 1.0,
+          characterVoices: json.preferences?.characterVoices !== false,
+        };
+        setVoicePrefs(prefs);
+        setSavedVoicePrefs(prefs);
+      })
+      .catch(() => {
+        // Ignore transient errors
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [accountSidebar?.isOpen, isVoice]);
 
   const hasChanges = useMemo(() => {
     if (!userProfile || !userData) return false;
@@ -50,6 +103,9 @@ function ProfileSidebar() {
     }
 
     if (isSettings) {
+      if (userData.isGuest) {
+        return userProfile.translationLanguage !== userData.translationLanguage;
+      }
       return (
         userProfile.translationLanguage !== userData.translationLanguage ||
         userProfile.languageLevel !== userData.languageLevel ||
@@ -58,6 +114,14 @@ function ProfileSidebar() {
     }
     if (isSupport) {
       return addSupport.subDescription && addSupport.subTitle;
+    }
+    if (isVoice) {
+      return (
+        canCustomizeVoice &&
+        (voicePrefs.tutorVoice !== savedVoicePrefs.tutorVoice ||
+          voicePrefs.speed !== savedVoicePrefs.speed ||
+          voicePrefs.characterVoices !== savedVoicePrefs.characterVoices)
+      );
     }
 
     return false;
@@ -68,18 +132,89 @@ function ProfileSidebar() {
     isProfile,
     isSettings,
     isSupport,
+    isVoice,
+    canCustomizeVoice,
+    voicePrefs,
+    savedVoicePrefs,
     addSupport.subDescription,
     addSupport.subTitle,
   ]);
 
   if (!accountSidebar?.isOpen || !userProfile) return null;
 
+  const handlePreviewVoice = async (voiceId: string) => {
+    setPreviewingId(voiceId);
+    try {
+      await playVoicePreview(voiceId);
+    } catch {
+      toast.error("Could not play voice preview");
+    } finally {
+      setPreviewingId((cur) => (cur === voiceId ? null : cur));
+    }
+  };
+
   const handleProfileAndSupport = async () => {
+    if (isVoice) {
+      if (!canCustomizeVoice) {
+        setSubscriptionModalOpen(true);
+        return;
+      }
+      if (!hasChanges || isSavingVoice) return;
+      setIsSavingVoice(true);
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/user/voice`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(voicePrefs),
+        });
+        const json = await res.json();
+        if (res.status === 403 && json?.isLimitReached) {
+          setSubscriptionModalOpen(true);
+          return;
+        }
+        if (!res.ok || !json?.status) {
+          toast.error(json?.message || "Failed to update voice");
+          return;
+        }
+        setSavedVoicePrefs(json.preferences);
+        if (userData) {
+          setUser({ ...userData, voicePreferences: json.preferences });
+        }
+        queryClient.invalidateQueries({
+          queryKey: GET_USER_INFORMATION("/api/userInformation"),
+        });
+        stopSpeaking();
+        toast.success("Voice updated");
+      } catch {
+        toast.error("Failed to update voice");
+      } finally {
+        setIsSavingVoice(false);
+      }
+      return;
+    }
+
     if (!hasChanges) return;
 
     if (isSupport) {
       const path = "/api/addSupport";
       await mutatePost({ path, data: addSupport });
+    } else if (isSettings && userData?.isGuest) {
+      const response = await mutatePost({
+        path: "/api/survey",
+        data: { translationLanguage: userProfile.translationLanguage },
+      });
+      if (response?.status) {
+        if (userData) {
+          setUser({
+            ...userData,
+            translationLanguage: userProfile.translationLanguage,
+          });
+        }
+        queryClient.invalidateQueries({
+          queryKey: GET_USER_INFORMATION("/api/userInformation"),
+        });
+      }
     } else {
       const path = "/api/updateUserInfo";
       if (isProfile && !userProfile.name?.trim()) {
@@ -204,24 +339,169 @@ function ProfileSidebar() {
                   setUserProfile((p) => ({ ...p!, translationLanguage }))
                 }
               />
-              {/* Language Level */}
-              <SelectField
-                label="Change your target language level"
-                value={userProfile.languageLevel}
-                options={surveyData[0]?.options}
-                onChange={(languageLevel) =>
-                  setUserProfile((p) => ({ ...p!, languageLevel }))
-                }
-              />
-              {/* Learning Style */}
-              <SelectField
-                label="Change your target learning style"
-                value={userProfile.learningStyle}
-                options={surveyData[3]?.options}
-                onChange={(learningStyle) =>
-                  setUserProfile((p) => ({ ...p!, learningStyle }))
-                }
-              />
+              {!userData?.isGuest && (
+                <>
+                  {/* Language Level */}
+                  <SelectField
+                    label="Change your target language level"
+                    value={userProfile.languageLevel}
+                    options={surveyData[0]?.options}
+                    onChange={(languageLevel) =>
+                      setUserProfile((p) => ({ ...p!, languageLevel }))
+                    }
+                  />
+                  {/* Learning Style */}
+                  <SelectField
+                    label="Change your target learning style"
+                    value={userProfile.learningStyle}
+                    options={surveyData[3]?.options}
+                    onChange={(learningStyle) =>
+                      setUserProfile((p) => ({ ...p!, learningStyle }))
+                    }
+                  />
+                </>
+              )}
+            </section>
+          )}
+
+          {/* Voice Preferences */}
+          {isVoice && (
+            <section className="flex flex-col gap-4 max-h-[60vh] overflow-y-auto pr-1">
+              {!canCustomizeVoice && (
+                <button
+                  type="button"
+                  onClick={() => setSubscriptionModalOpen(true)}
+                  aria-label="Unlock voice customization on Gold and Platinum"
+                  className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-surface-soft text-ink text-xs font-semibold outline-none border-0 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-warning" aria-hidden />
+                    Available on Gold and Platinum
+                  </span>
+                  <span className="text-primary font-bold">Upgrade</span>
+                </button>
+              )}
+
+              {/* Tutor Voice grouped by accent */}
+              {(["US", "UK"] as const).map((accent) => {
+                const group = voices.filter((v) => v.accent === accent);
+                if (group.length === 0) return null;
+                return (
+                  <div key={accent} className="flex flex-col gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+                      {accent === "US" ? "American English (US)" : "British English (UK)"}
+                    </span>
+                    <div className="flex flex-col gap-1.5">
+                      {group.map((v) => {
+                        const selected = voicePrefs.tutorVoice === v.id;
+                        return (
+                          <div
+                            key={v.id}
+                            className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-colors ${
+                              selected ? "bg-surface-soft" : "bg-white hover:bg-surface-soft"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              aria-label={`Select ${v.label} voice`}
+                              aria-pressed={selected}
+                              onClick={() => {
+                                if (!canCustomizeVoice) {
+                                  setSubscriptionModalOpen(true);
+                                  return;
+                                }
+                                setVoicePrefs((p) => ({ ...p, tutorVoice: v.id }));
+                              }}
+                              className="flex-1 text-left flex items-center gap-2.5 outline-none border-0 bg-transparent cursor-pointer"
+                            >
+                              {!canCustomizeVoice && (
+                                <Lock className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden />
+                              )}
+                              <div className="flex flex-col">
+                                <span className={`text-sm font-semibold ${selected ? "text-primary" : "text-ink"}`}>
+                                  {v.label} · {v.gender === "female" ? "Female" : "Male"}
+                                </span>
+                                <span className="text-xs text-muted">{v.description}</span>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Preview ${v.label} voice`}
+                              onClick={() => void handlePreviewVoice(v.id)}
+                              className="w-8 h-8 rounded-full bg-surface-soft text-ink flex items-center justify-center outline-none border-0 cursor-pointer shrink-0"
+                            >
+                              {previewingId === v.id ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />
+                              ) : (
+                                <Play className="w-3.5 h-3.5" aria-hidden />
+                              )}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Speed selector */}
+              <div className="flex flex-col gap-2">
+                <span className="text-sm font-medium text-ink">Playback speed</span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {VOICE_SPEEDS.map((s) => {
+                    const active = voicePrefs.speed === s;
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        aria-label={`Playback speed ${s}x`}
+                        aria-pressed={active}
+                        onClick={() => {
+                          if (!canCustomizeVoice) {
+                            setSubscriptionModalOpen(true);
+                            return;
+                          }
+                          setVoicePrefs((p) => ({ ...p, speed: s }));
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold outline-none border-0 cursor-pointer flex items-center gap-1 ${
+                          active ? "bg-primary text-white" : "bg-surface-soft text-ink"
+                        }`}
+                      >
+                        {!canCustomizeVoice && <Lock className="w-3 h-3" aria-hidden />}
+                        {s}x
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Character voices toggle */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={voicePrefs.characterVoices}
+                aria-label="Characters use their own voices"
+                onClick={() => {
+                  if (!canCustomizeVoice) {
+                    setSubscriptionModalOpen(true);
+                    return;
+                  }
+                  setVoicePrefs((p) => ({ ...p, characterVoices: !p.characterVoices }));
+                }}
+                className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-surface-soft text-left outline-none border-0 cursor-pointer"
+              >
+                <span className="flex items-center gap-2 text-sm font-medium text-ink">
+                  {!canCustomizeVoice && <Lock className="w-3.5 h-3.5 text-muted" aria-hidden />}
+                  Characters use their own voices
+                </span>
+                <span
+                  className={`w-10 h-6 rounded-full p-1 transition-colors flex items-center ${
+                    voicePrefs.characterVoices ? "bg-primary justify-end" : "bg-line justify-start"
+                  }`}
+                >
+                  <span className="w-4 h-4 rounded-full bg-white block" />
+                </span>
+              </button>
             </section>
           )}
 

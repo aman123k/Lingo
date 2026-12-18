@@ -55,7 +55,7 @@ function ChatScreen({
     });
 
   const openFeedback = async (msg: Message) => {
-    if (!msg._id || loadingFeedbackId === msg._id) return;
+    if (!msg._id || msg._id.startsWith("temp-") || loadingFeedbackId === msg._id) return;
     const needsApiCall = !msg.correction;
     if (needsApiCall) setLoadingFeedbackId(msg._id);
     try {
@@ -145,7 +145,11 @@ function ChatScreen({
             const isCorrect = isMessageCorrect(msg);
             const hasFeedback = Boolean(msg.correction);
             const isLoadingFeedback = loadingFeedbackId === msg._id;
-            const feedbackLabel = isLoadingFeedback
+            // Not saved on the server yet (still waiting for the tutor's reply).
+            const isPendingSave = !msg._id || msg._id.startsWith("temp-");
+            const feedbackLabel = isPendingSave
+              ? "Saving your message…"
+              : isLoadingFeedback
               ? "Checking your grammar…"
               : !hasFeedback
                 ? "Check grammar for this message"
@@ -161,10 +165,10 @@ function ChatScreen({
                 <button
                   type="button"
                   onClick={() => openFeedback(msg)}
-                  disabled={isLoadingFeedback}
+                  disabled={isLoadingFeedback || isPendingSave}
                   aria-label={feedbackLabel}
                   title={feedbackLabel}
-                  className={`rounded-full p-1.5 flex items-center justify-center transition-colors duration-300 flex-shrink-0
+                  className={`rounded-full p-1.5 flex items-center justify-center transition-colors duration-300 flex-shrink-0 disabled:opacity-50 disabled:cursor-wait
                     focus-visible:outline-2 focus-visible:outline-primary
                     ${isLoadingFeedback
                       ? "bg-slate-100"

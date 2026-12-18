@@ -13,6 +13,7 @@ interface CreateStoreState {
   accountSidebar: UtilitySidebarProps;
   allCharacter: cardGridInterface[];
   isSubscriptionModalOpen: boolean;
+  isGuestUpgradeModalOpen: boolean;
   /** True while waiting for the AI's reply (shows the typing bubble). */
   isAwaitingReply: boolean;
   /** Today's allowance for the open learning mode. */
@@ -32,6 +33,7 @@ interface Store {
   setAllCharacter: (characters: cardGridInterface[]) => void;
   updateMessage: (id: string, updates: Partial<Message>) => void;
   setSubscriptionModalOpen: (isOpen: boolean) => void;
+  setGuestUpgradeModalOpen: (isOpen: boolean) => void;
   removeMessage: (id: string) => void;
   setAwaitingReply: (value: boolean) => void;
   setUsage: (usage: Usage | null) => void;
@@ -66,6 +68,7 @@ const initialState: CreateStoreState = {
   },
   allCharacter: [],
   isSubscriptionModalOpen: false,
+  isGuestUpgradeModalOpen: false,
   isAwaitingReply: false,
   usage: null,
 };
@@ -98,22 +101,25 @@ export const useStore = create<Store & CreateStoreState>((set) => ({
 
   // Chat Messages
   setUserMessage: (message) => {
-    set((state) => ({
-      userMessage: [...(state.userMessage || []), message],
-    }));
+    set((state) => {
+      const current = state.userMessage || [];
+      // Never show the same saved message twice (e.g. a reply that a history refetch already added).
+      if (message._id && current.some((m) => m._id === message._id)) return {};
+      return { userMessage: [...current, message] };
+    });
   },
 
   //
   setInitialMessages: (messages: Message[]) => {
     set(() => ({
-      userMessage: messages,
+      userMessage: uniqueById(messages),
     }));
   },
 
   // Prepend previous messages (for pagination)
   setPreviousMessages: (messages) => {
     set((state) => ({
-      userMessage: [...messages, ...(state.userMessage || [])],
+      userMessage: uniqueById([...messages, ...(state.userMessage || [])]),
     }));
   },
   // Utility Sidebar
@@ -137,6 +143,7 @@ export const useStore = create<Store & CreateStoreState>((set) => ({
     }));
   },
   setSubscriptionModalOpen: (isSubscriptionModalOpen) => set({ isSubscriptionModalOpen }),
+  setGuestUpgradeModalOpen: (isGuestUpgradeModalOpen) => set({ isGuestUpgradeModalOpen }),
   removeMessage: (id) =>
     set((state) => ({
       userMessage: (state.userMessage || []).filter((msg) => msg._id !== id),
@@ -144,3 +151,14 @@ export const useStore = create<Store & CreateStoreState>((set) => ({
   setAwaitingReply: (isAwaitingReply) => set({ isAwaitingReply }),
   setUsage: (usage) => set({ usage }),
 }));
+
+// Keeps the first copy of each message id; messages without an id are always kept.
+function uniqueById(messages: Message[]): Message[] {
+  const seen = new Set<string>();
+  return messages.filter((m) => {
+    if (!m._id) return true;
+    if (seen.has(m._id)) return false;
+    seen.add(m._id);
+    return true;
+  });
+}

@@ -25,9 +25,15 @@ export function proxy(request: NextRequest) {
 
   // If the path is public and the user is logged in, redirect them away from login/get-started to home
   if (isPublicPath && cookie) {
+    const isGuest = request.cookies.get("lingo_guest")?.value === "true";
+    if (isGuest && pathname === "/survey") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/learning-modes/chat";
+      return NextResponse.redirect(url);
+    }
     if (pathname === "/login" || pathname === "/get-started" || pathname === "/forgot-password") {
       const url = request.nextUrl.clone();
-      url.pathname = "/";
+      url.pathname = isGuest ? "/learning-modes/chat" : "/";
       return NextResponse.redirect(url);
     }
   }

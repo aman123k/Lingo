@@ -6,6 +6,8 @@ import { Toaster } from "react-hot-toast";
 import { useState } from "react";
 import AuthGuard from "./components/AuthGuard";
 import SubscriptionModal from "./components/SubscriptionModal";
+import GuestBanner from "./components/GuestBanner";
+import GuestUpgradeModal from "./components/GuestUpgradeModal";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -27,8 +29,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!}>
         <AuthGuard>
+          <GuestBanner />
           {children}
           <SubscriptionModal />
+          <GuestUpgradeModal />
         </AuthGuard>
         <Toaster />
       </GoogleOAuthProvider>

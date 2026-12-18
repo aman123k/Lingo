@@ -18,7 +18,18 @@ function Explore() {
   const setSubscriptionModalOpen = useStore(
     (state) => state.setSubscriptionModalOpen,
   );
-  const isFree = !userData || userData.subscriptionPlan === "free";
+  const setGuestUpgradeModalOpen = useStore(
+    (state) => state.setGuestUpgradeModalOpen,
+  );
+  const isGuest = Boolean(userData?.isGuest);
+  const isFree = !userData || userData.subscriptionPlan === "free" || isGuest;
+  const handleLockedClick = () => {
+    if (isGuest) {
+      setGuestUpgradeModalOpen(true);
+    } else {
+      setSubscriptionModalOpen(true);
+    }
+  };
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -181,7 +192,7 @@ function Explore() {
                             span2={m.span2}
                             image={m.imageUrl}
                             isLocked={isFree}
-                            onClick={() => setSubscriptionModalOpen(true)}
+                            onClick={handleLockedClick}
                           />
                         ))}
                       </div>
@@ -220,7 +231,7 @@ function Explore() {
                               span2="#Speaking"
                               image={char.imageUrl}
                               isLocked={isFree}
-                              onClick={() => setSubscriptionModalOpen(true)}
+                              onClick={handleLockedClick}
                             />
                           ))}
                       </div>
@@ -260,7 +271,7 @@ function Explore() {
                               span2="#Immersive"
                               image={rp.imageUrl}
                               isLocked={isFree}
-                              onClick={() => setSubscriptionModalOpen(true)}
+                              onClick={handleLockedClick}
                             />
                           ))}
                       </div>
@@ -298,7 +309,7 @@ function Explore() {
                               span2="#Logic"
                               image={db.imageUrl}
                               isLocked={isFree}
-                              onClick={() => setSubscriptionModalOpen(true)}
+                              onClick={handleLockedClick}
                             />
                           ))}
                       </div>
@@ -339,7 +350,7 @@ function Explore() {
                               span2="#Survival"
                               image={tr.imageUrl}
                               isLocked={isFree}
-                              onClick={() => setSubscriptionModalOpen(true)}
+                              onClick={handleLockedClick}
                             />
                           ))}
                       </div>

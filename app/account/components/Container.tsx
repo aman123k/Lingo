@@ -18,12 +18,14 @@ type SettingsRow = {
 };
 
 function Container() {
-  const { setAccountSidebar, setUser, setSubscriptionModalOpen } = useStore();
+  const { setAccountSidebar, setUser, setSubscriptionModalOpen, setGuestUpgradeModalOpen } = useStore();
   const { userData } = useAuthentication();
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const plan = (userData?.subscriptionPlan ?? "free") as "free" | "gold" | "platinum";
+  const isGuest = Boolean(userData?.isGuest);
+  const rawPlan = userData?.subscriptionPlan ?? "free";
+  const plan = (rawPlan === "guest" ? "free" : rawPlan) as "free" | "gold" | "platinum";
 
   const planMeta = {
     free:     { label: "Free",     },
@@ -70,6 +72,7 @@ function Container() {
     const response = await mutatePost({ path, data: {} });
     if (response?.status) {
       deleteClientCookie("lingo_logged_in");
+      deleteClientCookie("lingo_guest");
       setUser(null);
       queryClient.removeQueries({
         queryKey: GET_USER_INFORMATION("/api/userInformation"),
@@ -100,6 +103,19 @@ function Container() {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="3" />
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      ),
+    },
+    {
+      title: "Voice",
+      desc: "Tutor voice, speed, and character voices.",
+      action: "Voice",
+      bg: "bg-amber-50",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
         </svg>
       ),
     },
@@ -137,8 +153,20 @@ function Container() {
 
       <section className="flex flex-col gap-2.5 max-[950px]:gap-3">
 
-        {/* ── Subscription Plan Card ── */}
-        {plan === "free" ? (
+        {/* ── Guest CTA or Subscription Plan Card ── */}
+        {isGuest ? (
+          <button
+            type="button"
+            onClick={() => setGuestUpgradeModalOpen(true)}
+            className="w-full text-left flex items-center justify-between gap-4 px-5 py-4 rounded-2xl cursor-pointer bg-primary text-white outline-none border-0"
+          >
+            <div className="flex flex-col gap-0.5">
+              <h6 className="text-sm font-bold text-white">Create account</h6>
+              <span className="text-[11px] text-white/80">Save your chat history &amp; unlock 10 free messages/day</span>
+            </div>
+            <span className="text-xs font-bold bg-white/20 px-3 py-1.5 rounded-xl shrink-0">Sign up →</span>
+          </button>
+        ) : plan === "free" ? (
           <div
             onClick={() => setSubscriptionModalOpen(true)}
             className="relative overflow-hidden group flex items-center gap-4 px-5 py-4 rounded-2xl cursor-pointer
@@ -190,7 +218,10 @@ function Container() {
         )}
 
         {/* ── Settings rows ── */}
-        {settingsRows.map(({ title, desc, icon, bg, action }) => (
+        {(isGuest
+          ? settingsRows.filter((row) => row.action === "Settings")
+          : settingsRows
+        ).map(({ title, desc, icon, bg, action }) => (
           <button
             type="button"
             key={action}

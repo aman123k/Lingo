@@ -69,13 +69,21 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       }
     } else {
       // User is logged in
-      setClientCookie("lingo_logged_in", "true", 30);
+      setClientCookie("lingo_logged_in", "true", userData.isGuest ? 1 : 30);
+      if (userData.isGuest) {
+        setClientCookie("lingo_guest", "true", 1);
+      } else {
+        deleteClientCookie("lingo_guest");
+      }
 
       const isComplete = userData.isSurveyComplete;
 
-      if (isComplete && isPublicPath) {
+      if (userData.isGuest && pathname === "/survey") {
         setAuthorized(false);
-        router.replace("/");
+        router.replace("/learning-modes/chat");
+      } else if (isComplete && isPublicPath) {
+        setAuthorized(false);
+        router.replace(userData.isGuest ? "/learning-modes/chat" : "/");
       } else if (!isComplete && !allowedPaths.includes(pathname)) {
         setAuthorized(false);
         router.replace("/login");

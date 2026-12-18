@@ -155,7 +155,8 @@ export const useChatHistory = (
   /** Opens grammar feedback for one of the user's messages (fetched once, then cached on the message). */
   const handleGetFeedback = async (message: Message) => {
     const id = message._id;
-    if (!id) return;
+    // Temporary ids only exist until the server saves the message.
+    if (!id || id.startsWith("temp-")) return;
 
     const openSidebar = (correction: string, feedback: string) =>
       setUtilitySidebar({

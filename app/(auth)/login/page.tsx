@@ -1,9 +1,10 @@
 "use client";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import useGoogleAuth from "../../hooks/useGoogleAuth";
+import { useGuestLogin } from "../../hooks/useGuestLogin";
 import AuthBtn from "../../UIKIT/AuthBtn";
 import Input from "../../UIKIT/Input";
 import PasswordInput from "../../UIKIT/PasswordInput";
@@ -32,6 +33,7 @@ function Login() {
 
   // Google auth
   const googleAuth = useGoogleAuth();
+  const { continueAsGuest, isLoading: isGuestLoading } = useGuestLogin();
 
   // Handle user login form submission with validation
   const handleLogin = async () => {
@@ -131,6 +133,17 @@ function Login() {
             } py-4 text-base font-medium rounded-2xl mt-5`}
           >
             Log in
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void continueAsGuest()}
+            disabled={isGuestLoading}
+            aria-label="Continue as guest"
+            className="bg-surface-soft text-ink py-3.5 text-sm font-medium rounded-2xl outline-none border-0 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+          >
+            {isGuestLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+            Continue as guest
           </button>
 
           <div

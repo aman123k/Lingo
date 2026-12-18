@@ -33,10 +33,17 @@ export interface PersonalizePlan {
   subText: string;
 }
 
+export interface VoicePreferences {
+  tutorVoice?: string;
+  speed?: number;
+  characterVoices?: boolean;
+}
+
 export interface User {
+  _id?: string;
   name: string;
   email: string;
-  loginWith: "PASSWORD" | "GOOGLE" | "GITHUB" | string;
+  loginWith: "PASSWORD" | "GOOGLE" | "GITHUB" | "GUEST" | string;
   languageLevel: string;
   learningGoal: string;
   learningReason: string;
@@ -45,8 +52,11 @@ export interface User {
   isSurveyComplete: boolean;
   translationLanguage: string;
   practiceFrequency: string;
-  subscriptionPlan: "free" | "gold" | "platinum";
+  subscriptionPlan: "guest" | "free" | "gold" | "platinum";
   subscriptionExpiresAt?: string | null;
+  voicePreferences?: VoicePreferences;
+  isGuest?: boolean;
+  guestExpiresAt?: string | null;
   createdAt: Date;
 }
 
