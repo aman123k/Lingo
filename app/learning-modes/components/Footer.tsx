@@ -85,11 +85,15 @@ function Footer({ path }: { path: string }) {
           _id: response.reply._id || `reply-${Date.now()}`,
           role: "model",
           content: response.reply.content,
+          voice: response.reply.voice,
+          voiceKey: response.reply.voiceKey,
           timestamp: new Date(),
         });
         speakOnce({
           id: response.reply._id,
           text: response.reply.content,
+          voice: response.reply.voice,
+          voiceKey: response.reply.voiceKey,
         });
       } else {
         // Not saved on the server: take it back out of the chat and restore the text.

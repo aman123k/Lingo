@@ -8,6 +8,9 @@ export interface Message {
   conversationMode?: string;
   feedback?: string;
   correction?: string;
+  /** Server-resolved Kokoro voice id and `${voice}-${speed}` cache key. */
+  voice?: string;
+  voiceKey?: string;
   /** True while a translation request for this message is running. */
   isTranslating?: boolean;
   /** Whether the translation is shown under the message. */

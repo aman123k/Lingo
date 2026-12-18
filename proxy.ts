@@ -24,6 +24,7 @@ export function proxy(request: NextRequest) {
   }
 
   // If the path is public and the user is logged in, redirect them away from login/get-started to home
+  // (but allow guests to open /login or /get-started to sign into an existing account).
   if (isPublicPath && cookie) {
     const isGuest = request.cookies.get("lingo_guest")?.value === "true";
     if (isGuest && pathname === "/survey") {
@@ -31,9 +32,9 @@ export function proxy(request: NextRequest) {
       url.pathname = "/learning-modes/chat";
       return NextResponse.redirect(url);
     }
-    if (pathname === "/login" || pathname === "/get-started" || pathname === "/forgot-password") {
+    if (!isGuest && (pathname === "/login" || pathname === "/get-started" || pathname === "/forgot-password")) {
       const url = request.nextUrl.clone();
-      url.pathname = isGuest ? "/learning-modes/chat" : "/";
+      url.pathname = "/";
       return NextResponse.redirect(url);
     }
   }

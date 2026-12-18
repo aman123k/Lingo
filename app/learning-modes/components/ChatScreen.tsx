@@ -100,7 +100,14 @@ function ChatScreen({
                   <div className="flex gap-2.5 items-center">
                     <button
                       type="button"
-                      onClick={() => void speakMessage({ id: msg._id, text: msg.content })}
+                      onClick={() =>
+                        void speakMessage({
+                          id: msg._id,
+                          text: msg.content,
+                          voice: msg.voice,
+                          voiceKey: msg.voiceKey,
+                        })
+                      }
                       className={actionButton}
                       aria-label="Replay this message aloud"
                       title="Replay"

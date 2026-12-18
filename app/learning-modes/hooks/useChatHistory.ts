@@ -80,7 +80,12 @@ export const useChatHistory = (
         // Speak the latest tutor message once — not again when the same history is re-fetched.
         const lastMessage = chatHistory.data[chatHistory.data.length - 1];
         if (enableAutoSpeak && lastMessage?.role === "model") {
-          speakOnce({ id: lastMessage._id, text: lastMessage.content });
+          speakOnce({
+            id: lastMessage._id,
+            text: lastMessage.content,
+            voice: lastMessage.voice,
+            voiceKey: lastMessage.voiceKey,
+          });
         }
       } else {
         setPreviousMessages(chatHistory.data);

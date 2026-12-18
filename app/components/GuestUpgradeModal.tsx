@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Loader2, X } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
@@ -174,6 +175,17 @@ export default function GuestUpgradeModal() {
             Save my progress
           </button>
         </form>
+
+        <p className="text-center text-xs text-muted">
+          Already have an account?{" "}
+          <Link
+            href="/login"
+            onClick={() => setGuestUpgradeModalOpen(false)}
+            className="text-primary font-semibold underline"
+          >
+            Log in
+          </Link>
+        </p>
       </div>
     </div>
   );

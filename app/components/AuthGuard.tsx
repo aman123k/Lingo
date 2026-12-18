@@ -81,6 +81,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       if (userData.isGuest && pathname === "/survey") {
         setAuthorized(false);
         router.replace("/learning-modes/chat");
+      } else if (userData.isGuest && (pathname === "/login" || pathname === "/get-started")) {
+        // Allow guests to visit /login or /get-started to sign into an existing account
+        setAuthorized(true);
       } else if (isComplete && isPublicPath) {
         setAuthorized(false);
         router.replace(userData.isGuest ? "/learning-modes/chat" : "/");
