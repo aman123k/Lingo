@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "formatter": "prettier --write .",
-    "formatter:check": "prettier --check ."
+    "formatter:check": "prettier --check .",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@react-oauth/google": "^0.12.2",
@@ -35,6 +36,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.4.6",
     "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

@@ -107,35 +107,23 @@ Lingo integrates with **Razorpay** to offer flexible subscription plans:
 
 ## 🏗️ Project Structure
 
-```
-client/
-├── app/
-│   ├── (auth)/                # Auth routes (login, get-started, survey, forgot-password)
-│   ├── account/               # User profile, security, payments & support
-│   ├── explore/               # Searchable catalog of characters, debates, and scenarios
-│   ├── learning-modes/        # 9 specialized AI learning mode implementations
-│   │   ├── business-coach/
-│   │   ├── characters/
-│   │   ├── chat/
-│   │   ├── co-write-story/
-│   │   ├── debates/
-│   │   ├── roleplays/
-│   │   ├── travels/
-│   │   ├── vocab-arena/
-│   │   └── voice/
-│   ├── progress/              # Analytics dashboard & Grammar Notebook
-│   ├── components/            # Shared UI components (Sidebar, Navbar, Modals, Audio controls)
-│   ├── hooks/                 # Custom React hooks (voice recognition, chat state)
-│   ├── store/                 # Zustand state stores (auth store, chat store, user store)
-│   ├── utils/                 # Helper functions and API client fetchers
-│   ├── layout.tsx             # Root layout with global providers
-│   └── page.tsx               # Main Dashboard page
-├── public/                    # Static assets (images, icons, lottie animations)
-├── .env                       # Environment variables
-├── next.config.ts             # Next.js configuration
-├── package.json               # Dependencies & scripts
-├── tailwind.config.js         # Tailwind CSS styling configuration
-└── tsconfig.json              # TypeScript configuration
+See [docs/STRUCTURE.md](docs/STRUCTURE.md) for the full folder tree, naming conventions, and migration map.
+
+```text
+Lingo/
+├── docs/                       # Architecture & structure documentation
+├── public/                     # Static assets, PWA icons, sw.js, offline.html
+├── scripts/                    # Utility scripts (e.g. icon generation)
+└── src/
+    ├── proxy.ts                # Next.js 16 request proxy
+    ├── app/                    # App Router pages, layouts, and route-private _components/_data/_hooks
+    ├── components/             # Shared UI, layout, home, guest, and subscription components
+    ├── constants/              # Shared static constants and messages
+    ├── features/chat/          # Shared chat engine (components, hooks, speech, data)
+    ├── hooks/                  # Global React hooks
+    ├── lib/                    # Client utilities, cookies, validation, OAuth helpers, queryKeys
+    ├── store/                  # Zustand global store (appStore.ts)
+    └── types/                  # Shared TypeScript interfaces and types
 ```
 
 ---
