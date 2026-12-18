@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { GET_USER_INFORMATION } from "@/app/queryKeys/allQueryKeys";
 import { deleteClientCookie } from "@/app/utils/cookie";
 import useAuthentication from "@/app/hooks/useAuth";
+import toast from "react-hot-toast";
 
 type SettingsRow = {
   title: string;
@@ -32,8 +33,36 @@ function Container() {
 
   const { mutateAsync: mutatePost } = usePostAPIRequest();
 
+  const expiresAt = userData?.subscriptionExpiresAt ? new Date(userData.subscriptionExpiresAt) : null;
+  const expiryLabel = expiresAt
+    ? `Active until ${expiresAt.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`
+    : "Premium subscription active";
+
   const handleProfileSidebar = (title: string) => {
     setAccountSidebar({ isOpen: true, title });
+  };
+
+  // Downloads everything Lingo stores about the user as a JSON file.
+  const handleExport = async () => {
+    const id = toast.loading("Preparing your data…");
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/exportData`, {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        const json = await response.json().catch(() => null);
+        throw new Error(json?.message || "Export failed");
+      }
+      const blob = await response.blob();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `lingo-data-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      toast.success("Your data has been downloaded.", { id });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Export failed", { id });
+    }
   };
 
   const handleLogout = async () => {
@@ -75,6 +104,19 @@ function Container() {
       ),
     },
     {
+      title: "Export my data",
+      desc: "Download your profile and chat history.",
+      action: "Export",
+      bg: "bg-sky-50",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+      ),
+    },
+    {
       title: "Support",
       desc: "Help center and contact.",
       action: "Support",
@@ -88,8 +130,8 @@ function Container() {
   ];
 
   return (
-    <section className="bg-white py-5 px-6 max-[950px]:bg-[#E9EBF9] rounded-2xl flex flex-col gap-5">
-      <h1 className="font-nunito-sans text-xl font-semibold text-[#282828]">
+    <section className="bg-white py-5 px-6 max-[950px]:bg-line rounded-2xl flex flex-col gap-5">
+      <h1 className="font-nunito-sans text-xl font-semibold text-ink">
         Account settings
       </h1>
 
@@ -100,9 +142,9 @@ function Container() {
           <div
             onClick={() => setSubscriptionModalOpen(true)}
             className="relative overflow-hidden group flex items-center gap-4 px-5 py-4 rounded-2xl cursor-pointer
-              bg-gradient-to-r from-[#1C398E] to-[#2d50c7]
+              bg-gradient-to-r from-brand to-[#2d50c7]
               hover:from-[#162d7a] hover:to-[#243fa8]
-              transition-all duration-300 shadow-md shadow-[#1C398E]/20"
+              transition-all duration-300 shadow-md shadow-brand/20"
           >
             {/* shimmer sweep */}
             <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700
@@ -138,7 +180,7 @@ function Container() {
                 {planMeta.label} Plan
               </h6>
               <span className={`text-[11px] ${plan === "gold" ? "text-amber-600/70" : "text-indigo-600/70"}`}>
-                Premium subscription active
+                {expiryLabel}
               </span>
             </div>
             <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full ${
@@ -149,37 +191,39 @@ function Container() {
 
         {/* ── Settings rows ── */}
         {settingsRows.map(({ title, desc, icon, bg, action }) => (
-          <div
+          <button
+            type="button"
             key={action}
-            onClick={() => handleProfileSidebar(action)}
-            className="group flex items-center gap-4 px-5 py-3.5 rounded-2xl cursor-pointer
+            onClick={() => (action === "Export" ? handleExport() : handleProfileSidebar(action))}
+            className="group w-full text-left flex items-center gap-4 px-5 py-3.5 rounded-2xl cursor-pointer
               max-[950px]:border-white max-[950px]:bg-white
-              border border-[#E9EBF9] hover:border-slate-200 hover:bg-slate-50/60
+              border border-line hover:border-slate-200 hover:bg-slate-50/60
               transition-all duration-200"
           >
             <div className={`w-9 h-9 rounded-xl ${bg} flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 duration-200`}>
               {icon}
             </div>
             <div className="flex flex-col gap-0 flex-1">
-              <h6 className="group-hover:text-[#1C398E] text-[14px] font-nunito-sans text-[#282828] font-semibold leading-none">
+              <h6 className="group-hover:text-brand text-[14px] font-nunito-sans text-ink font-semibold leading-none">
                 {title}
               </h6>
-              <span className="group-hover:text-[#6687eb] text-[11px] text-[#868686] mt-0.5">
+              <span className="group-hover:text-[#6687eb] text-[11px] text-muted mt-0.5">
                 {desc}
               </span>
             </div>
-            <svg className="text-slate-300 group-hover:text-[#1C398E] transition-colors" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="text-slate-300 group-hover:text-brand transition-colors" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M9 18l6-6-6-6" />
             </svg>
-          </div>
+          </button>
         ))}
 
         {/* ── Logout ── */}
-        <div
+        <button
+          type="button"
           onClick={handleLogout}
-          className="group flex items-center gap-4 px-5 py-3.5 rounded-2xl cursor-pointer
+          className="group w-full text-left flex items-center gap-4 px-5 py-3.5 rounded-2xl cursor-pointer
             max-[950px]:border-white max-[950px]:bg-white
-            border border-[#E9EBF9] hover:border-red-100 hover:bg-red-50/40
+            border border-line hover:border-red-100 hover:bg-red-50/40
             transition-all duration-200"
         >
           <div className="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 duration-200">
@@ -191,14 +235,14 @@ function Container() {
           </div>
           <div className="flex flex-col gap-0 flex-1">
             <h6 className="text-[14px] font-nunito-sans text-red-600 font-semibold leading-none">Log out</h6>
-            <span className="group-hover:text-red-400 text-[11px] text-[#868686] mt-0.5">
-              Log out from this profile.
+            <span className="group-hover:text-red-400 text-[11px] text-muted mt-0.5">
+              Signs you out on all your devices.
             </span>
           </div>
           <svg className="text-red-300 group-hover:text-red-500 transition-colors" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 18l6-6-6-6" />
           </svg>
-        </div>
+        </button>
 
       </section>
     </section>

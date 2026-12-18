@@ -1,6 +1,6 @@
 // Scrollable chat history area.
 // Reads messages from the global store and wires up pagination,
-// auto-scroll and translation actions via the chat history hook.
+// auto-scroll, inline translation and grammar feedback via the chat history hook.
 "use client";
 
 import React, { useState } from "react";
@@ -11,7 +11,22 @@ import { speakFemale } from "../voice/speak";
 
 import { useChatHistory } from "../hooks/useChatHistory";
 import Loader from "@/app/UIKIT/Loader";
-import { CircleAlert, Check, Loader2 } from "lucide-react";
+import { CircleAlert, Check, Loader2, SpellCheck } from "lucide-react";
+
+const normalise = (s: string) =>
+  s.trim().toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()?'"]/g, "").replace(/\s+/g, " ");
+
+/** True once feedback exists and it says the message was already correct. */
+const isMessageCorrect = (msg: Message) => {
+  if (!msg.correction) return false;
+  const correction = normalise(msg.correction);
+  return correction === "no correction needed" || correction === normalise(msg.content);
+};
+
+const actionButton =
+  "flex items-center gap-2 border border-line rounded-full px-2 py-1 group focus-visible:outline-2 focus-visible:outline-primary";
+const actionIcon =
+  "group-hover:bg-[#ABB1E9] p-0.5 rounded-full group-hover:text-white bg-surface-soft text-lg";
 
 function ChatScreen({
   apiEndpoint,
@@ -20,34 +35,26 @@ function ChatScreen({
   apiEndpoint: string;
   query?: string;
 }) {
-  // Get chat-related state from store.
-  const { userMessage } = useStore();
-
+  const { userMessage, isAwaitingReply } = useStore();
   const [loadingFeedbackId, setLoadingFeedbackId] = useState<string | null>(null);
 
-  const isMessageCorrect = (msg: Message) => {
-    if (!msg.correction) return false;
-    const cleanCorrection = msg.correction.trim().toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
-    const cleanContent = msg.content.trim().toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
-    
-    return (
-      cleanCorrection === "no correction needed" ||
-      cleanCorrection === cleanContent
-    );
-  };
+  const { autoScroll, handleScroll, handleTranslate, isLoading, handleGetFeedback } =
+    useChatHistory({
+      apiEndpoint,
+      enableAutoSpeak: true,
+      query,
+    });
 
-  // Use the reusable chat history hook for managing pagination, scrolling, and translation.
-  const {
-    autoScroll,
-    handleScroll,
-    handleTranslate,
-    isLoading,
-    handleGetFeedback,
-  } = useChatHistory({
-    apiEndpoint: apiEndpoint,
-    enableAutoSpeak: true,
-    query,
-  });
+  const openFeedback = async (msg: Message) => {
+    if (!msg._id || loadingFeedbackId === msg._id) return;
+    const needsApiCall = !msg.correction;
+    if (needsApiCall) setLoadingFeedbackId(msg._id);
+    try {
+      await handleGetFeedback(msg);
+    } finally {
+      if (needsApiCall) setLoadingFeedbackId(null);
+    }
+  };
 
   return (
     <section className="h-[calc(100dvh-156px-75px)] max-[950px]:h-[calc(100dvh-79px-90px)]">
@@ -55,119 +62,135 @@ function ChatScreen({
         className="h-full overflow-y-auto py-4 flex flex-col gap-3.5 px-0.5 no-scrollbar"
         ref={autoScroll}
         onScroll={handleScroll}
+        aria-live="polite"
+        aria-busy={isLoading}
       >
-        {/* Display loading animation if chat history is being fetched. */}
         {isLoading ? (
           <Loader />
-        ) : userMessage && userMessage?.length > 0 ? (
-          // Render chat messages if available.
-          userMessage.map((msg: Message, index: number) => {
+        ) : (
+          userMessage?.map((msg: Message, index: number) => {
             if (msg.role === "model") {
-              // AI message display.
               return (
                 <div
                   key={msg._id || index}
-                  className={`px-6 py-4 bg-white rounded-xl shadow-md max-w-max max-[950px]:bg-none max-[950px]:w-[97%]
-            max-[950px]:shadow-none max-[950px]:px-0 max-[950px]:py-0 max-[950px]:flex-row max-[950px]:gap-2.5
-             flex flex-col gap-4`}
+                  className="px-6 py-4 bg-white rounded-xl shadow-md max-w-max max-[950px]:bg-none max-[950px]:w-[97%]
+                    max-[950px]:shadow-none max-[950px]:px-0 max-[950px]:py-0 max-[950px]:flex-col max-[950px]:gap-2.5
+                    flex flex-col gap-4"
                 >
-                  <p
-                    className="font-nunito-sans font-medium text-base text-[#282828]
-         max-[950px]:bg-[#F5F5FC] max-[950px]:text-md max-[950px]:p-4 max-[950px]:rounded-xl"
-                  >
-                    {msg.content}
-                  </p>
-                  <div className=" flex gap-2.5 items-center">
-                    {/* Replay button for AI message. */}
+                  <div className="flex flex-col gap-2 max-[950px]:bg-surface-soft max-[950px]:p-4 max-[950px]:rounded-xl">
+                    <p className="font-nunito-sans font-medium text-base text-ink max-[950px]:text-md">
+                      {msg.content}
+                    </p>
+                    {/* Inline translation, toggled by the Translate button. */}
+                    {msg.showTranslation && msg.translatedContent && (
+                      <p className="font-nunito-sans text-sm text-muted border-t border-line pt-2">
+                        {msg.translatedContent}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex gap-2.5 items-center">
                     <button
+                      type="button"
                       onClick={() => speakFemale(msg.content)}
-                      className=" flex items-center gap-2 border border-[#E9EBF9] rounded-full px-2 py-1 group"
+                      className={actionButton}
+                      aria-label="Replay this message aloud"
+                      title="Replay"
                     >
-                      <MdReplay className=" group-hover:bg-[#ABB1E9] p-0.5 rounded-full cursor-pointer group-hover:text-white bg-[#F5F5FC] text-lg" />
-                      <span className=" text-xs text-[#1b1818] font-nunito-sans font-semibold cursor-pointer max-[950px]:hidden">
+                      <MdReplay className={actionIcon} aria-hidden />
+                      <span className="text-xs text-[#1b1818] font-nunito-sans font-semibold max-[950px]:hidden">
                         Replay
                       </span>
                     </button>
-                    {/* Translate button for AI message. */}
                     <button
-                      onClick={() =>
-                        handleTranslate(
-                          msg.content!,
-                          msg.translatedContent!,
-                          msg._id!
-                        )
-                      }
-                      className=" flex items-center gap-2 border border-[#E9EBF9] rounded-full px-2 py-1 group"
+                      type="button"
+                      onClick={() => handleTranslate(msg)}
+                      disabled={msg.isTranslating}
+                      className={`${actionButton} disabled:opacity-60`}
+                      aria-label={msg.showTranslation ? "Hide translation" : "Translate this message"}
+                      aria-pressed={Boolean(msg.showTranslation)}
+                      title={msg.showTranslation ? "Hide translation" : "Translate"}
                     >
-                      <MdTranslate className=" group-hover:bg-[#ABB1E9] p-0.5 rounded-full cursor-pointer group-hover:text-white bg-[#F5F5FC] text-lg" />
-                      <span className=" text-xs text-[#868686] font-nunito-sans font-semibold cursor-pointer max-[950px]:hidden">
-                        Translate
+                      {msg.isTranslating ? (
+                        <Loader2 className="h-4 w-4 animate-spin text-muted" aria-hidden />
+                      ) : (
+                        <MdTranslate className={actionIcon} aria-hidden />
+                      )}
+                      <span className="text-xs text-muted font-nunito-sans font-semibold max-[950px]:hidden">
+                        {msg.isTranslating
+                          ? "Translating…"
+                          : msg.showTranslation
+                            ? "Hide translation"
+                            : "Translate"}
                       </span>
                     </button>
                   </div>
                 </div>
               );
-            } else {
-              // User message display.
-              const isCorrect = isMessageCorrect(msg);
-              const isLoadingFeedback = loadingFeedbackId === msg._id;
+            }
 
-              return (
-                <div
-                  key={msg._id || index}
-                  className="ml-auto flex items-center gap-4 max-[650px]:gap-2.5"
-                  onClick={async () => {
-                    if (isLoadingFeedback) return;
+            // User message: the round button opens grammar feedback.
+            const isCorrect = isMessageCorrect(msg);
+            const hasFeedback = Boolean(msg.correction);
+            const isLoadingFeedback = loadingFeedbackId === msg._id;
+            const feedbackLabel = isLoadingFeedback
+              ? "Checking your grammar…"
+              : !hasFeedback
+                ? "Check grammar for this message"
+                : isCorrect
+                  ? "No mistakes found — view feedback"
+                  : "Mistakes found — view corrections";
 
-                    const needsApiCall = !msg.correction;
-                    if (needsApiCall) {
-                      setLoadingFeedbackId(msg._id || null);
-                    }
-
-                    try {
-                      await handleGetFeedback(
-                        msg.feedback!,
-                        msg.content!,
-                        msg.correction!,
-                        msg._id!
-                      );
-                    } finally {
-                      if (needsApiCall) {
-                        setLoadingFeedbackId(null);
-                      }
-                    }
-                  }}
-                >
-                  <div
-                    className={`cursor-pointer rounded-full p-1.5 flex items-center justify-center transition-colors duration-300
-                      ${isLoadingFeedback
-                        ? "bg-slate-100"
+            return (
+              <div
+                key={msg._id || index}
+                className="ml-auto flex items-center gap-4 max-[650px]:gap-2.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => openFeedback(msg)}
+                  disabled={isLoadingFeedback}
+                  aria-label={feedbackLabel}
+                  title={feedbackLabel}
+                  className={`rounded-full p-1.5 flex items-center justify-center transition-colors duration-300 flex-shrink-0
+                    focus-visible:outline-2 focus-visible:outline-primary
+                    ${isLoadingFeedback
+                      ? "bg-slate-100"
+                      : !hasFeedback
+                        ? "bg-surface-soft border border-line hover:bg-line"
                         : isCorrect
                           ? "bg-green-500 hover:bg-green-600"
-                          : "bg-[#FCA129] hover:bg-[#E08F22]"}`}
-                  >
-                    {isLoadingFeedback ? (
-                      <Loader2 className="h-4 w-4 text-slate-500 animate-spin" />
-                    ) : isCorrect ? (
-                      <Check className="h-4 w-4 text-white" />
-                    ) : (
-                      <CircleAlert className="h-4 w-4 text-white" />
-                    )}
-                  </div>
+                          : "bg-warning hover:bg-[#E08F22]"}`}
+                >
+                  {isLoadingFeedback ? (
+                    <Loader2 className="h-4 w-4 text-slate-500 animate-spin" aria-hidden />
+                  ) : !hasFeedback ? (
+                    <SpellCheck className="h-4 w-4 text-primary" aria-hidden />
+                  ) : isCorrect ? (
+                    <Check className="h-4 w-4 text-white" aria-hidden />
+                  ) : (
+                    <CircleAlert className="h-4 w-4 text-white" aria-hidden />
+                  )}
+                </button>
 
-                  <p
-                    className="bg-[#2E3BC7] shadow-md max-w-max max-[950px]:w-[97%] px-6 py-4
-                  font-nunito-sans font-medium text-base text-white max-[950px]:text-md rounded-xl "
-                  >
-                    {msg.content}
-                  </p>
-                </div>
-              );
-            }
+                <p className="bg-primary shadow-md max-w-max max-[950px]:w-[97%] px-6 py-4 font-nunito-sans font-medium text-base text-white max-[950px]:text-md rounded-xl">
+                  {msg.content}
+                </p>
+              </div>
+            );
           })
-        ) : (
-          // Render empty string if no messages and not loading.
-          ""
+        )}
+
+        {/* Typing indicator while the tutor is replying. */}
+        {isAwaitingReply && (
+          <div
+            className="px-5 py-4 bg-white rounded-xl shadow-md w-max flex gap-1.5 items-center max-[950px]:bg-surface-soft max-[950px]:shadow-none"
+            role="status"
+            aria-label="Tutor is typing"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce [animation-delay:-0.3s]" />
+            <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce [animation-delay:-0.15s]" />
+            <span className="w-2 h-2 rounded-full bg-[#ABB1E9] animate-bounce" />
+          </div>
         )}
       </section>
     </section>

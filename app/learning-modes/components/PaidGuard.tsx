@@ -40,13 +40,13 @@ export function PaidGuard({ children, featureName, featureDesc }: PaidGuardProps
 
   // Free user — show upgrade wall
   return (
-    <div className="flex-1 flex flex-col items-center justify-center min-h-screen bg-[#F7F7FE] px-6">
+    <div className="flex-1 flex flex-col items-center justify-center min-h-screen bg-surface px-6">
       {/* ── Mobile back button ── */}
       <button
         onClick={() => router.back()}
-        className="md:hidden self-start mb-4 flex items-center gap-1.5 text-[#1C398E] font-semibold text-sm
-          bg-white border border-[#E9EBF9] px-4 py-2 rounded-xl shadow-sm
-          hover:bg-[#E9EBF9] transition-colors duration-200"
+        className="md:hidden self-start mb-4 flex items-center gap-1.5 text-brand font-semibold text-sm
+          bg-white border border-line px-4 py-2 rounded-xl shadow-sm
+          hover:bg-line transition-colors duration-200"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M15 18l-6-6 6-6" />
@@ -56,7 +56,7 @@ export function PaidGuard({ children, featureName, featureDesc }: PaidGuardProps
 
       <div className="max-w-md w-full flex flex-col items-center gap-6 text-center">
         {/* Lock icon */}
-        <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#1C398E] to-[#2d50c7] flex items-center justify-center shadow-2xl shadow-[#1C398E]/25">
+        <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-brand to-[#2d50c7] flex items-center justify-center shadow-2xl shadow-brand/25">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
@@ -68,7 +68,7 @@ export function PaidGuard({ children, featureName, featureDesc }: PaidGuardProps
           <span className="bg-gradient-to-r from-amber-400 to-yellow-500 text-black text-[10px] font-black uppercase px-3 py-1 rounded-full w-max mx-auto tracking-wider">
             Premium Feature
           </span>
-          <h2 className="text-2xl font-extrabold text-[#282828] tracking-tight">
+          <h2 className="text-2xl font-extrabold text-ink tracking-tight">
             {featureName}
           </h2>
           <p className="text-gray-500 text-sm leading-relaxed">
@@ -107,9 +107,9 @@ export function PaidGuard({ children, featureName, featureDesc }: PaidGuardProps
         <button
           onClick={() => setSubscriptionModalOpen(true)}
           className="w-full py-4 rounded-2xl font-bold text-white text-sm
-            bg-gradient-to-r from-[#1C398E] to-[#2d50c7]
+            bg-gradient-to-r from-brand to-[#2d50c7]
             hover:from-[#162d7a] hover:to-[#243fa8]
-            transition-all duration-300 shadow-lg shadow-[#1C398E]/25
+            transition-all duration-300 shadow-lg shadow-brand/25
             border-0 cursor-pointer"
         >
           Upgrade to Premium →

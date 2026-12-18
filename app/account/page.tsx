@@ -32,7 +32,7 @@ function Account() {
   };
 
   return (
-    <section className=" bg-[#F7F7FE] max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
+    <section className=" bg-surface max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
       <section className="flex max-[950px]:flex-col">
         <div className="max-[950px]:hidden">
           <Sidebar />
@@ -45,18 +45,18 @@ function Account() {
           <Header />
           <Container />
           {/* Delete Account BTN */}
-          <div className="bg-white py-4 px-6 max-[950px]:bg-[#E9EBF9] rounded-2xl">
+          <div className="bg-white py-4 px-6 max-[950px]:bg-line rounded-2xl">
             <div
               onClick={handleDelete}
               className=" group flex items-center gap-3 max-[950px]:border-white max-[950px]:bg-white
-         border-[#E9EBF9] border px-5 rounded-2xl cursor-pointer py-3"
+         border-line border px-5 rounded-2xl cursor-pointer py-3"
             >
               <MdDelete size={22} className=" text-red-600" />
               <div className=" flex flex-col gap-0">
                 <h6 className="text-base font-nunito-sans text-red-600 font-semibold">
                   Delete account
                 </h6>
-                <span className=" group-hover:text-red-600 text-xs text-[#868686]">
+                <span className=" group-hover:text-red-600 text-xs text-muted">
                   This action can not be undone.
                 </span>
               </div>

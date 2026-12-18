@@ -21,7 +21,7 @@ function LoaderDialog() {
         />
       </div>
       <div className=" text-center nunito-sans ">
-        <p className=" font-semibold text-xl text-[#282828]">
+        <p className=" font-semibold text-xl text-ink">
           Personalization in {isComplete ? "progress" : "Complete"}{" "}
         </p>
         <p className=" text-[#7a7a7a] mt-3 text-base max-w-[370px] font-medium max-[650px]:text-sm mx-auto">

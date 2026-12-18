@@ -125,11 +125,11 @@ function Explore() {
     isLoadingTravels;
 
   return (
-    <section className=" bg-[#F7F7FE] max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
+    <section className=" bg-surface max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
       <section className="flex max-[950px]:flex-col h-[100dvh]">
         <Sidebar />
         <section
-          className={`h-[100dvh] overflow-scroll no-scrollbar max-[850px]:pb-36 flex-1 bg-white md:bg-[#F7F7FE]`}
+          className={`h-[100dvh] overflow-scroll no-scrollbar max-[850px]:pb-36 flex-1 bg-white md:bg-surface`}
         >
           <ExploreHeader
             searchQuery={searchQuery}
@@ -161,7 +161,7 @@ function Explore() {
                     <section className="flex flex-col gap-6">
                       <header className="flex justify-between items-end">
                         <div className="flex flex-col gap-1">
-                          <h3 className="text-2xl font-bold text-[#282828] font-nunito-sans">
+                          <h3 className="text-2xl font-bold text-ink font-nunito-sans">
                             Specialized AI Tutors
                           </h3>
                           <p className="text-gray-400 font-medium">
@@ -195,7 +195,7 @@ function Explore() {
                     <section className="flex flex-col gap-6">
                       <header className="flex justify-between items-end">
                         <div className="flex flex-col gap-1">
-                          <h3 className="text-2xl font-bold text-[#282828]">
+                          <h3 className="text-2xl font-bold text-ink">
                             Popular Characters
                           </h3>
                           <p className="text-gray-400">
@@ -203,7 +203,7 @@ function Explore() {
                             friends.
                           </p>
                         </div>
-                        <button className="text-[#1C398E] font-bold text-sm hover:underline">
+                        <button className="text-brand font-bold text-sm hover:underline">
                           See all
                         </button>
                       </header>
@@ -235,7 +235,7 @@ function Explore() {
                     <section className="flex flex-col gap-6">
                       <header className="flex justify-between items-end">
                         <div className="flex flex-col gap-1">
-                          <h3 className="text-2xl font-bold text-[#282828]">
+                          <h3 className="text-2xl font-bold text-ink">
                             Realistic Roleplays
                           </h3>
                           <p className="text-gray-400">
@@ -243,7 +243,7 @@ function Explore() {
                             or interviews.
                           </p>
                         </div>
-                        <button className="text-[#1C398E] font-bold text-sm hover:underline">
+                        <button className="text-brand font-bold text-sm hover:underline">
                           See all
                         </button>
                       </header>
@@ -274,14 +274,14 @@ function Explore() {
                     <section className="flex flex-col gap-6">
                       <header className="flex justify-between items-end">
                         <div className="flex flex-col gap-1">
-                          <h3 className="text-2xl font-bold text-[#282828]">
+                          <h3 className="text-2xl font-bold text-ink">
                             Intellectual Debates
                           </h3>
                           <p className="text-gray-400">
                             Argue for your point of view against AI logic.
                           </p>
                         </div>
-                        <button className="text-[#1C398E] font-bold text-sm hover:underline">
+                        <button className="text-brand font-bold text-sm hover:underline">
                           See all
                         </button>
                       </header>
@@ -314,7 +314,7 @@ function Explore() {
                     <section className="flex flex-col gap-6">
                       <header className="flex justify-between items-end">
                         <div className="flex flex-col gap-1">
-                          <h3 className="text-2xl font-bold text-[#282828] font-nunito-sans">
+                          <h3 className="text-2xl font-bold text-ink font-nunito-sans">
                             Travel Survival Scenarios
                           </h3>
                           <p className="text-gray-400 font-medium">
@@ -322,7 +322,7 @@ function Explore() {
                             fluency.
                           </p>
                         </div>
-                        <button className="text-[#1C398E] font-bold text-sm hover:underline bg-transparent border-none outline-none cursor-pointer">
+                        <button className="text-brand font-bold text-sm hover:underline bg-transparent border-none outline-none cursor-pointer">
                           See all
                         </button>
                       </header>
@@ -354,14 +354,14 @@ function Explore() {
                     <div className="flex flex-col items-center justify-center py-20 gap-4">
                       <div className="text-gray-300 text-6xl">🔍</div>
                       <p className="text-gray-500 text-xl font-semibold">
-                        No results found for "{searchQuery}"
+                        No results found for &ldquo;{searchQuery}&rdquo;
                       </p>
                       <button
                         onClick={() => {
                           setSearchQuery("");
                           setSelectedCategory("All");
                         }}
-                        className="text-[#1C398E] font-bold hover:underline"
+                        className="text-brand font-bold hover:underline"
                       >
                         Clear all filters
                       </button>

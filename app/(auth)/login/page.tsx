@@ -16,6 +16,8 @@ import { FaGithub } from "react-icons/fa";
 import { setClientCookie } from "../../utils/cookie";
 import { useQueryClient } from "@tanstack/react-query";
 import { GET_USER_INFORMATION } from "../../queryKeys/allQueryKeys";
+import { isValidEmail } from "../../utils/validation";
+import { startGithubLogin } from "../../utils/githubOAuth";
 
 function Login() {
   const router = useRouter();
@@ -23,10 +25,7 @@ function Login() {
   const queryClient = useQueryClient();
   const { surveyRes } = useStore();
   const [userInfo, setUserInfo] = useState({ email: "", password: "" });
-  const loginCondition =
-    userInfo.email
-      .toLocaleLowerCase()
-      .match(/^[a-zA-Z0-9._%+-]+@gmail\.com$/) && userInfo.password.trim();
+  const loginCondition = isValidEmail(userInfo.email) && userInfo.password.trim();
 
   // Hook for making POST API requests with loading states and error handling
   const { mutateAsync } = usePostAPIRequest();
@@ -49,13 +48,7 @@ function Login() {
   };
 
   // FaGithub Auth
-  const CLIENT_ID = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
-  const githubLogin = (): void => {
-    localStorage.setItem("surveyRes", JSON.stringify(surveyRes));
-    window.location.assign(
-      `https://github.com/login/oauth/authorize?client_id=${CLIENT_ID}`
-    );
-  };
+  const githubLogin = (): void => startGithubLogin(surveyRes);
   return (
     <section className=" bg-blue-900 h-[100dvh]  flex-col flex justify-center items-center py-10 max-[650px]:py-0">
       <Image
@@ -77,7 +70,7 @@ function Login() {
               className=" cursor-pointer text-lg font-normal flex-shrink-0"
             />
 
-            <h1 className=" max-[650px]:text-xl text-[#282828] font-medium text-2xl nunito-sans">
+            <h1 className=" max-[650px]:text-xl text-ink font-medium text-2xl nunito-sans">
               Login
             </h1>
           </header>
@@ -123,7 +116,7 @@ function Login() {
           </div>
 
           {/* bottom container */}
-          <h6 className="font-nunito-sans font-medium text-base text-end underline text-[#0136d5] cursor-pointer mt-2 max-[650px]:mt-0">
+          <h6 className="font-nunito-sans font-medium text-base text-end underline text-link cursor-pointer mt-2 max-[650px]:mt-0">
             <Link href="/forgot-password">Forgot password?</Link>
           </h6>
 
@@ -133,7 +126,7 @@ function Login() {
             disabled={!loginCondition}
             className={`${
               loginCondition
-                ? "cursor-pointer bg-[#193CB8] text-white"
+                ? "cursor-pointer bg-primary-strong text-white"
                 : " bg-[#eeeeee] cursor-not-allowed text-[#bbbbbb]"
             } py-4 text-base font-medium rounded-2xl mt-5`}
           >
@@ -145,7 +138,7 @@ function Login() {
           >
             Not a member yet?{" "}
             <Link href="/survey">
-              <span className="text-[#0136d5] underline">Sign up</span>
+              <span className="text-link underline">Sign up</span>
             </Link>
           </div>
 

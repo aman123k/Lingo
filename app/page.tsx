@@ -18,11 +18,11 @@ export default function Home() {
   const isFree = !userData || userData.subscriptionPlan === "free";
 
   return (
-    <section className="bg-[#F7F7FE] min-h-screen">
+    <section className="bg-surface min-h-screen">
       <section className="flex flex-col md:flex-row h-screen max-w-[1600px] mx-auto overflow-hidden">
         <Sidebar />
 
-        <section className="flex-1 overflow-y-auto no-scrollbar bg-[#F7F7FE] relative pb-20 md:pb-10">
+        <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10">
           <DashboardHeader userName={userData?.name} />
 
           <div className="max-w-6xl mx-auto flex flex-col gap-10 md:px-10">
@@ -38,7 +38,7 @@ export default function Home() {
             {/* Core Learning Modes */}
             <section className="flex flex-col gap-8 pb-10">
               <header className="flex flex-col gap-1">
-                <h3 className="text-2xl font-black text-[#282828] font-nunito-sans tracking-tight">
+                <h3 className="text-2xl font-black text-ink font-nunito-sans tracking-tight">
                   Core Learning Modes
                 </h3>
                 <p className="text-slate-400 font-nunito-sans font-bold text-xs uppercase tracking-widest opacity-70">

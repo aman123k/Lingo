@@ -4,12 +4,32 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { useStore } from "../store/store";
 import useAuthentication from "../hooks/useAuth";
+import { useQueryClient } from "@tanstack/react-query";
+import { GET_USER_INFORMATION } from "../queryKeys/allQueryKeys";
+
+// Minimal types for the Razorpay checkout script (loaded at runtime).
+interface RazorpaySuccess {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+interface RazorpayFailure {
+  error: { description?: string };
+}
+interface RazorpayInstance {
+  open: () => void;
+  on: (event: "payment.failed", handler: (res: RazorpayFailure) => void) => void;
+}
+type RazorpayConstructor = new (options: Record<string, unknown>) => RazorpayInstance;
+const getRazorpay = () =>
+  (window as unknown as { Razorpay?: RazorpayConstructor }).Razorpay;
 
 const SubscriptionModal = () => {
   const { isSubscriptionModalOpen, setSubscriptionModalOpen, setUser } = useStore();
   const { userData } = useAuthentication();
   const [selectedPlan, setSelectedPlan] = useState<"gold" | "platinum">("gold");
   const [isPending, setIsPending] = useState(false);
+  const queryClient = useQueryClient();
 
   if (!isSubscriptionModalOpen) return null;
 
@@ -17,7 +37,7 @@ const SubscriptionModal = () => {
   const loadRazorpayScript = () => {
     return new Promise((resolve) => {
       // If script is already loaded, resolve immediately
-      if ((window as any).Razorpay) {
+      if (getRazorpay()) {
         resolve(true);
         return;
       }
@@ -70,7 +90,7 @@ const SubscriptionModal = () => {
         description: `${selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)} Tier Subscription`,
         image: "/Images/logo-blue.svg",
         order_id: orderData.orderId,
-        handler: async (paymentResponse: any) => {
+        handler: async (paymentResponse: RazorpaySuccess) => {
           try {
             toast.loading("Verifying payment...", { id: "payment-toast" });
 
@@ -85,7 +105,6 @@ const SubscriptionModal = () => {
                 razorpay_order_id: paymentResponse.razorpay_order_id,
                 razorpay_payment_id: paymentResponse.razorpay_payment_id,
                 razorpay_signature: paymentResponse.razorpay_signature,
-                plan: selectedPlan,
               }),
             });
 
@@ -94,6 +113,9 @@ const SubscriptionModal = () => {
               toast.success(verifyResult.message || "Upgrade completed successfully!", { id: "payment-toast" });
               // Save updated user to Zustand
               setUser(verifyResult.data);
+              queryClient.invalidateQueries({
+                queryKey: GET_USER_INFORMATION("/api/userInformation"),
+              });
               // Close subscription modal
               setSubscriptionModalOpen(false);
             } else {
@@ -108,17 +130,15 @@ const SubscriptionModal = () => {
           name: userData?.name || "",
           email: userData?.email || "",
         },
-        notes: {
-          userId: userData?.email || "anonymous",
-          selectedPlan,
-        },
         theme: {
           color: selectedPlan === "platinum" ? "#EAB308" : "#2563EB",
         },
       };
 
-      const rzp = new (window as any).Razorpay(options);
-      rzp.on("payment.failed", (failedRes: any) => {
+      const Razorpay = getRazorpay();
+      if (!Razorpay) throw new Error("Razorpay SDK not loaded");
+      const rzp = new Razorpay(options);
+      rzp.on("payment.failed", (failedRes: RazorpayFailure) => {
         toast.error(`Payment failed: ${failedRes.error.description}`);
       });
       rzp.open();
@@ -131,7 +151,14 @@ const SubscriptionModal = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md transition-all font-nunito-sans">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md transition-all font-nunito-sans"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="subscription-title"
+      onClick={() => setSubscriptionModalOpen(false)}
+      onKeyDown={(e) => e.key === "Escape" && setSubscriptionModalOpen(false)}
+    >
       <div 
         className="bg-gradient-to-b from-[#0F1C3F] to-[#0A1229] border border-white/10 text-white w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl relative p-8 md:p-10 flex flex-col gap-6 max-h-[95vh] overflow-y-auto font-nunito-sans"
         onClick={(e) => e.stopPropagation()}
@@ -139,6 +166,7 @@ const SubscriptionModal = () => {
         {/* Close Button */}
         <button 
           onClick={() => setSubscriptionModalOpen(false)}
+          aria-label="Close"
           className="absolute top-6 right-6 text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 p-2 rounded-full transition-all border-0 outline-none cursor-pointer"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -151,7 +179,7 @@ const SubscriptionModal = () => {
           <span className="bg-gradient-to-r from-amber-400 to-yellow-500 text-black text-[10px] font-black uppercase px-3 py-1 rounded-full w-max mx-auto tracking-wider font-nunito-sans">
             Upgrade to Premium
           </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400 leading-tight font-nunito-sans">
+          <h2 id="subscription-title" className="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400 leading-tight font-nunito-sans">
             Unlock Your English Potential
           </h2>
           <p className="text-gray-400 text-sm md:text-base max-w-md mx-auto leading-relaxed font-nunito-sans">

@@ -29,7 +29,7 @@ function RoleplayPage({ params }: Props) {
 
   if (isLoading) return;
   return (
-    <section className=" bg-[#F7F7FE] max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
+    <section className=" bg-surface max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
       <section className="flex max-[950px]:flex-col">
         <div className="max-[950px]:hidden">
           <Sidebar />
@@ -40,7 +40,7 @@ function RoleplayPage({ params }: Props) {
           img={currentRoleplay?.imageUrl}
           isShowBottomHeader={true}
           apiEndpoint={`/api/chatHistory`}
-          query={`scenario=${currentRoleplay?.name}&mode=roleplay&roleplayId=${currentRoleplay?._id}`}
+          query={`scenario=${encodeURIComponent(currentRoleplay?.name ?? "")}&mode=roleplay&roleplayId=${currentRoleplay?._id}`}
           apiPath={`/api/roleplayService?roleplayId=${currentRoleplay?._id}`}
         />
         <CommonSidebarLayout />

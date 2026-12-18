@@ -13,7 +13,7 @@ import { HeroStats } from "./components/HeroStats";
 import { StatsOverview } from "./components/StatsOverview";
 import { WeeklyActivityChart } from "./components/WeeklyActivityChart";
 import { AccuracyGauge } from "./components/AccuracyGauge";
-import { ModesDistribution } from "./components/ModesDistribution";
+import { ModesDistribution, ModeKey } from "./components/ModesDistribution";
 import { GrammarNotebook } from "./components/GrammarNotebook";
 
 interface ProgressData {
@@ -22,12 +22,7 @@ interface ProgressData {
   currentStreak: number;
   longestStreak: number;
   grammarAccuracy: number;
-  modeBreakdown: {
-    chat: number;
-    character: number;
-    debate: number;
-    roleplay: number;
-  };
+  modeBreakdown: Partial<Record<ModeKey, number>>;
   weeklyActivity: {
     dayName: string;
     date: string;
@@ -142,27 +137,13 @@ export default function ProgressPage() {
     return Math.max(...counts, 5);
   }, [progress?.weeklyActivity]);
 
-  const modePercentages = useMemo(() => {
-    if (!progress?.modeBreakdown)
-      return { chat: 0, character: 0, debate: 0, roleplay: 0 };
-    const { chat, character, debate, roleplay } = progress.modeBreakdown;
-    const total = chat + character + debate + roleplay;
-    if (total === 0)
-      return { chat: 25, character: 25, debate: 25, roleplay: 25 };
-    return {
-      chat: Math.round((chat / total) * 100),
-      character: Math.round((character / total) * 100),
-      debate: Math.round((debate / total) * 100),
-      roleplay: Math.round((roleplay / total) * 100),
-    };
-  }, [progress?.modeBreakdown]);
 
   if (isAuthLoading || isProgressLoading) {
     return (
-      <section className="bg-[#F7F7FE] min-h-screen">
+      <section className="bg-surface min-h-screen">
         <section className="flex flex-col md:flex-row h-screen max-w-[1600px] mx-auto overflow-hidden">
           <Sidebar />
-          <section className="flex-1 overflow-y-auto no-scrollbar bg-[#F7F7FE] relative pb-20 md:pb-10">
+          <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10">
             <DashboardHeader userName={userData?.name} />
             <div className="max-w-6xl mx-auto px-4 md:px-10 py-6 space-y-8 animate-pulse">
               <div className="h-40 bg-white rounded-3xl border border-slate-100 shadow-sm"></div>
@@ -184,10 +165,10 @@ export default function ProgressPage() {
 
   if (isError || !progress) {
     return (
-      <section className="bg-[#F7F7FE] min-h-screen">
+      <section className="bg-surface min-h-screen">
         <section className="flex flex-col md:flex-row h-screen max-w-[1600px] mx-auto overflow-hidden">
           <Sidebar />
-          <section className="flex-1 overflow-y-auto no-scrollbar bg-[#F7F7FE] relative pb-20 md:pb-10 flex flex-col justify-center items-center">
+          <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10 flex flex-col justify-center items-center">
             <div className="text-center p-8 bg-white rounded-3xl border border-slate-100 shadow-lg max-w-md mx-auto">
               <XCircle className="mx-auto text-red-500 mb-4" size={50} />
               <h3 className="text-xl font-bold text-slate-800 mb-2">
@@ -199,7 +180,7 @@ export default function ProgressPage() {
               </p>
               <button
                 onClick={() => refetch()}
-                className="px-6 py-2.5 bg-[#1C398E] text-white rounded-xl font-semibold shadow-md hover:bg-[#152e75] transition-all flex items-center gap-2 mx-auto"
+                className="px-6 py-2.5 bg-brand text-white rounded-xl font-semibold shadow-md hover:bg-[#152e75] transition-all flex items-center gap-2 mx-auto"
               >
                 <RefreshCw size={16} /> Retry
               </button>
@@ -211,16 +192,16 @@ export default function ProgressPage() {
   }
 
   return (
-    <section className="bg-[#F7F7FE] min-h-screen">
+    <section className="bg-surface min-h-screen">
       <section className="flex flex-col md:flex-row h-screen max-w-[1600px] mx-auto overflow-hidden">
         <Sidebar />
 
-        <section className="flex-1 overflow-y-auto no-scrollbar bg-[#F7F7FE] relative pb-20 md:pb-10">
+        <section className="flex-1 overflow-y-auto no-scrollbar bg-surface relative pb-20 md:pb-10">
           <div className="max-w-6xl mx-auto flex flex-col gap-8 px-4 md:px-10 pt-20 min-[950px]:pt-10 pb-10">
             {/* Header 2: Dashboard Title and Goal Selector */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-black text-[#282828] font-nunito-sans tracking-tight animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <h2 className="text-2xl font-black text-ink font-nunito-sans tracking-tight animate-in fade-in slide-in-from-bottom-2 duration-300">
                   Your Learning Dashboard
                 </h2>
                 <p className="text-slate-400 font-nunito-sans font-bold text-xs uppercase tracking-widest opacity-80 mt-1">
@@ -230,7 +211,7 @@ export default function ProgressPage() {
 
               {/* Weekly Goal Selector */}
               <div className="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-gray-100 shadow-sm self-start md:self-auto hover:shadow-md transition-shadow duration-300">
-                <Target size={18} className="text-[#1C398E]" />
+                <Target size={18} className="text-brand" />
                 <span className="text-xs font-bold text-slate-500 font-nunito-sans uppercase tracking-wider">
                   Goal:
                 </span>
@@ -238,7 +219,7 @@ export default function ProgressPage() {
                   <select
                     value={selectedGoal}
                     onChange={(e) => setSelectedGoal(e.target.value)}
-                    className="appearance-none bg-transparent pr-8 text-sm font-extrabold text-[#1C398E] focus:outline-none cursor-pointer font-nunito-sans"
+                    className="appearance-none bg-transparent pr-8 text-sm font-extrabold text-brand focus:outline-none cursor-pointer font-nunito-sans"
                   >
                     {GOALS.map((g) => (
                       <option
@@ -252,7 +233,7 @@ export default function ProgressPage() {
                   </select>
                   <ChevronDown
                     size={14}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 text-[#1C398E] pointer-events-none"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 text-brand pointer-events-none"
                   />
                 </div>
               </div>
@@ -290,10 +271,7 @@ export default function ProgressPage() {
             </div>
 
             {/* Learning Modes distribution */}
-            <ModesDistribution
-              modeBreakdown={progress.modeBreakdown}
-              modePercentages={modePercentages}
-            />
+            <ModesDistribution modeBreakdown={progress.modeBreakdown} />
 
             {/* Review Center (Grammar Notebook) Component */}
             <GrammarNotebook grammarMistakes={progress.grammarMistakes} />

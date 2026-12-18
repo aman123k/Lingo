@@ -30,7 +30,7 @@ const HomeHero = () => {
               </p>
             </div>
 
-            <button className="bg-white text-[#1C398E] px-6 py-3 rounded-2xl font-semibold text-xs uppercase tracking-widest flex items-center gap-3 w-fit transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 shadow-xl">
+            <button className="bg-white text-brand px-6 py-3 rounded-2xl font-semibold text-xs uppercase tracking-widest flex items-center gap-3 w-fit transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 shadow-xl">
               Start Chatting <Play size={12} fill="currentColor" />
             </button>
           </div>

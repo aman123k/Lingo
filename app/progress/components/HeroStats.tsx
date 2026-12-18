@@ -25,7 +25,7 @@ export const HeroStats: React.FC<HeroStatsProps> = ({
   fluencyInfo,
 }) => {
   return (
-    <div className="bg-gradient-to-br from-[#1C398E] via-[#2a4db5] to-indigo-900 rounded-[28px] p-6 md:p-8 text-white shadow-xl relative overflow-hidden">
+    <div className="bg-gradient-to-br from-brand via-[#2a4db5] to-indigo-900 rounded-[28px] p-6 md:p-8 text-white shadow-xl relative overflow-hidden">
       {/* Background decorations */}
       <div className="absolute right-0 top-0 w-80 h-80 bg-white/5 rounded-full -translate-y-10 translate-x-20 blur-2xl pointer-events-none"></div>
       <div className="absolute left-1/3 bottom-0 w-60 h-60 bg-indigo-500/10 rounded-full translate-y-20 blur-xl pointer-events-none"></div>

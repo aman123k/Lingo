@@ -1,24 +1,72 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens. Use these instead of raw hex values, e.g. bg-primary, text-ink, border-line,
+ * bg-brand/25. Changing a value here restyles the whole app (and is where a dark theme would hook in).
+ */
+@theme {
+  --color-brand: #1c398e; /* headings, sidebar, primary dark blue */
+  --color-primary: #2e3bc7; /* buttons, user chat bubbles */
+  --color-primary-strong: #193cb8;
+  --color-link: #0136d5;
+  --color-ink: #282828; /* body text */
+  --color-muted: #868686; /* secondary text (meets 3:1 for large/UI text on white) */
+  --color-subtle: #979797;
+  --color-line: #e9ebf9; /* borders */
+  --color-surface: #f7f7fe; /* app background */
+  --color-surface-soft: #f5f5fc; /* chat bubbles on mobile, chips */
+  --color-warning: #fca129;
+  --color-danger: #e92d71;
+
+  --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
 body {
   padding: 0;
   margin: 0;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
-/* Define custom font utilities for Tailwind v4 */
+/*
+ * The app shell is sized to the viewport on desktop, so page scrolling is disabled there.
+ * On phones, short laptop screens and when zoomed in, the page may scroll so nothing is cut off.
+ */
+@media (min-width: 951px) and (min-height: 700px) {
+  body {
+    overflow: hidden;
+  }
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't show it). */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @layer utilities {
   .font-nunito-sans {
     font-family: var(--font-nunito-sans), sans-serif;
   }
 
-  .font-roboto {
-    font-family: var(--font-roboto), sans-serif;
+  /* Roboto and Poppins were only used in a few places; they now map to the single app font. */
+  .font-roboto,
+  .font-poppins {
+    font-family: var(--font-nunito-sans), sans-serif;
   }
 
-  .font-poppins {
-    font-family: var(--font-poppins), sans-serif;
-  }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

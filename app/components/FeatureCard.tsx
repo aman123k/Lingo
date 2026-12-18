@@ -63,7 +63,7 @@ function FeatureCard({
         {/* Content */}
         <div className="flex-1 flex flex-col gap-3 relative z-10">
           <div className="flex flex-col gap-1">
-            <h3 className="text-[#282828] text-xl font-semibold tracking-tight group-hover:text-[#1C398E] transition-colors flex items-center gap-2">
+            <h3 className="text-ink text-xl font-semibold tracking-tight group-hover:text-brand transition-colors flex items-center gap-2">
               {title}
               {isLocked && (
                 <span className="text-[9px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20 px-1.5 py-0.5 rounded-full uppercase tracking-wider">
@@ -72,10 +72,10 @@ function FeatureCard({
               )}
             </h3>
             <div className="flex gap-2">
-              <span className="text-[10px] font-semibold text-[#1C398E] uppercase tracking-widest bg-indigo-50 px-2 py-1 rounded-md">
+              <span className="text-[10px] font-semibold text-brand uppercase tracking-widest bg-indigo-50 px-2 py-1 rounded-md">
                 {span1}
               </span>
-              <span className="text-[10px] font-semibold text-[#1C398E] uppercase tracking-widest bg-indigo-50 px-2 py-1 rounded-md">
+              <span className="text-[10px] font-semibold text-brand uppercase tracking-widest bg-indigo-50 px-2 py-1 rounded-md">
                 {span2}
               </span>
             </div>
@@ -85,7 +85,7 @@ function FeatureCard({
             {description}
           </p>
 
-          <div className="flex items-center gap-2 text-[#1C398E] text-xs font-semibold uppercase tracking-widest mt-1 opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all duration-300">
+          <div className="flex items-center gap-2 text-brand text-xs font-semibold uppercase tracking-widest mt-1 opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all duration-300">
             {isLocked ? "Unlock Access" : "Start Learning"} <ArrowRight size={14} />
           </div>
         </div>

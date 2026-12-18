@@ -15,7 +15,7 @@ function AuthBtn({ authFunction, authIcon, authText }: AuthBtnProps) {
     >
       {authIcon}
 
-      <span className="text-base nunito-sans text-[#282828] font-medium ">
+      <span className="text-base nunito-sans text-ink font-medium ">
         {authText}
       </span>
     </button>

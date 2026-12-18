@@ -2,7 +2,7 @@
 // chat messages and UI sidebars (account + utility).
 import { create } from "zustand";
 import { SurveyResponses, User } from "../interface/interface";
-import { Message, UtilitySidebarProps } from "../interface/messageInterface";
+import { Message, Usage, UtilitySidebarProps } from "../interface/messageInterface";
 import { cardGridInterface } from "../interface/cardGridInterface";
 
 interface CreateStoreState {
@@ -13,6 +13,10 @@ interface CreateStoreState {
   accountSidebar: UtilitySidebarProps;
   allCharacter: cardGridInterface[];
   isSubscriptionModalOpen: boolean;
+  /** True while waiting for the AI's reply (shows the typing bubble). */
+  isAwaitingReply: boolean;
+  /** Today's allowance for the open learning mode. */
+  usage: Usage | null;
 }
 
 interface Store {
@@ -28,6 +32,9 @@ interface Store {
   setAllCharacter: (characters: cardGridInterface[]) => void;
   updateMessage: (id: string, updates: Partial<Message>) => void;
   setSubscriptionModalOpen: (isOpen: boolean) => void;
+  removeMessage: (id: string) => void;
+  setAwaitingReply: (value: boolean) => void;
+  setUsage: (usage: Usage | null) => void;
 }
 
 // Initial state
@@ -59,6 +66,8 @@ const initialState: CreateStoreState = {
   },
   allCharacter: [],
   isSubscriptionModalOpen: false,
+  isAwaitingReply: false,
+  usage: null,
 };
 
 export const useStore = create<Store & CreateStoreState>((set) => ({
@@ -128,4 +137,10 @@ export const useStore = create<Store & CreateStoreState>((set) => ({
     }));
   },
   setSubscriptionModalOpen: (isSubscriptionModalOpen) => set({ isSubscriptionModalOpen }),
+  removeMessage: (id) =>
+    set((state) => ({
+      userMessage: (state.userMessage || []).filter((msg) => msg._id !== id),
+    })),
+  setAwaitingReply: (isAwaitingReply) => set({ isAwaitingReply }),
+  setUsage: (usage) => set({ usage }),
 }));

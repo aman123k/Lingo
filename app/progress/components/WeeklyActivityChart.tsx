@@ -18,7 +18,7 @@ export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({
     <div className="lg:col-span-2 bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col gap-5">
       <div className="flex justify-between items-center">
         <header className="flex flex-col">
-          <h3 className="text-lg font-bold text-[#282828] font-nunito-sans tracking-tight">
+          <h3 className="text-lg font-bold text-ink font-nunito-sans tracking-tight">
             Weekly Practice Activity
           </h3>
           <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
@@ -60,7 +60,7 @@ export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({
                 {/* SVG Bar representation with gradient */}
                 <div className="w-8 md:w-11 bg-slate-50 rounded-t-lg overflow-hidden flex flex-col justify-end relative h-40">
                   <div
-                    className="bg-gradient-to-t from-[#1C398E] to-indigo-500 rounded-t-lg transition-all duration-700 ease-out"
+                    className="bg-gradient-to-t from-brand to-indigo-500 rounded-t-lg transition-all duration-700 ease-out"
                     style={{ height: `${Math.max(4, heightPercent)}%` }}
                   ></div>
                 </div>

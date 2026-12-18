@@ -34,10 +34,17 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Determine active learning mode
-  let mode = "chat";
-  if (pathname.includes("/characters")) mode = "character";
-  else if (pathname.includes("/debates")) mode = "debate";
-  else if (pathname.includes("/roleplays")) mode = "roleplay";
+  // The page's query always carries mode=… (e.g. "mode=travel"); fall back to the URL path.
+  let mode = new URLSearchParams(query || "").get("mode") || "chat";
+  if (!query?.includes("mode=")) {
+    if (pathname.includes("/characters")) mode = "character";
+    else if (pathname.includes("/debates")) mode = "debate";
+    else if (pathname.includes("/roleplays")) mode = "roleplay";
+  }
+  // `query` already contains mode=…, so don't add it twice.
+  const scopeQuery = new URLSearchParams(query || "");
+  scopeQuery.delete("mode");
+  const scopeQueryString = scopeQuery.toString();
 
   // Fetch list of previous sessions (scoped by mode and options)
   const { data: sessionsResponse, isLoading: isSessionsLoading, refetch: refetchSessions } = useGetAPIRequest<{
@@ -45,7 +52,7 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
     title: string;
     latestTimestamp: string;
   }[]>(
-    `/api/chatSessions?mode=${mode}&${query || ""}`,
+    `/api/chatSessions?mode=${mode}&${scopeQueryString}`,
     ["chatSessions", mode, query || ""],
     0 // Fetch fresh when requested
   );
@@ -97,9 +104,9 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
   const handleDeleteSession = async (sessId: string) => {
     try {
       const url = process.env.NEXT_PUBLIC_API_URL;
-      let deleteUrl = `${url}/api/clearChat?mode=${mode}&sessionId=${sessId}`;
-      if (query) {
-        deleteUrl += `&${query}`;
+      let deleteUrl = `${url}/api/clearChat?mode=${mode}&sessionId=${encodeURIComponent(sessId)}`;
+      if (scopeQueryString) {
+        deleteUrl += `&${scopeQueryString}`;
       }
 
       const response = await fetch(deleteUrl, {
@@ -200,7 +207,7 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
             <div className="relative" ref={dropdownRef}>
               <BsThreeDotsVertical
                 size={24}
-                className="cursor-pointer hover:text-[#1C398E] transition-colors"
+                className="cursor-pointer hover:text-brand transition-colors"
                 onClick={() => setShowDropdown(!showDropdown)}
               />
               
@@ -208,9 +215,9 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
                 <div className="absolute right-0 top-8 bg-white border border-gray-150 rounded-2xl shadow-xl z-50 p-2 w-52 text-sm text-slate-700 animate-in fade-in slide-in-from-top-2 duration-200">
                   <button
                     onClick={handleStartNewChat}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-[#1C398E] rounded-xl transition-colors font-semibold text-left border-none cursor-pointer bg-transparent text-slate-700"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-brand rounded-xl transition-colors font-semibold text-left border-none cursor-pointer bg-transparent text-slate-700"
                   >
-                    <MessageSquarePlus size={16} className="text-[#1C398E]" />
+                    <MessageSquarePlus size={16} className="text-brand" />
                     <span>Start New Chat</span>
                   </button>
                   
@@ -219,17 +226,17 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
                       setShowDropdown(false);
                       setShowHistoryModal(true);
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-[#1C398E] rounded-xl transition-colors font-semibold text-left border-none cursor-pointer bg-transparent text-slate-700"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-brand rounded-xl transition-colors font-semibold text-left border-none cursor-pointer bg-transparent text-slate-700"
                   >
-                    <History size={16} className="text-[#1C398E]" />
+                    <History size={16} className="text-brand" />
                     <span>Chat History</span>
                   </button>
                   
                   <Link
                     href="/progress"
-                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-[#1C398E] rounded-xl transition-colors font-semibold text-left text-decoration-none block text-slate-700 font-nunito-sans"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 hover:text-brand rounded-xl transition-colors font-semibold text-left text-decoration-none block text-slate-700 font-nunito-sans"
                   >
-                    <BookOpen size={16} className="text-[#1C398E]" />
+                    <BookOpen size={16} className="text-brand" />
                     <span>Review Notebook</span>
                   </Link>
                 </div>
@@ -263,7 +270,7 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
             <div className="flex-1 overflow-y-auto p-6 space-y-3 no-scrollbar max-[950px]:pb-24">
               {isSessionsLoading ? (
                 <div className="py-12 text-center text-slate-400 font-semibold flex flex-col items-center gap-3">
-                  <span className="w-7 h-7 border-2 border-[#1C398E] border-t-transparent rounded-full animate-spin"></span>
+                  <span className="w-7 h-7 border-2 border-brand border-t-transparent rounded-full animate-spin"></span>
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Loading history...</span>
                 </div>
               ) : sessions && sessions.length > 0 ? (
@@ -271,13 +278,13 @@ function Header({ title, img, tutorName, isShowBottomHeader, apiEndpoint, query 
                   <div
                     key={session.sessionId}
                     onClick={() => handleLoadSession(session.sessionId)}
-                    className="p-4 rounded-2xl border border-slate-100 hover:border-[#1C398E]/30 hover:bg-slate-50/50 cursor-pointer transition-all flex items-center gap-3 group"
+                    className="p-4 rounded-2xl border border-slate-100 hover:border-brand/30 hover:bg-slate-50/50 cursor-pointer transition-all flex items-center gap-3 group"
                   >
-                    <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#1C398E] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
+                    <div className="w-9 h-9 rounded-xl bg-indigo-50 text-brand flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
                       <History size={18} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-bold text-slate-700 truncate group-hover:text-[#1C398E] transition-colors font-nunito-sans">
+                      <h4 className="text-sm font-bold text-slate-700 truncate group-hover:text-brand transition-colors font-nunito-sans">
                         {session.title}
                       </h4>
                       <span className="text-[10px] text-slate-400 font-semibold block mt-1">

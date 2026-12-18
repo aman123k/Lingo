@@ -2,17 +2,21 @@
 import React, { useState, Suspense } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
+import { setClientCookie } from "@/app/utils/cookie";
 import { ArrowLeft } from "lucide-react";
 import Input from "@/app/UIKIT/Input";
 import Link from "next/link";
 import usePostAPIRequest from "@/app/hooks/usePostAPIRequest";
 import PasswordInput from "@/app/UIKIT/PasswordInput";
+import { isStrongPassword } from "@/app/utils/validation";
 
 function ConfirmPasswordContent() {
   const router = useRouter();
   const email = useSearchParams().get("email") || "";
   const [changePass, setChangePass] = useState({ otp: "", newPassword: "" });
-  const changePassCondition = changePass.otp.trim() && changePass.newPassword;
+  const otpValid = /^\d{6}$/.test(changePass.otp.trim());
+  const passwordValid = isStrongPassword(changePass.newPassword);
+  const changePassCondition = otpValid && passwordValid;
 
   const { mutateAsync } = usePostAPIRequest();
 
@@ -20,10 +24,12 @@ function ConfirmPasswordContent() {
     const path = "/api/verify-otp";
     const response = await mutateAsync({
       path,
-      data: { email, ...changePass },
+      data: { email, otp: changePass.otp.trim(), newPassword: changePass.newPassword },
     });
     if (response?.status) {
-      router.push("/login");
+      // The server signs the user in after a successful reset.
+      setClientCookie("lingo_logged_in", "true", 30);
+      router.push("/");
     }
   };
   const handleSentOTP = async () => {
@@ -52,11 +58,11 @@ function ConfirmPasswordContent() {
             />
 
             <div className=" flex flex-col max-[650px]:gap-1.5 gap-2.5 ">
-              <h1 className=" max-[650px]:text-xl text-[#282828] font-medium text-2xl nunito-sans">
+              <h1 className=" max-[650px]:text-xl text-ink font-medium text-2xl nunito-sans">
                 Check your email
               </h1>
 
-              <p className=" text-base leading-[24px] max-[650px]:text-sm text-[#979797] nunito-sans tracking-[0.2px]">
+              <p className=" text-base leading-[24px] max-[650px]:text-sm text-subtle nunito-sans tracking-[0.2px]">
                 We just sent you a password reset code to your email address. If
                 you did not receive it, please check your spam folder or click
                 below.
@@ -80,6 +86,11 @@ function ConfirmPasswordContent() {
               }}
               placeholder="New Password"
             />
+            {changePass.newPassword && !passwordValid && (
+              <p className="text-sm text-danger -mt-3 font-nunito-sans" role="alert">
+                At least 8 characters, with a number and a special character (!@#$%^&amp;*).
+              </p>
+            )}
 
             <button
               type="button"
@@ -87,7 +98,7 @@ function ConfirmPasswordContent() {
               disabled={!changePassCondition}
               className={`${
                 changePassCondition
-                  ? "cursor-pointer bg-[#193CB8] text-white"
+                  ? "cursor-pointer bg-primary-strong text-white"
                   : " bg-[#eeeeee] cursor-not-allowed text-[#bbbbbb]"
               } py-4 text-base font-medium rounded-2xl`}
             >
@@ -101,7 +112,7 @@ function ConfirmPasswordContent() {
             <button
               type="button"
               onClick={handleSentOTP}
-              className="text-[#0136d5] underline cursor-pointer"
+              className="text-link underline cursor-pointer"
             >
               Resend OTP
             </button>
@@ -109,7 +120,7 @@ function ConfirmPasswordContent() {
             <div>
               Not a member yet?{" "}
               <Link href="/survey">
-                <span className="text-[#0136d5] underline">Sign up</span>
+                <span className="text-link underline">Sign up</span>
               </Link>
             </div>
           </div>

@@ -126,11 +126,11 @@ function Survey() {
                       />
 
                       <div className=" flex flex-col max-[650px]:gap-1.5 gap-2.5 ">
-                        <h1 className=" max-[650px]:text-xl text-[#282828] font-medium text-2xl nunito-sans">
+                        <h1 className=" max-[650px]:text-xl text-ink font-medium text-2xl nunito-sans">
                           {survey.title}
                         </h1>
                         {survey.subText && (
-                          <p className=" text-base leading-[24px] max-[650px]:text-sm text-[#979797] nunito-sans tracking-[0.2px]">
+                          <p className=" text-base leading-[24px] max-[650px]:text-sm text-subtle nunito-sans tracking-[0.2px]">
                             {survey.subText}
                           </p>
                         )}
@@ -166,7 +166,7 @@ function Survey() {
                          ${
                            opt.label === fieldValue
                              ? "border-blue-600 text-blue-900"
-                             : " border-[#e8e8e8] text-[#282828]"
+                             : " border-[#e8e8e8] text-ink"
                          }`}
                           >
                             <span>{opt.icon}</span>

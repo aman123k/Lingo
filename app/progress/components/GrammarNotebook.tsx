@@ -37,7 +37,7 @@ export const GrammarNotebook: React.FC<GrammarNotebookProps> = ({
     <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col gap-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <header className="flex flex-col">
-          <h3 className="text-lg font-bold text-[#282828] font-nunito-sans tracking-tight">
+          <h3 className="text-lg font-bold text-ink font-nunito-sans tracking-tight">
             Grammar Review Notebook
           </h3>
           <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
@@ -53,7 +53,7 @@ export const GrammarNotebook: React.FC<GrammarNotebookProps> = ({
             <select
               value={selectedModeFilter}
               onChange={(e) => setSelectedModeFilter(e.target.value)}
-              className="bg-transparent text-[#1C398E] font-black focus:outline-none cursor-pointer"
+              className="bg-transparent text-brand font-black focus:outline-none cursor-pointer"
             >
               <option value="all">All Modes</option>
               <option value="chat">Natural Chats</option>
@@ -108,8 +108,8 @@ export const GrammarNotebook: React.FC<GrammarNotebookProps> = ({
                 key={mistake._id}
                 className={`border rounded-2xl transition-all duration-300 ${
                   isExpanded
-                    ? "border-[#1C398E]/30 bg-slate-50/40 shadow-sm"
-                    : "border-slate-100 hover:border-[#1C398E]/20"
+                    ? "border-brand/30 bg-slate-50/40 shadow-sm"
+                    : "border-slate-100 hover:border-brand/20"
                 }`}
               >
                 {/* Summary Header */}
@@ -142,7 +142,7 @@ export const GrammarNotebook: React.FC<GrammarNotebookProps> = ({
                     <ChevronRight
                       size={16}
                       className={`text-slate-400 transition-transform duration-300 ${
-                        isExpanded ? "rotate-90 text-[#1C398E]" : ""
+                        isExpanded ? "rotate-90 text-brand" : ""
                       }`}
                     />
                   </div>
@@ -187,7 +187,7 @@ export const GrammarNotebook: React.FC<GrammarNotebookProps> = ({
                     {/* Explanation */}
                     {mistake.explanation && (
                       <div className="bg-white border border-slate-100 p-4 rounded-xl">
-                        <span className="text-[9px] font-extrabold text-[#1C398E] uppercase tracking-wider block mb-1">
+                        <span className="text-[9px] font-extrabold text-brand uppercase tracking-wider block mb-1">
                           Grammar Coach Explanation
                         </span>
                         <p className="text-xs text-slate-600 font-semibold leading-relaxed">

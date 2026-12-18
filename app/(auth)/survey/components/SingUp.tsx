@@ -1,4 +1,6 @@
 "use client";
+import { isValidEmail, isStrongPassword } from "@/app/utils/validation";
+import { startGithubLogin } from "@/app/utils/githubOAuth";
 import { ERROR_MESSAGES } from "@/app/constants/messages";
 import useGoogleAuth from "@/app/hooks/useGoogleAuth";
 import usePostAPIRequest from "@/app/hooks/usePostAPIRequest";
@@ -54,15 +56,11 @@ function SingUp({
   const handleSingUp = async () => {
     if (!userInfo.name.trim()) {
       toast.error(ERROR_MESSAGES.REQUIRED_NAME);
-    } else if (!userInfo.email.match(/^[a-zA-Z0-9._%+-]+@gmail\.com$/)) {
+    } else if (!isValidEmail(userInfo.email)) {
       toast.error(ERROR_MESSAGES.INVALID_EMAIL);
     } else if (!userInfo.password) {
       toast.error(ERROR_MESSAGES.REQUIRED_PASSWORD);
-    } else if (
-      !userInfo.password.match(
-        /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/
-      )
-    ) {
+    } else if (!isStrongPassword(userInfo.password)) {
       toast.error(ERROR_MESSAGES.WEAK_PASSWORD);
     } else {
       const path = "/api/register";
@@ -80,13 +78,7 @@ function SingUp({
   };
 
   // FaGithub Auth
-  const CLIENT_ID = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
-  const githubLogin = (): void => {
-    localStorage.setItem("surveyRes", JSON.stringify(surveyRes));
-    window.location.assign(
-      `https://github.com/login/oauth/authorize?client_id=${CLIENT_ID}`
-    );
-  };
+  const githubLogin = (): void => startGithubLogin(surveyRes);
   return (
     <section className=" flex flex-col gap-6 h-full overflow-auto no-scrollbar max-[650px]:gap-4">
       <header className=" flex gap-5 max-[650px]:gap-3.5 sticky top-0 bg-white ">
@@ -96,11 +88,11 @@ function SingUp({
         />
 
         <div className=" flex flex-col max-[650px]:gap-1.5 gap-2.5 ">
-          <h1 className=" max-[650px]:text-xl text-[#282828] font-medium text-2xl nunito-sans">
+          <h1 className=" max-[650px]:text-xl text-ink font-medium text-2xl nunito-sans">
             Almost there!
           </h1>
 
-          <p className=" text-base leading-[24px] max-[650px]:text-sm text-[#979797] nunito-sans tracking-[0.2px]">
+          <p className=" text-base leading-[24px] max-[650px]:text-sm text-subtle nunito-sans tracking-[0.2px]">
             Just a bit more info to set up your Lingo account.
           </p>
         </div>
@@ -137,7 +129,7 @@ function SingUp({
             >
               <LuMail size={22} />
 
-              <span className="text-base nunito-sans text-[#282828] font-medium ">
+              <span className="text-base nunito-sans text-ink font-medium ">
                 Sign up with Email
               </span>
             </button>
@@ -208,7 +200,7 @@ function SingUp({
           >
             Already a member?{" "}
             <Link href="/login">
-              <span className="text-[#0136d5] underline">Log in</span>
+              <span className="text-link underline">Log in</span>
             </Link>
           </div>
         </div>

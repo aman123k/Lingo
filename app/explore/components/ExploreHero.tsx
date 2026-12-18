@@ -22,7 +22,7 @@ const ExploreHero = () => {
             <div className="space-y-4">
               <h2 className="text-3xl md:text-5xl font-bold text-white leading-tight">
                 Immersive <br />
-                <span className="text-[#1C398E] italic">Roleplay</span>
+                <span className="text-brand italic">Roleplay</span>
               </h2>
               <p className="text-slate-300 text-xs md:text-sm font-semibold uppercase tracking-widest max-w-sm">
                 Step into real-world scenarios and master conversational English

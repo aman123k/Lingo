@@ -54,7 +54,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
 
       {/* Conversations */}
       <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4 hover:-translate-y-1 transition-transform duration-300 relative group">
-        <div className="w-12 h-12 rounded-xl bg-indigo-100 text-[#1C398E] flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform duration-300">
+        <div className="w-12 h-12 rounded-xl bg-indigo-100 text-brand flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform duration-300">
           <BookOpen size={24} />
         </div>
         <div>
@@ -64,7 +64,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
           <h4 className="text-xl font-bold text-slate-800 tracking-tight">
             {totalMessages} Messages
           </h4>
-          <span className="text-[10px] font-bold text-[#1C398E] uppercase">
+          <span className="text-[10px] font-bold text-brand uppercase">
             All modes active
           </span>
         </div>

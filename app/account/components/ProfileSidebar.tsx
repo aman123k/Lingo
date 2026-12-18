@@ -12,14 +12,16 @@ import { GET_USER_INFORMATION } from "@/app/queryKeys/allQueryKeys";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { ERROR_MESSAGES } from "@/app/constants/messages";
+import { isStrongPassword } from "@/app/utils/validation";
 
 function ProfileSidebar() {
   // Access utility sidebar state and setter from the global store.
-  const { accountSidebar, setAccountSidebar } = useStore();
+  const { accountSidebar, setAccountSidebar, setUser } = useStore();
   // Access user data from authentication hook.
   const { userData } = useAuthentication();
   const [userProfile, setUserProfile] = useState<User>(() => userData as User);
   const [updatePass, setUpdatePass] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [addSupport, setAddSupport] = useState({
     subTitle: "",
     subDescription: "",
@@ -43,9 +45,7 @@ function ProfileSidebar() {
 
     if (isProfile) {
       return (
-        userProfile.name !== userData.name ||
-        userProfile.email !== userData.email ||
-        Boolean(updatePass)
+        userProfile.name !== userData.name || Boolean(updatePass)
       );
     }
 
@@ -82,24 +82,28 @@ function ProfileSidebar() {
       await mutatePost({ path, data: addSupport });
     } else {
       const path = "/api/updateUserInfo";
-      if (!userProfile.email.match(/^[a-zA-Z0-9._%+-]+@gmail\.com$/)) {
-        toast.error(ERROR_MESSAGES.INVALID_EMAIL);
-      } else if (
-        updatePass &&
-        !updatePass.match(
-          /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/
-        )
-      ) {
+      if (isProfile && !userProfile.name?.trim()) {
+        toast.error(ERROR_MESSAGES.REQUIRED_NAME);
+      } else if (updatePass && !isStrongPassword(updatePass)) {
         toast.error(ERROR_MESSAGES.WEAK_PASSWORD);
+      } else if (updatePass && !currentPassword) {
+        toast.error("Please enter your current password.");
       } else {
-        // Call backend to destroy the session/cookies.
-        const response = await mutatePost({
-          path,
-          data: { ...userProfile, updatePass, title: accountSidebar?.title },
-        });
+        // Only send the fields this panel edits.
+        const data = isProfile
+          ? { title: "Profile", name: userProfile.name, updatePass, currentPassword }
+          : {
+              title: "Settings",
+              translationLanguage: userProfile.translationLanguage,
+              languageLevel: userProfile.languageLevel,
+              learningStyle: userProfile.learningStyle,
+            };
+        const response = await mutatePost({ path, data });
         if (response?.status) {
-          // Clear local user and remove cached user info to avoid stale redirects.
-          queryClient.removeQueries({
+          setUpdatePass("");
+          setCurrentPassword("");
+          if (response.data) setUser(response.data);
+          queryClient.invalidateQueries({
             queryKey: GET_USER_INFORMATION("/api/userInformation"),
           });
         }
@@ -111,14 +115,14 @@ function ProfileSidebar() {
     <>
       {/* Overlay to close the sidebar when clicked outside on smaller screens. */}
       <div
-        className="max-[950px]:absolute max-[950px]:h-full max-[950px]:bg-[#282828] max-[950px]:left-0 max-[950px]:top-0 
+        className="max-[950px]:absolute max-[950px]:h-full max-[950px]:bg-ink max-[950px]:left-0 max-[950px]:top-0 
     max-[950px]:opacity-55 max-[950px]:w-full"
         onClick={() => setAccountSidebar({ isOpen: false })}
       ></div>
       {/* Sidebar container with conditional styling for responsiveness. */}
       <div
         className={`max-[950px]:z-50 max-[950px]:absolute max-[950px]:bottom-0 max-[950px]:left-0 bg-white
-          max-[950px]:w-full  max-[950px]:bg-[#E9EBF9] max-[950px]:rounded-t-2xl `}
+          max-[950px]:w-full  max-[950px]:bg-line max-[950px]:rounded-t-2xl `}
       >
         <div
           className=" max-[950px]:rounded-2xl max-[950px]:mx-[20px] flex flex-col gap-4
@@ -149,22 +153,42 @@ function ProfileSidebar() {
                   setUserProfile((pre) => ({ ...pre, name: value ?? "" }));
                 }}
               />
-              <Input
-                text="Your email address"
-                htmlFor="email"
-                placeholder="Your email address"
-                value={userProfile?.email ?? ""}
-                setValue={(value) => {
-                  setUserProfile((pre) => ({ ...pre, email: value ?? "" }));
-                }}
-              />
+              <div className="flex flex-col gap-2">
+                <span className="text-ink font-nunito-sans text-sm font-medium">Email address</span>
+                <p
+                  className="border border-line bg-surface-soft rounded-xl px-3.5 py-2.5 text-muted font-nunito-sans text-base"
+                  aria-label="Email address (cannot be changed)"
+                >
+                  {userProfile?.email}
+                </p>
+                <span className="text-xs text-muted">Your email can&apos;t be changed. Contact support if you need help.</span>
+              </div>
 
-              <PasswordInput
-                label="Update Password"
-                value={updatePass}
-                onChange={setUpdatePass}
-                placeholder="New Password"
-              />
+              {userData?.loginWith === "PASSWORD" ? (
+                <>
+                  <PasswordInput
+                    label="Current Password"
+                    value={currentPassword}
+                    onChange={setCurrentPassword}
+                    placeholder="Current Password"
+                  />
+                  <PasswordInput
+                    label="New Password"
+                    value={updatePass}
+                    onChange={setUpdatePass}
+                    placeholder="New Password"
+                  />
+                  {updatePass && !isStrongPassword(updatePass) && (
+                    <p className="text-sm text-danger -mt-2" role="alert">
+                      At least 8 characters, with a number and a special character (!@#$%^&amp;*).
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-sm text-muted font-nunito-sans">
+                  You sign in with {userData?.loginWith === "GITHUB" ? "GitHub" : "Google"}, so there&apos;s no password to change here.
+                </p>
+              )}
             </section>
           )}
 
@@ -206,7 +230,7 @@ function ProfileSidebar() {
             <form className=" flex flex-col gap-3.5">
               <input
                 className=" outline-none border border-[#E5E7EB] rounded-xl px-3.5 font-nunito-sans text-base
-                text-[#282828] py-2.5"
+                text-ink py-2.5"
                 type="text"
                 placeholder="Subject"
                 value={addSupport.subTitle}
@@ -217,7 +241,7 @@ function ProfileSidebar() {
 
               <textarea
                 className=" outline-none border border-[#E5E7EB] rounded-xl px-3.5 font-nunito-sans text-base
-                text-[#282828] py-2.5"
+                text-ink py-2.5"
                 name=""
                 id=""
                 rows={3}
@@ -237,7 +261,7 @@ function ProfileSidebar() {
             type="button"
             className={`${
               hasChanges
-                ? "cursor-pointer bg-[#193CB8] text-white"
+                ? "cursor-pointer bg-primary-strong text-white"
                 : " bg-[#eeeeee] cursor-not-allowed text-[#bbbbbb]"
             } py-4 text-base font-medium rounded-2xl mt-5
              min-[950px]:w-[90%]  min-[950px]:left-[50%]  min-[950px]:translate-x-[-50%]  min-[950px]:absolute  min-[950px]:bottom-4`}

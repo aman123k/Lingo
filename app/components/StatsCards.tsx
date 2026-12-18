@@ -31,7 +31,7 @@ const StatsCards: React.FC<StatsCardsProps> = ({
 
       {/* Level Card */}
       <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4 hover:-translate-y-1 transition-transform duration-300">
-        <div className="w-12 h-12 rounded-xl bg-indigo-100 text-[#1C398E] flex items-center justify-center shadow-inner">
+        <div className="w-12 h-12 rounded-xl bg-indigo-100 text-brand flex items-center justify-center shadow-inner">
           <Star size={24} />
         </div>
         <div>

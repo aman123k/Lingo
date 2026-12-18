@@ -15,10 +15,10 @@ function Roleplay() {
     cardGridInterface[]
   >("/api/allRoleplays", GET_USER_COMMON("/api/allRoleplays"), 1000 * 60 * 5);
   return (
-    <section className=" bg-[#F7F7FE] max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
+    <section className=" bg-surface max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
       <section className="flex max-[950px]:flex-col">
         <Sidebar />
-        <div className=" bg-[#E92D71] px-4 py-2.5 text-white font-nunito-sans max-[950px]:block hidden">
+        <div className=" bg-danger px-4 py-2.5 text-white font-nunito-sans max-[950px]:block hidden">
           Roleplay mode makes language practice fun and immersive
         </div>
         <section

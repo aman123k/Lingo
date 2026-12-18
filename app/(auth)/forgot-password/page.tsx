@@ -7,6 +7,7 @@ import Input from "@/app/UIKIT/Input";
 import Link from "next/link";
 import usePostAPIRequest from "@/app/hooks/usePostAPIRequest";
 import Image from "next/image";
+import { isValidEmail } from "@/app/utils/validation";
 
 function ForgotPassword() {
   useAuthentication();
@@ -14,9 +15,7 @@ function ForgotPassword() {
   const [email, setEmail] = useState("");
 
   // Validate email format
-  const checkEmail = email
-    .toLocaleLowerCase()
-    .match(/^[a-zA-Z0-9._%+-]+@gmail\.com$/);
+  const checkEmail = isValidEmail(email);
   // Hook for making POST API requests with loading states and error handling
   const { mutateAsync } = usePostAPIRequest();
 
@@ -24,7 +23,7 @@ function ForgotPassword() {
     const path = "/api/forgot-password";
     const response = await mutateAsync({ path, data: { email } });
     if (response?.status) {
-      router.push(`/forgot-password/sent?email=${email}`);
+      router.push(`/forgot-password/sent?email=${encodeURIComponent(email.trim())}`);
     }
   };
 
@@ -49,11 +48,11 @@ function ForgotPassword() {
             />
 
             <div className=" flex flex-col max-[650px]:gap-1.5 gap-2.5 ">
-              <h1 className=" max-[650px]:text-xl text-[#282828] font-medium text-2xl nunito-sans">
+              <h1 className=" max-[650px]:text-xl text-ink font-medium text-2xl nunito-sans">
                 Reset Password
               </h1>
 
-              <p className=" text-base leading-[24px] max-[650px]:text-sm text-[#979797] nunito-sans tracking-[0.2px]">
+              <p className=" text-base leading-[24px] max-[650px]:text-sm text-subtle nunito-sans tracking-[0.2px]">
                 Enter your email address and we&apos;ll send you a one-time
                 password (OTP) to reset your password.
               </p>
@@ -73,7 +72,7 @@ function ForgotPassword() {
               disabled={!checkEmail}
               className={`${
                 checkEmail
-                  ? "cursor-pointer bg-[#193CB8] text-white"
+                  ? "cursor-pointer bg-primary-strong text-white"
                   : " bg-[#eeeeee] cursor-not-allowed text-[#bbbbbb]"
               } py-4 text-base font-medium rounded-2xl`}
             >
@@ -86,7 +85,7 @@ function ForgotPassword() {
           >
             Not a member yet?{" "}
             <Link href="/survey">
-              <span className="text-[#0136d5] underline">Sign up</span>
+              <span className="text-link underline">Sign up</span>
             </Link>
           </div>
         </section>

@@ -36,8 +36,7 @@ export interface PersonalizePlan {
 export interface User {
   name: string;
   email: string;
-  password: string;
-  loginWith: string;
+  loginWith: "PASSWORD" | "GOOGLE" | "GITHUB" | string;
   languageLevel: string;
   learningGoal: string;
   learningReason: string;
@@ -47,6 +46,7 @@ export interface User {
   translationLanguage: string;
   practiceFrequency: string;
   subscriptionPlan: "free" | "gold" | "platinum";
+  subscriptionExpiresAt?: string | null;
   createdAt: Date;
 }
 
@@ -57,4 +57,5 @@ export interface ApiResponse<T> {
   total?: number;
   route?: string;
   chatSessionId?: string;
+  usage?: import("./messageInterface").Usage;
 }

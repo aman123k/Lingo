@@ -22,11 +22,11 @@ function PersonalizedPlan({
         />
 
         <div className=" flex flex-col max-[650px]:gap-1.5 gap-3.5 ">
-          <h1 className=" max-[650px]:text-xl text-[#282828] font-medium text-2xl nunito-sans">
+          <h1 className=" max-[650px]:text-xl text-ink font-medium text-2xl nunito-sans">
             Your personalized plan is ready!
           </h1>
 
-          <p className=" text-base leading-[24px] max-[650px]:text-sm text-[#979797] nunito-sans tracking-[0.2px]">
+          <p className=" text-base leading-[24px] max-[650px]:text-sm text-subtle nunito-sans tracking-[0.2px]">
             Based on your answers, we have the following AI-modes ready for you:
           </p>
         </div>
@@ -49,7 +49,7 @@ function PersonalizedPlan({
                 className="rounded-full"
               />
               <div className=" flex flex-col gap-0.5">
-                <h2 className="text-[#282828] font-medium text-base nunito-sans">
+                <h2 className="text-ink font-medium text-base nunito-sans">
                   {plan.title}
                 </h2>
                 <p className="text-xs font-medium text-[#8f8e8e] nunito-sans">

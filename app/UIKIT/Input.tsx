@@ -12,7 +12,7 @@ function Input({ text, placeholder, htmlFor, value, setValue }: inputProps) {
     <div className=" flex flex-col gap-5 max-[650px]:gap-3.5">
       <label
         htmlFor={htmlFor}
-        className=" text-base font-semibold text-[#282828] font-nunito-sans"
+        className=" text-base font-semibold text-ink font-nunito-sans"
       >
         {text}
       </label>

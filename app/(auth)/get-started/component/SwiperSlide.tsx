@@ -29,10 +29,10 @@ function SwiperSlider() {
         return (
           <SwiperSlide key={slide.id} className=" w-[100%]">
             <div className=" flex flex-col px-16 py-10 justify-center items-center gap-5 max-[650px]:px-0 max-[650px]:gap-3.5 max-[650px]:py-5">
-              <h1 className="text-3xl font-nunito-sans text-[#282828] text-center font-bold font-nunito max-[650px]:text-2xl">
+              <h1 className="text-3xl font-nunito-sans text-ink text-center font-bold font-nunito max-[650px]:text-2xl">
                 {slide.title}
               </h1>
-              <p className="font-nunito-sans text-lg text-[#868686] font-medium tracking-wide text-center">
+              <p className="font-nunito-sans text-lg text-muted font-medium tracking-wide text-center">
                 {slide.description}
               </p>
 

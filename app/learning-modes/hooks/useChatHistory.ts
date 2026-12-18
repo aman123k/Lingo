@@ -1,5 +1,5 @@
 // Reusable hook to load and paginate chat history, keep the view scrolled,
-// optionally auto-speak the latest AI message, and trigger translations.
+// optionally auto-speak the latest AI message, and handle translation + grammar feedback.
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/app/store/store";
 import { Message } from "@/app/interface/messageInterface";
@@ -17,17 +17,8 @@ interface UseChatHistoryOptions {
 interface UseChatHistoryReturn {
   autoScroll: React.RefObject<HTMLDivElement | null>;
   handleScroll: () => void;
-  handleTranslate: (
-    aiMessage: string,
-    translatedContent: string,
-    id: string
-  ) => Promise<void>;
-  handleGetFeedback: (
-    explanation: string,
-    originalMessage: string,
-    correction: string,
-    id: string
-  ) => Promise<void>;
+  handleTranslate: (message: Message) => Promise<void>;
+  handleGetFeedback: (message: Message) => Promise<void>;
   isLoading: boolean;
   isFetchingHistory: boolean;
 }
@@ -37,30 +28,27 @@ export const useChatHistory = (
 ): UseChatHistoryReturn => {
   const { apiEndpoint, enableAutoSpeak, query } = options;
 
-  // Global store for managing chat-related states.
   const {
     userMessage,
     setUtilitySidebar,
     setInitialMessages,
     setPreviousMessages,
     updateMessage,
+    setUsage,
   } = useStore();
 
-  // Ref for auto-scrolling to the bottom of the chat.
   const autoScroll = useRef<HTMLDivElement>(null);
-  // State for pagination of chat history.
   const [page, setPage] = useState(1);
-  // State for total number of pages in chat history.
   const [totalPageCount, setTotalPageCount] = useState(0);
   const [isFetchingHistory, setIsFetchingHistory] = useState(false);
 
-  // Construct the full API endpoint with page parameter and active sessionId
+  // Build the history endpoint with page, active sessionId and the mode's scope query.
   const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   const urlSessionId = searchParams?.get("sessionId") || "";
 
   let fullEndpoint = `${apiEndpoint}?page=${page}`;
   if (urlSessionId) {
-    fullEndpoint += `&sessionId=${urlSessionId}`;
+    fullEndpoint += `&sessionId=${encodeURIComponent(urlSessionId)}`;
   }
   if (query) {
     fullEndpoint += `&${query}`;
@@ -97,13 +85,11 @@ export const useChatHistory = (
       }
       setTotalPageCount(chatHistory?.total ?? 0);
     }
-  }, [
-    chatHistory,
-    setInitialMessages,
-    setPreviousMessages,
-    page,
-    enableAutoSpeak,
-  ]);
+    if (chatHistory?.usage) setUsage(chatHistory.usage);
+  }, [chatHistory, setInitialMessages, setPreviousMessages, setUsage, page, enableAutoSpeak]);
+
+  // Reset the allowance badge when leaving the mode.
+  useEffect(() => () => setUsage(null), [setUsage]);
 
   useEffect(() => {
     if (autoScroll.current) {
@@ -114,104 +100,85 @@ export const useChatHistory = (
     }
   }, [userMessage, page]);
 
-  // Handles the scroll event of the chat history.
+  // Load older messages when the user scrolls to the top.
   const handleScroll = () => {
     const scrollDiv = autoScroll.current;
     if (!scrollDiv || isFetchingHistory) return;
 
-    // If user scrolled to top
     if (scrollDiv.scrollTop === 0) {
-      if (userMessage.length >= totalPageCount) return; // No more messages to load.
+      if (userMessage.length >= totalPageCount) return;
 
       setIsFetchingHistory(true);
-
       const prevHeight = scrollDiv.scrollHeight;
-
-      // Load next page of chat history.
       setPage((prev) => prev + 1);
 
       setTimeout(() => {
-        // Maintain scroll position after new messages load to give a continuous experience.
-        const newHeight = scrollDiv.scrollHeight;
-        scrollDiv.scrollTop = newHeight - prevHeight;
-
+        // Keep the scroll position after older messages are prepended.
+        scrollDiv.scrollTop = scrollDiv.scrollHeight - prevHeight;
         setIsFetchingHistory(false);
       }, 300);
     }
   };
 
-  // Handles translation of AI messages.
-  const handleTranslate = async (
-    aiMessage: string,
-    translatedContent: string,
-    id: string
-  ) => {
-    // If translated content already exists, open the sidebar with it directly.
-    if (translatedContent) {
-      setUtilitySidebar({
-        isOpen: true,
-        title: "Translation",
-        yourWords: aiMessage,
-        translatedWords: translatedContent,
+  /**
+   * Toggles the translation shown under an AI message.
+   * The first time, it fetches the translation and stores it on the message so later toggles are instant.
+   */
+  const handleTranslate = async (message: Message) => {
+    const id = message._id;
+    if (!id || message.isTranslating) return;
+
+    if (message.translatedContent) {
+      updateMessage(id, { showTranslation: !message.showTranslation });
+      return;
+    }
+
+    updateMessage(id, { isTranslating: true });
+    const response = await mutateAsync({
+      path: `/api/translate?chatId=${encodeURIComponent(id)}`,
+      data: {},
+    });
+
+    if (response?.status) {
+      updateMessage(id, {
+        isTranslating: false,
+        translatedContent: response.data,
+        showTranslation: true,
       });
     } else {
-      // If not translated, make an API call to translate the message.
-      const path = `/api/translate?chatId=${id}`;
-      const response = await mutateAsync({
-        path,
-        data: { aiMessage },
-      });
-      // On successful translation, open the sidebar with the translated content.
-      if (response?.status) {
-        setUtilitySidebar({
-          isOpen: true,
-          title: "Translation",
-          yourWords: aiMessage,
-          translatedWords: response?.data,
-        });
-      }
+      updateMessage(id, { isTranslating: false });
     }
   };
 
-  //
-  const handleGetFeedback = async (
-    explanation: string,
-    originalMessage: string,
-    correction: string,
-    id: string
-  ) => {
-    const path = `/api/get-feedback?chatId=${id}`;
-    if (correction) {
+  /** Opens grammar feedback for one of the user's messages (fetched once, then cached on the message). */
+  const handleGetFeedback = async (message: Message) => {
+    const id = message._id;
+    if (!id) return;
+
+    const openSidebar = (correction: string, feedback: string) =>
       setUtilitySidebar({
         isOpen: true,
         title: "Feedback",
-        yourWords: originalMessage,
+        yourWords: message.content,
         translatedWords: correction,
-        description: explanation,
+        description: feedback,
       });
-    } else {
-      const response = await mutateAsync({
-        path,
-        data: { originalMessage },
-      });
-      if (response?.status) {
-        const corrected = response?.data?.correctedMatch?.[1]?.trim() || "";
-        const feedbackVal = response?.data?.feedbackMatch?.[1]?.trim() || "";
-        
-        // Update message in the store so UI updates immediately (e.g. icon color change)
-        updateMessage(id, {
-          correction: corrected,
-          feedback: feedbackVal,
-        });
 
-        setUtilitySidebar({
-          isOpen: true,
-          title: "Feedback",
-          yourWords: originalMessage,
-          translatedWords: corrected,
-          description: feedbackVal,
-        });
-      }
+    if (message.correction) {
+      openSidebar(message.correction, message.feedback ?? "");
+      return;
+    }
+
+    const response = await mutateAsync({
+      path: `/api/get-feedback?chatId=${encodeURIComponent(id)}`,
+      data: { originalMessage: message.content },
+    });
+
+    if (response?.status) {
+      const correction: string = response.data?.correction ?? "";
+      const feedback: string = response.data?.feedback ?? "";
+      updateMessage(id, { correction, feedback });
+      openSidebar(correction, feedback);
     }
   };
 

@@ -94,12 +94,12 @@ function Sidebar() {
           <div>
             <button
               onClick={() => setMenuCollapsed(!menuCollapsed)}
-              className="w-full flex items-center justify-between px-4 mb-4 text-[10px] font-semibold text-slate-400 uppercase tracking-[0.2em] hover:text-[#1C398E] transition-colors bg-transparent border-0 outline-none cursor-pointer"
+              className="w-full flex items-center justify-between px-4 mb-4 text-[10px] font-semibold text-slate-400 uppercase tracking-[0.2em] hover:text-brand transition-colors bg-transparent border-0 outline-none cursor-pointer"
             >
               <span>Menu</span>
               <ChevronDown
                 size={12}
-                className={`transition-transform duration-300 ${menuCollapsed ? "-rotate-90 text-slate-400" : "text-[#1C398E]"}`}
+                className={`transition-transform duration-300 ${menuCollapsed ? "-rotate-90 text-slate-400" : "text-brand"}`}
               />
             </button>
             <div
@@ -117,13 +117,13 @@ function Sidebar() {
                       <li
                         className={`px-4 py-3 rounded-2xl flex items-center gap-3.5 transition-all duration-300 group ${
                           isActive
-                            ? "bg-[#1C398E] text-white shadow-lg shadow-[#1C398E]/25"
-                            : "text-slate-500 hover:bg-slate-50 hover:text-[#1C398E]"
+                            ? "bg-brand text-white shadow-lg shadow-brand/25"
+                            : "text-slate-500 hover:bg-slate-50 hover:text-brand"
                         }`}
                       >
                         <item.icon
                           size={18}
-                          className={`${isActive ? "text-white" : "text-slate-400 group-hover:text-[#1C398E]"} transition-colors`}
+                          className={`${isActive ? "text-white" : "text-slate-400 group-hover:text-brand"} transition-colors`}
                         />
                         <span
                           className={`${isActive ? "font-semibold" : "font-medium"} text-[14px]`}
@@ -148,12 +148,12 @@ function Sidebar() {
           <div>
             <button
               onClick={() => setModesCollapsed(!modesCollapsed)}
-              className="w-full flex items-center justify-between px-4 mb-4 text-[10px] font-semibold text-slate-400 uppercase tracking-[0.2em] hover:text-[#1C398E] transition-colors bg-transparent border-0 outline-none cursor-pointer"
+              className="w-full flex items-center justify-between px-4 mb-4 text-[10px] font-semibold text-slate-400 uppercase tracking-[0.2em] hover:text-brand transition-colors bg-transparent border-0 outline-none cursor-pointer"
             >
               <span>Learning Modes</span>
               <ChevronDown
                 size={12}
-                className={`transition-transform duration-300 ${modesCollapsed ? "-rotate-90 text-slate-400" : "text-[#1C398E]"}`}
+                className={`transition-transform duration-300 ${modesCollapsed ? "-rotate-90 text-slate-400" : "text-brand"}`}
               />
             </button>
             <div
@@ -171,13 +171,13 @@ function Sidebar() {
                       <li
                         className={`px-4 py-3 rounded-2xl flex items-center gap-3.5 transition-all duration-300 group ${
                           isActive
-                            ? "bg-indigo-50 text-[#1C398E]"
-                            : "text-slate-500 hover:bg-slate-50 hover:text-[#1C398E]"
+                            ? "bg-indigo-50 text-brand"
+                            : "text-slate-500 hover:bg-slate-50 hover:text-brand"
                         }`}
                       >
                         <item.icon
                           size={18}
-                          className={`${isActive ? "text-[#1C398E]" : "text-slate-400 group-hover:text-[#1C398E]"} transition-colors`}
+                          className={`${isActive ? "text-brand" : "text-slate-400 group-hover:text-brand"} transition-colors`}
                         />
                         <span
                           className={`${isActive ? "font-semibold" : "font-medium"} text-[14px]`}
@@ -201,23 +201,23 @@ function Sidebar() {
             <div
               onClick={() => setSubscriptionModalOpen(true)}
               className="relative overflow-hidden flex items-center gap-3 px-4 py-3 rounded-2xl cursor-pointer
-                bg-gradient-to-r from-[#1C398E]/8 to-indigo-50 border border-[#1C398E]/15
-                hover:from-[#1C398E]/15 hover:to-indigo-100 hover:border-[#1C398E]/30
+                bg-gradient-to-r from-brand/8 to-indigo-50 border border-brand/15
+                hover:from-brand/15 hover:to-indigo-100 hover:border-brand/30
                 transition-all duration-300 group"
             >
               {/* animated shimmer */}
               <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700
                 bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none" />
-              <div className="w-7 h-7 rounded-lg bg-[#1C398E]/10 flex items-center justify-center flex-shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-brand/10 flex items-center justify-center flex-shrink-0">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C398E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                 </svg>
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-[11px] font-bold text-[#1C398E] leading-none">Upgrade to Premium</span>
+                <span className="text-[11px] font-bold text-brand leading-none">Upgrade to Premium</span>
                 <span className="text-[10px] text-slate-400 mt-0.5">Unlock all features</span>
               </div>
-              <svg className="ml-auto flex-shrink-0 text-[#1C398E]/50 group-hover:text-[#1C398E] transition-colors" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="ml-auto flex-shrink-0 text-brand/50 group-hover:text-brand transition-colors" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 18l6-6-6-6"/>
               </svg>
             </div>
@@ -251,7 +251,7 @@ function Sidebar() {
           {/* Account link */}
           <Link href="/account" className="text-decoration-none">
             <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-slate-50 transition-all duration-200 group cursor-pointer">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-[#1C398E] group-hover:bg-[#1C398E] group-hover:text-white transition-all duration-300 flex-shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-all duration-300 flex-shrink-0">
                 <RiAccountCircleFill size={20} />
               </div>
               <div className="flex flex-col">
@@ -285,7 +285,7 @@ function Sidebar() {
             </span>
           </Link>
           <Link href="/account">
-            <RiAccountCircleFill size={30} className="text-[#1C398E]" />
+            <RiAccountCircleFill size={30} className="text-brand" />
           </Link>
         </div>
       </nav>
@@ -302,7 +302,7 @@ function Sidebar() {
                 className="text-decoration-none"
               >
                 <div
-                  className={`flex flex-col items-center gap-1 transition-colors ${isActive ? "text-[#1C398E]" : "text-slate-400"}`}
+                  className={`flex flex-col items-center gap-1 transition-colors ${isActive ? "text-brand" : "text-slate-400"}`}
                 >
                   <item.icon
                     size={20}

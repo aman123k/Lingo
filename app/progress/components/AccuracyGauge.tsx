@@ -11,7 +11,7 @@ export const AccuracyGauge: React.FC<AccuracyGaugeProps> = ({
     <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col gap-6 justify-between">
       {/* Accuracy Gauge header */}
       <div className="flex flex-col gap-1">
-        <h3 className="text-lg font-bold text-[#282828] font-nunito-sans tracking-tight">
+        <h3 className="text-lg font-bold text-ink font-nunito-sans tracking-tight">
           Accuracy & Accuracy Rate
         </h3>
         <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">

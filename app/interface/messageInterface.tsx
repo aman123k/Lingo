@@ -8,6 +8,18 @@ export interface Message {
   conversationMode?: string;
   feedback?: string;
   correction?: string;
+  /** True while a translation request for this message is running. */
+  isTranslating?: boolean;
+  /** Whether the translation is shown under the message. */
+  showTranslation?: boolean;
+}
+
+/** Today's message allowance for the current learning mode (null limit = unlimited). */
+export interface Usage {
+  used: number;
+  limit: number | null;
+  remaining: number | null;
+  plan: string;
 }
 
 export interface UtilitySidebarProps {
