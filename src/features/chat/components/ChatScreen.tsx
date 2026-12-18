@@ -18,7 +18,16 @@ import { useStore } from "@/store/appStore";
 import { Message } from "@/types/message";
 import { speakMessage, stopSpeaking, subscribeTtsLoading } from "@/features/chat/speech/speak";
 import { useChatHistory } from "@/features/chat/hooks/useChatHistory";
-import { Check, ChevronDown, CircleAlert, Loader2, Mic, Sparkles, SpellCheck } from "lucide-react";
+import {
+  BookOpen,
+  Check,
+  ChevronDown,
+  CircleAlert,
+  Loader2,
+  Mic,
+  Sparkles,
+  SpellCheck,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import { PronunciationSheet } from "@/features/chat/components/PronunciationSheet";
 import { VocabPopover } from "@/features/chat/components/VocabPopover";
@@ -114,20 +123,27 @@ const MessageRow = memo(function MessageRow({
           flex flex-col gap-3"
       >
         <div className="flex flex-col gap-2 max-[950px]:bg-surface-soft max-[950px]:p-4 max-[950px]:rounded-xl">
-          <p className="font-nunito-sans font-medium text-base text-ink max-[950px]:text-md select-text">
+          <p
+            onClick={(e) => {
+              if (!msg._id || msg._id.startsWith("temp-")) return;
+              const target = e.target as HTMLElement | null;
+              const word = target?.closest<HTMLElement>("[data-word]")?.dataset.word;
+              if (word) onTapWord(word, msg);
+            }}
+            className="font-nunito-sans font-medium text-base text-ink max-[950px]:text-md select-text"
+          >
             {msg._id && !msg._id.startsWith("temp-")
               ? msg.content.split(/(\s+)/).map((part, idx) => {
                   const isWord = /[\p{L}\p{N}]/u.test(part);
                   if (!isWord) return <React.Fragment key={idx}>{part}</React.Fragment>;
                   return (
-                    <button
+                    <span
                       key={idx}
-                      type="button"
-                      onClick={() => onTapWord(part, msg)}
-                      className="inline p-0 m-0 border-0 bg-transparent font-inherit text-inherit underline decoration-dotted decoration-primary/35 hover:decoration-primary hover:text-primary cursor-pointer select-text"
+                      data-word={part}
+                      className="underline decoration-dotted decoration-primary/35 hover:decoration-primary hover:text-primary cursor-pointer"
                     >
                       {part}
-                    </button>
+                    </span>
                   );
                 })
               : msg.content}
@@ -208,18 +224,35 @@ const MessageRow = memo(function MessageRow({
             </span>
           </button>
           {msg._id && !msg._id.startsWith("temp-") && (
-            <button
-              type="button"
-              onClick={() => onOpenPronunciation(msg)}
-              className={actionButton}
-              aria-label="Practise saying this message"
-              title="Practise saying it"
-            >
-              <Mic className={actionIcon} aria-hidden />
-              <span className="text-xs text-muted font-nunito-sans font-semibold max-[950px]:hidden">
-                Practise saying it
-              </span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => onOpenPronunciation(msg)}
+                className={actionButton}
+                aria-label="Practise saying this message"
+                title="Practise saying it"
+              >
+                <Mic className={actionIcon} aria-hidden />
+                <span className="text-xs text-muted font-nunito-sans font-semibold max-[950px]:hidden">
+                  Practise saying it
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const firstWord = msg.content.match(/[\p{L}\p{N}'-]+/u)?.[0];
+                  if (firstWord) onTapWord(firstWord, msg);
+                }}
+                className={actionButton}
+                aria-label="Look up a word in this message"
+                title="Look up a word"
+              >
+                <BookOpen className={actionIcon} aria-hidden />
+                <span className="text-xs text-muted font-nunito-sans font-semibold max-[950px]:hidden">
+                  Look up word
+                </span>
+              </button>
+            </>
           )}
         </div>
       </div>

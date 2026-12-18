@@ -1,5 +1,6 @@
 // Generic grid of clickable cards used for learning mode entry points (e.g. characters).
 // Each card links to a dynamic route using the provided base path and card id.
+import { useState } from "react";
 import { cardGridInterface } from "@/types/card";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +14,7 @@ function CardGrid({ CardGridArray, path }: { path: string; CardGridArray: cardGr
   const { userData } = useAuthentication();
   const setSubscriptionModalOpen = useStore((state) => state.setSubscriptionModalOpen);
   const isFree = isKnownFreeUser(userData);
+  const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
 
   // Own scroll area on desktop; on phones it flows with the page, which pads for the tab bar.
   return (
@@ -40,7 +42,7 @@ function CardGrid({ CardGridArray, path }: { path: string; CardGridArray: cardGr
                 </div>
               )}
               <div>
-                {item.imageUrl ? (
+                {item.imageUrl && !failedIds[item._id] ? (
                   <Image
                     src={item.imageUrl}
                     loader={imageLoaderFor(item.imageUrl)}
@@ -48,6 +50,7 @@ function CardGrid({ CardGridArray, path }: { path: string; CardGridArray: cardGr
                     height={200}
                     width={200}
                     sizes="(max-width: 950px) 50vw, 300px"
+                    onError={() => setFailedIds((prev) => ({ ...prev, [item._id]: true }))}
                     className="w-full max-[650px]:min-h-[130px] bg-slate-200"
                   />
                 ) : (

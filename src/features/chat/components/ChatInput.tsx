@@ -45,6 +45,8 @@ function ChatInput({ path }: { path: string }) {
   const { mutateAsync } = usePostMessageRequest();
   // Synchronous guard: Enter can fire before React re-renders the disabled button.
   const sendingRef = useRef(false);
+  // Tracks whether ChatInput itself started the current speech recognition session.
+  const ownsMicRef = useRef(false);
 
   const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } =
     useSpeechRecognition();
@@ -233,6 +235,7 @@ function ChatInput({ path }: { path: string }) {
       // Stopping finalises the transcript; the effect below sends it.
       SpeechRecognition.stopListening();
     } else {
+      ownsMicRef.current = true;
       resetTranscript();
       // Mobile browsers end recognition on their own as soon as the speaker pauses, which is much
       // faster than waiting for our silence timer (and continuous mode repeats words on Android).
@@ -240,17 +243,21 @@ function ChatInput({ path }: { path: string }) {
     }
   };
 
-  // Send the voice transcript once listening stops.
+  // Send the voice transcript once listening stops (only if ChatInput started it).
   useEffect(() => {
+    if (!ownsMicRef.current) return;
     if (!listening && transcript.trim() !== "") {
+      ownsMicRef.current = false;
       submitMessage(transcript);
+    } else if (!listening) {
+      ownsMicRef.current = false;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listening, transcript]);
 
-  // Stop listening after a short silence.
+  // Stop listening after a short silence (only if ChatInput started it).
   useEffect(() => {
-    if (listening && transcript) {
+    if (ownsMicRef.current && listening && transcript) {
       const timeoutId = setTimeout(() => {
         SpeechRecognition.stopListening();
       }, SILENCE_MS);

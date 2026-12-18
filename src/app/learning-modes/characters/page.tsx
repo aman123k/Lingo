@@ -21,7 +21,8 @@ import toast from "react-hot-toast";
 
 function Characters() {
   const { userData } = useAuthentication();
-  const { setSubscriptionModalOpen } = useStore();
+  const { setSubscriptionModalOpen, setGuestUpgradeModalOpen } = useStore();
+  const isGuest = Boolean(userData?.isGuest);
   const isFree = isKnownFreeUser(userData);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<cardGridInterface | null>(null);
@@ -45,6 +46,10 @@ function Characters() {
   }, [CardGridArray?.data]);
 
   const handleOpenCreate = () => {
+    if (isGuest) {
+      setGuestUpgradeModalOpen(true);
+      return;
+    }
     if (isFree) {
       setSubscriptionModalOpen(true);
       return;
@@ -54,6 +59,9 @@ function Characters() {
   };
 
   const handleDelete = async (char: cardGridInterface) => {
+    if (!window.confirm(`Delete "${char.name}"? This cannot be undone.`)) {
+      return;
+    }
     try {
       const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
       const res = await fetch(`${apiBase}/api/characters/${encodeURIComponent(char._id)}`, {

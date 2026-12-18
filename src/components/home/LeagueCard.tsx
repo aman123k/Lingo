@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Award, ChevronDown, ChevronUp, Medal, Trophy } from "lucide-react";
 import useGetAPIRequest from "@/hooks/useApiGet";
+import useAuthentication from "@/hooks/useAuth";
 
 interface LeagueEntry {
   rank: number;
@@ -21,7 +22,7 @@ interface LeagueBadge {
 interface LeagueData {
   week: string;
   levelBucket: string;
-  myRank: number;
+  myRank: number | null;
   myXp: number;
   top3: LeagueEntry[];
   group: LeagueEntry[];
@@ -29,12 +30,17 @@ interface LeagueData {
 }
 
 export default function LeagueCard() {
+  const { userData } = useAuthentication();
+  const isGuest = !userData || Boolean(userData.isGuest);
+
   const { data, isLoading } = useGetAPIRequest<LeagueData>(
     "/api/league",
     ["weekly-league"],
     1000 * 60 * 2
   );
   const [expanded, setExpanded] = useState(false);
+
+  if (isGuest) return null;
 
   if (isLoading) {
     return (
@@ -63,24 +69,32 @@ export default function LeagueCard() {
               </span>
             </div>
             <p className="text-xs text-muted">
-              Your rank: <span className="font-bold text-ink">#{league.myRank}</span> ·{" "}
-              {league.myXp} XP this week
+              {league.myRank !== null ? (
+                <>
+                  Your rank: <span className="font-bold text-ink">#{league.myRank}</span> ·{" "}
+                  {league.myXp} XP this week
+                </>
+              ) : (
+                "Not ranked yet — earn XP to join this week's league!"
+              )}
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="min-h-10 px-3.5 rounded-full bg-surface-soft text-ink text-xs font-bold flex items-center gap-1.5 border-0 cursor-pointer shrink-0"
-        >
-          <span>{expanded ? "Hide group" : "View group"}</span>
-          {expanded ? (
-            <ChevronUp className="w-4 h-4" aria-hidden />
-          ) : (
-            <ChevronDown className="w-4 h-4" aria-hidden />
-          )}
-        </button>
+        {league.group.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="min-h-10 px-3.5 rounded-full bg-surface-soft text-ink text-xs font-bold flex items-center gap-1.5 border-0 cursor-pointer shrink-0"
+          >
+            <span>{expanded ? "Hide group" : "View group"}</span>
+            {expanded ? (
+              <ChevronUp className="w-4 h-4" aria-hidden />
+            ) : (
+              <ChevronDown className="w-4 h-4" aria-hidden />
+            )}
+          </button>
+        )}
       </div>
 
       {/* Top 3 podium strip */}

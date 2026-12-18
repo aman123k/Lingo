@@ -298,6 +298,56 @@ function AccountContainer() {
         )}
 
         {/* ── Settings rows ── */}
+        {!isGuest && (
+          <div className="flex items-center justify-between gap-4 px-5 py-3.5 rounded-2xl border border-line bg-white">
+            <div className="flex flex-col">
+              <span className="text-[14px] font-nunito-sans text-ink font-semibold leading-none">
+                Show my name in Weekly League
+              </span>
+              <span className="text-[11px] text-muted mt-1">
+                When off, others see &ldquo;Learner&rdquo; instead of your name
+              </span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(userData?.showInLeague)}
+              aria-label="Show my name in Weekly League"
+              onClick={async () => {
+                const next = !userData?.showInLeague;
+                try {
+                  const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+                  const res = await fetch(`${apiBase}/api/updateUserInfo`, {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ showInLeague: next }),
+                  });
+                  const json = await res.json().catch(() => null);
+                  if (res.ok && json?.data) {
+                    setUser(json.data);
+                    toast.success(
+                      next ? "Your name will appear in the Weekly League" : "Name hidden in league"
+                    );
+                  } else {
+                    toast.error("Could not update setting");
+                  }
+                } catch {
+                  toast.error("Could not update setting");
+                }
+              }}
+              className={`w-11 h-6 rounded-full transition-colors p-0.5 border-0 cursor-pointer shrink-0 ${
+                userData?.showInLeague ? "bg-brand" : "bg-slate-200"
+              }`}
+            >
+              <span
+                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                  userData?.showInLeague ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </button>
+          </div>
+        )}
         {(isGuest ? settingsRows.filter((row) => row.action === "Settings") : settingsRows).map(
           ({ title, desc, icon, bg, action }) => (
             <button

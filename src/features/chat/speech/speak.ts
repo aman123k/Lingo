@@ -452,12 +452,12 @@ export async function playWordOfDayAudio(date: string): Promise<void> {
   await playCachedTtsUrl(`wod|${date}`, `${apiBase}/api/tts/word?date=${encodeURIComponent(date)}`);
 }
 
-/** Plays a specific TTS part (default part=0, slow=1) for a stored model message. */
-export async function playTtsPart(messageId: string, part = 0, slow = true): Promise<void> {
+/** Plays the exact target sentence for a pronunciation exercise from `/api/tts/pronunciation`. */
+export async function playPronunciationAudio(messageId: string, slow = true): Promise<void> {
   const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
   await playCachedTtsUrl(
-    `part|${messageId}|${part}|${slow ? "slow" : "normal"}`,
-    `${apiBase}/api/tts?messageId=${encodeURIComponent(messageId)}&part=${part}&slow=${slow ? "1" : "0"}`
+    `pronunciation|${messageId}|${slow ? "slow" : "normal"}`,
+    `${apiBase}/api/tts/pronunciation?messageId=${encodeURIComponent(messageId)}&slow=${slow ? "1" : "0"}`
   );
 }
 

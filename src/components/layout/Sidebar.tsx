@@ -45,6 +45,16 @@ function Sidebar() {
     activeEl?.scrollIntoView({ block: "nearest" });
   }, [pathname]);
 
+  useEffect(() => {
+    if (!pendingHref) return;
+    if (pendingHref === pathname) {
+      setPendingHref(null);
+      return;
+    }
+    const timer = setTimeout(() => setPendingHref(null), 1500);
+    return () => clearTimeout(timer);
+  }, [pendingHref, pathname]);
+
   useEffect(() => subscribeInstallPrompt(setInstallPrompt), []);
   const { userData } = useAuthentication();
 

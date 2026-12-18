@@ -15,9 +15,6 @@ import useGetAPIRequest from "@/hooks/useApiGet";
 import {
   Trash2,
   History,
-  Compass,
-  Volume2,
-  VolumeX,
   MessageSquarePlus,
   BookOpen,
   Flame,
@@ -34,18 +31,10 @@ type HeaderProps = {
   img: string | undefined;
   tutorName?: string;
   isShowBottomHeader?: boolean;
-  apiEndpoint?: string;
   query?: string;
 };
 
-function ChatHeader({
-  title,
-  img,
-  tutorName,
-  isShowBottomHeader,
-  apiEndpoint,
-  query,
-}: HeaderProps) {
+function ChatHeader({ title, img, tutorName, isShowBottomHeader, query }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();

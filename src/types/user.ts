@@ -43,6 +43,7 @@ export interface User {
   _id?: string;
   name: string;
   email: string;
+  showInLeague?: boolean;
   loginWith: "PASSWORD" | "GOOGLE" | "GITHUB" | "GUEST" | string;
   languageLevel: string;
   learningGoal: string;

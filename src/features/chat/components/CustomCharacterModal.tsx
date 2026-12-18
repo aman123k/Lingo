@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Loader2, Play, Plus, X } from "lucide-react";
 import toast from "react-hot-toast";
-import useGetAPIRequest from "@/hooks/useApiGet";
+import { useQuery } from "@tanstack/react-query";
 import { playVoicePreview } from "@/features/chat/speech/speak";
 import { cardGridInterface } from "@/types/card";
 import { useStore } from "@/store/appStore";
@@ -14,6 +14,11 @@ interface VoiceOption {
   gender: "female" | "male";
   accent: string;
   description: string;
+}
+
+interface VoicesResponse {
+  status: boolean;
+  voices: VoiceOption[];
 }
 
 const TRAIT_PRESETS = [
@@ -41,11 +46,16 @@ export function CustomCharacterModal({
   onSaved: () => void;
 }) {
   const { setSubscriptionModalOpen } = useStore();
-  const { data: voicesRes } = useGetAPIRequest<VoiceOption[]>(
-    "/api/voices",
-    ["voices-catalog"],
-    1000 * 60 * 10
-  );
+  const { data: voicesRes } = useQuery<VoicesResponse>({
+    queryKey: ["voices-catalog"],
+    queryFn: async () => {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+      const res = await fetch(`${apiBase}/api/voices`, { credentials: "include" });
+      if (!res.ok) throw new Error("Could not load voices");
+      return res.json();
+    },
+    staleTime: 1000 * 60 * 10,
+  });
 
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
@@ -54,7 +64,7 @@ export function CustomCharacterModal({
   const [backstory, setBackstory] = useState("");
   const [interestsText, setInterestsText] = useState("");
   const [gender, setGender] = useState<"female" | "male" | "neutral">("female");
-  const [voice, setVoice] = useState("af_heart");
+  const [voice, setVoice] = useState("");
   const [saving, setSaving] = useState(false);
   const [previewing, setPreviewing] = useState(false);
 
@@ -71,7 +81,7 @@ export function CustomCharacterModal({
       setBackstory(initial.backstory || "");
       setInterestsText((initial.interests || []).join(", "));
       setGender(initial.gender || "female");
-      setVoice(initial.voice || "af_heart");
+      setVoice(initial.voice || "");
     } else {
       setName("");
       setRole("");
@@ -79,21 +89,28 @@ export function CustomCharacterModal({
       setBackstory("");
       setInterestsText("");
       setGender("female");
-      setVoice("af_heart");
+      setVoice("");
     }
   }, [isOpen, initial]);
 
   const filteredVoices = useMemo(() => {
-    const all = voicesRes?.data || [];
+    const all = voicesRes?.voices || [];
     if (gender === "neutral") return all;
     return all.filter((v) => v.gender === gender);
-  }, [voicesRes?.data, gender]);
+  }, [voicesRes?.voices, gender]);
 
   useEffect(() => {
     if (filteredVoices.length > 0 && !filteredVoices.some((v) => v.id === voice)) {
       setVoice(filteredVoices[0]!.id);
     }
   }, [filteredVoices, voice]);
+
+  const handleGenderChange = (nextGender: "female" | "male" | "neutral") => {
+    setGender(nextGender);
+    const all = voicesRes?.voices || [];
+    const matching = nextGender === "neutral" ? all : all.filter((v) => v.gender === nextGender);
+    setVoice(matching[0]?.id || "");
+  };
 
   if (!isOpen) return null;
 
@@ -333,7 +350,9 @@ export function CustomCharacterModal({
               Gender
               <select
                 value={gender}
-                onChange={(e) => setGender(e.target.value as "female" | "male" | "neutral")}
+                onChange={(e) =>
+                  handleGenderChange(e.target.value as "female" | "male" | "neutral")
+                }
                 className="h-10 px-3 rounded-xl border border-line bg-surface-soft text-sm font-medium outline-none"
               >
                 <option value="female">Female</option>
@@ -352,7 +371,9 @@ export function CustomCharacterModal({
                 >
                   {filteredVoices.map((v) => (
                     <option key={v.id} value={v.id}>
-                      {v.label} ({v.accent})
+                      {gender === "neutral"
+                        ? `${v.label} (${v.accent} · ${v.gender})`
+                        : `${v.label} (${v.accent})`}
                     </option>
                   ))}
                 </select>

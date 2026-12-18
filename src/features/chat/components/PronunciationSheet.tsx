@@ -5,7 +5,7 @@ import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognitio
 import { Loader2, Mic, Square, Volume2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Message } from "@/types/message";
-import { playTtsPart } from "@/features/chat/speech/speak";
+import { playPronunciationAudio } from "@/features/chat/speech/speak";
 import { useStore } from "@/store/appStore";
 import useLockBodyScroll from "@/hooks/useLockBodyScroll";
 
@@ -21,13 +21,6 @@ interface PronunciationResult {
   tip?: string;
 }
 
-export const getPronunciationTarget = (content: string): string => {
-  const trimmed = content.trim();
-  if (trimmed.length <= 120) return trimmed;
-  const firstSentence = trimmed.match(/^.+?[.!?](?=\s|$)/)?.[0];
-  return (firstSentence || trimmed).trim();
-};
-
 export function PronunciationSheet({
   message,
   onClose,
@@ -39,28 +32,56 @@ export function PronunciationSheet({
   const { setSubscriptionModalOpen, setGuestUpgradeModalOpen } = useStore();
   const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } =
     useSpeechRecognition();
+  const [targetSentence, setTargetSentence] = useState("");
   const [isChecking, setIsChecking] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [result, setResult] = useState<PronunciationResult | null>(null);
 
   useEffect(() => {
     setResult(null);
+    SpeechRecognition.stopListening();
     resetTranscript();
+
+    if (!message?._id) {
+      setTargetSentence("");
+      return;
+    }
+
+    setTargetSentence(message.content);
+    let cancelled = false;
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+    fetch(`${apiBase}/api/pronunciation/target?messageId=${encodeURIComponent(message._id)}`, {
+      credentials: "include",
+    })
+      .then((res) => res.json().catch(() => null))
+      .then((json) => {
+        if (!cancelled && json?.status && json?.data?.target) {
+          setTargetSentence(json.data.target);
+        }
+      })
+      .catch(() => undefined);
+
     return () => {
+      cancelled = true;
       SpeechRecognition.stopListening();
+      resetTranscript();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [message?._id]);
 
   if (!message || !message._id) return null;
 
-  const targetSentence = getPronunciationTarget(message.content);
+  const handleClose = () => {
+    SpeechRecognition.stopListening();
+    resetTranscript();
+    onClose();
+  };
 
   const handleHearIt = async () => {
     if (!message._id) return;
     setIsPlaying(true);
     try {
-      await playTtsPart(message._id, 0, true);
+      await playPronunciationAudio(message._id, true);
     } catch {
       toast.error("Could not play pronunciation audio");
     } finally {
@@ -119,7 +140,7 @@ export function PronunciationSheet({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end min-[950px]:items-center justify-center bg-ink/55 p-0 min-[950px]:p-4"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         role="dialog"
@@ -132,7 +153,7 @@ export function PronunciationSheet({
           <h2 className="text-lg font-bold text-ink">Practise saying it</h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close pronunciation coach"
             className="w-10 h-10 rounded-full bg-surface-soft text-ink flex items-center justify-center border-0 cursor-pointer"
           >

@@ -58,7 +58,7 @@ export default function WordsPage() {
     1000 * 30
   );
 
-  const allWords = wordsRes?.data || [];
+  const allWords = useMemo(() => wordsRes?.data || [], [wordsRes?.data]);
   const dueCards = reviewRes?.data || [];
   const masteredCount = useMemo(
     () => allWords.filter((w) => w.intervalDays >= 14).length,
