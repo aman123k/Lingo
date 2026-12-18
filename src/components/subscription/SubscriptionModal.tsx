@@ -24,7 +24,7 @@ type RazorpayConstructor = new (options: Record<string, unknown>) => RazorpayIns
 const getRazorpay = () => (window as unknown as { Razorpay?: RazorpayConstructor }).Razorpay;
 
 const SubscriptionModal = () => {
-  const { isSubscriptionModalOpen, setSubscriptionModalOpen, setUser } = useStore();
+  const { isSubscriptionModalOpen, setSubscriptionModalOpen, setUser, setUsage } = useStore();
   const { userData } = useAuthentication();
   const [selectedPlan, setSelectedPlan] = useState<"gold" | "platinum">("gold");
   const [isPending, setIsPending] = useState(false);
@@ -114,9 +114,13 @@ const SubscriptionModal = () => {
               });
               // Save updated user to Zustand
               setUser(verifyResult.data);
-              queryClient.invalidateQueries({
+              // Forget the old plan's "messages left" count, then reload everything that depends
+              // on the plan (profile, chat usage, locked cards, limits) from the server.
+              setUsage(null);
+              await queryClient.invalidateQueries({
                 queryKey: GET_USER_INFORMATION("/api/userInformation"),
               });
+              void queryClient.invalidateQueries();
               // Close subscription modal
               setSubscriptionModalOpen(false);
             } else {
