@@ -23,7 +23,8 @@ export const BUSINESS_COACHES: BusinessCoach[] = [
     slug: "interview",
     name: "Mock Job Interview",
     tutorName: "Interview Coach",
-    description: "Practise 6 tailored interview questions and get a detailed scorecard.",
+    description:
+      "Practise natural, role-specific interview questions and get a detailed scorecard.",
     imageUrl: "/Images/mock-interview.webp",
     // Has its own page, because the learner picks a role first.
     href: "/learning-modes/interview",

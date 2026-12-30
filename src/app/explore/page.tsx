@@ -97,7 +97,8 @@ function Explore() {
       {
         id: "mock-interview",
         name: "Mock Job Interview",
-        description: "Practise 6 tailored interview questions and get a detailed scorecard.",
+        description:
+          "Practise natural, role-specific interview questions and get a detailed scorecard.",
         link: "/learning-modes/interview",
         span1: "#Interview",
         span2: "#Career",
