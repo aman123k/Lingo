@@ -258,11 +258,11 @@ function ProfileSidebar() {
       {/* Sidebar container with conditional styling for responsiveness. */}
       <div
         className={`max-[950px]:z-50 max-[950px]:fixed max-[950px]:inset-x-0 max-[950px]:bottom-0 max-[950px]:max-h-[90dvh] max-[950px]:overflow-y-auto max-[950px]:overscroll-contain max-[950px]:pb-[env(safe-area-inset-bottom)] bg-white
-          max-[950px]:w-full  max-[950px]:bg-line max-[950px]:rounded-t-2xl `}
+          max-[950px]:w-full  max-[950px]:bg-line max-[950px]:rounded-t-2xl min-[950px]:h-full`}
       >
         <div
           className=" max-[950px]:rounded-2xl max-[950px]:mx-[20px] flex flex-col gap-4
-        max-[950px]:px-6 max-[950px]:pb-6 max-[950px]:my-[34px] bg-white"
+        max-[950px]:px-6 max-[950px]:pb-6 max-[950px]:my-[34px] bg-white min-[950px]:h-full min-[950px]:overflow-y-auto no-scrollbar"
         >
           {/* Header section of the sidebar, displaying title and a close button. */}
           <header
@@ -366,7 +366,7 @@ function ProfileSidebar() {
 
           {/* Voice Preferences */}
           {isVoice && (
-            <section className="flex flex-col gap-4 max-h-[60vh] overflow-y-auto pr-1 max-[950px]:max-h-none max-[950px]:overflow-visible">
+            <section className="flex flex-col gap-4 min-[950px]:flex-1 min-[950px]:min-h-0 min-[950px]:overflow-y-auto pr-1">
               <NaturalVoiceSetting />
               {!canCustomizeVoice && (
                 <button
@@ -399,7 +399,7 @@ function ProfileSidebar() {
                           <div
                             key={v.id}
                             className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-colors ${
-                              selected ? "bg-surface-soft" : "bg-white hover:bg-surface-soft"
+                              selected ? "bg-primary/10" : "bg-white hover:bg-surface-soft"
                             }`}
                           >
                             <button
@@ -431,7 +431,7 @@ function ProfileSidebar() {
                               type="button"
                               aria-label={`Preview ${v.label} voice`}
                               onClick={() => void handlePreviewVoice(v.id)}
-                              className="w-8 h-8 rounded-full bg-surface-soft text-ink flex items-center justify-center outline-none border-0 cursor-pointer shrink-0"
+                              className="w-8 h-8 rounded-full bg-white border border-line text-ink flex items-center justify-center outline-none cursor-pointer shrink-0"
                             >
                               {previewingId === v.id ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />
@@ -499,7 +499,9 @@ function ProfileSidebar() {
                 </span>
                 <span
                   className={`w-10 h-6 rounded-full p-1 transition-colors flex items-center ${
-                    voicePrefs.characterVoices ? "bg-primary justify-end" : "bg-line justify-start"
+                    voicePrefs.characterVoices
+                      ? "bg-primary justify-end"
+                      : "bg-slate-300 justify-start"
                   }`}
                 >
                   <span className="w-4 h-4 rounded-full bg-white block" />
@@ -544,8 +546,7 @@ function ProfileSidebar() {
               hasChanges
                 ? "cursor-pointer bg-primary-strong text-white"
                 : " bg-[#eeeeee] cursor-not-allowed text-[#bbbbbb]"
-            } py-4 text-base font-medium rounded-2xl mt-5
-             min-[950px]:w-[90%]  min-[950px]:left-[50%]  min-[950px]:translate-x-[-50%]  min-[950px]:absolute  min-[950px]:bottom-4`}
+            } py-4 text-base font-medium rounded-2xl max-[950px]:mt-5 min-[950px]:mt-auto min-[950px]:mb-4 shrink-0`}
           >
             Save
           </button>

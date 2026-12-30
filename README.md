@@ -101,16 +101,16 @@ This repository is the **front end**: a Next.js app that installs on phones as a
 
 ## Learning modes
 
-| Mode              | Route                            | What the learner does                          |   Free   |   Gold    | Platinum  |
-| ----------------- | -------------------------------- | ---------------------------------------------- | :------: | :-------: | :-------: |
-| Chat              | `/learning-modes/chat`           | Everyday conversation with Jennifer            | 10 / day | Unlimited | Unlimited |
-| Character Talks   | `/learning-modes/characters`     | Talk with historical and fictional figures     |    —     | Unlimited | Unlimited |
-| Debates           | `/learning-modes/debates`        | Argue for or against a topic                   |    —     | Unlimited | Unlimited |
-| Roleplays         | `/learning-modes/roleplays`      | Act out real situations (taxi, hotel, café…)   |    —     | Unlimited | Unlimited |
-| Travel Survival   | `/learning-modes/travels`        | Handle common travel situations                |    —     | 20 / day  | Unlimited |
-| Business Coach    | `/learning-modes/business-coach` | Emails, meetings and negotiations              |    —     | 20 / day  | Unlimited |
-| Vocab Arena       | `/learning-modes/vocab-arena`    | Word-guessing game                             |    —     | 20 / day  | Unlimited |
-| Story Co-creation | `/learning-modes/co-write-story` | Write a story together, one sentence at a time |    —     | 20 / day  | Unlimited |
+| Mode              | Route                            | What the learner does                                                                      |   Free   |        Gold        | Platinum  |
+| ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------ | :------: | :----------------: | :-------: |
+| Chat              | `/learning-modes/chat`           | Everyday conversation with Jennifer                                                        | 10 / day |     Unlimited      | Unlimited |
+| Character Talks   | `/learning-modes/characters`     | Talk with historical and fictional figures                                                 |    —     |     Unlimited      | Unlimited |
+| Debates           | `/learning-modes/debates`        | Argue for or against a topic                                                               |    —     |     Unlimited      | Unlimited |
+| Roleplays         | `/learning-modes/roleplays`      | Act out real situations (taxi, hotel, café…)                                               |    —     |     Unlimited      | Unlimited |
+| Travel Survival   | `/learning-modes/travels`        | Handle common travel situations                                                            |    —     |      20 / day      | Unlimited |
+| Business Coach    | `/learning-modes/business-coach` | Pick a coach: workplace English, mock interview, salary negotiation or client presentation |    —     | 20 / day per coach | Unlimited |
+| Vocab Arena       | `/learning-modes/vocab-arena`    | Word-guessing game                                                                         |    —     |      20 / day      | Unlimited |
+| Story Co-creation | `/learning-modes/co-write-story` | Write a story together, one sentence at a time                                             |    —     |      20 / day      | Unlimited |
 
 Guests get a few chat messages per day (5 by default). The server enforces all limits; the app only shows them.
 

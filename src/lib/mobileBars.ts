@@ -11,6 +11,7 @@ const MOBILE_BAR_PATHS = new Set([
   "/learning-modes/roleplays",
   "/learning-modes/travels",
   "/learning-modes/characters",
+  "/learning-modes/business-coach",
 ]);
 
 export const hasMobileBars = (pathname: string | null) =>

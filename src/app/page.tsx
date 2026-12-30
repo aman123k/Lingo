@@ -44,7 +44,7 @@ const LEARNING_MODES = [
   },
   {
     title: "Business Coach",
-    description: "Master professional English, emails and negotiations.",
+    description: "Workplace English, salary negotiation and client presentations.",
     link: "/learning-modes/business-coach",
     tags: ["#Business", "#Career"],
     image: "/Images/business-coach.webp",
@@ -54,7 +54,7 @@ const LEARNING_MODES = [
     description: "Practise 6 role-specific interview questions and get a scorecard.",
     link: "/learning-modes/interview",
     tags: ["#Interview", "#Career"],
-    image: "/Images/business-coach.webp",
+    image: "/Images/mock-interview.webp",
   },
   {
     title: "Vocab Arena",

@@ -59,7 +59,7 @@ export default function NaturalVoiceSetting() {
         <span className="text-sm font-medium text-ink">Natural voice</span>
         <span
           className={`w-10 h-6 rounded-full p-1 transition-colors flex items-center ${
-            isOn ? "bg-primary justify-end" : "bg-line justify-start"
+            isOn ? "bg-primary justify-end" : "bg-slate-300 justify-start"
           }`}
         >
           <span className="w-4 h-4 rounded-full bg-white block" />

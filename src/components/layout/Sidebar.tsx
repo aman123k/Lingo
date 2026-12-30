@@ -199,7 +199,11 @@ function Sidebar() {
                 {learningModes.map((item) => {
                   const activePath = pendingHref ?? pathname;
                   const isActive =
-                    activePath === item.href || activePath.startsWith(`${item.href}/`);
+                    activePath === item.href ||
+                    activePath.startsWith(`${item.href}/`) ||
+                    // The mock interview is one of the business coaches.
+                    (item.href === "/learning-modes/business-coach" &&
+                      activePath === "/learning-modes/interview");
                   const isLockedForGuest = isGuest && item.href !== "/learning-modes/chat";
                   if (isLockedForGuest) {
                     return (

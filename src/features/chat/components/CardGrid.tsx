@@ -23,7 +23,7 @@ function CardGrid({ CardGridArray, path }: { path: string; CardGridArray: cardGr
         {CardGridArray.map((item: cardGridInterface) => {
           return (
             <Link
-              href={isFree ? "#" : `/${path}/${item._id}`}
+              href={isFree ? "#" : (item.href ?? `/${path}/${item._id}`)}
               onClick={(e) => {
                 if (isFree) {
                   e.preventDefault();

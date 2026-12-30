@@ -4,6 +4,8 @@ export interface cardGridInterface {
   imageUrl: string;
   name: string;
   slug: string;
+  /** Full link, for cards that don't open `<path>/<_id>`. */
+  href?: string;
   ownerId?: string;
   role?: string;
   personalityTraits?: string[];

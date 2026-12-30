@@ -33,14 +33,15 @@ function Account() {
 
   return (
     <section className=" bg-surface max-[950px]:bg-white min-[1600px]:w-[1400px]  min-[1600px]:mx-[50%] min-[1600px]:translate-x-[-50%]">
-      <section className="flex max-[950px]:flex-col">
+      {/* On desktop each column is as tall as the window, and only the middle one scrolls. */}
+      <section className="flex max-[950px]:flex-col min-[950px]:h-dvh">
         <div className="max-[950px]:hidden">
           <Sidebar />
         </div>
         <section
           className={`${
             !accountSidebar?.isOpen ? "w-full" : "w-[55%] max-[950px]:w-full"
-          } flex flex-col gap-4 px-6 max-[950px]:px-4 relative ease-in-out duration-500`}
+          } flex flex-col gap-4 px-6 max-[950px]:px-4 min-[950px]:pb-6 min-[950px]:overflow-y-auto no-scrollbar relative ease-in-out duration-500`}
         >
           <AccountHeader />
           <AccountContainer />
@@ -67,7 +68,7 @@ function Account() {
         <section
           className={`${
             accountSidebar?.isOpen ? "w-[30%] " : "hidden"
-          } bg-white px-5 min-[950px]:relative`}
+          } bg-white px-5 min-[950px]:h-dvh`}
         >
           <ProfileSidebar />
         </section>

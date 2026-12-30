@@ -8,11 +8,24 @@ import {
   BookA,
   BookOpen,
   Plane,
+  Handshake,
+  Presentation,
+  UserCheck,
   LucideIcon,
 } from "lucide-react";
 
 export type ModeKey =
-  "chat" | "character" | "debate" | "roleplay" | "business" | "vocab" | "story" | "travel";
+  | "chat"
+  | "character"
+  | "debate"
+  | "roleplay"
+  | "business"
+  | "vocab"
+  | "story"
+  | "travel"
+  | "interview"
+  | "negotiation"
+  | "presentation";
 
 interface ModesDistributionProps {
   modeBreakdown: Partial<Record<ModeKey, number>>;
@@ -24,6 +37,9 @@ const MODES: { key: ModeKey; label: string; Icon: LucideIcon; tone: string }[] =
   { key: "debate", label: "Intellectual Debates", Icon: Scale, tone: "amber" },
   { key: "roleplay", label: "Immersive Roleplays", Icon: Drama, tone: "emerald" },
   { key: "business", label: "Business Coach", Icon: Briefcase, tone: "sky" },
+  { key: "interview", label: "Mock Interviews", Icon: UserCheck, tone: "purple" },
+  { key: "negotiation", label: "Salary Negotiation", Icon: Handshake, tone: "emerald" },
+  { key: "presentation", label: "Client Presentation", Icon: Presentation, tone: "amber" },
   { key: "vocab", label: "Vocab Arena", Icon: BookA, tone: "rose" },
   { key: "story", label: "Story Builder", Icon: BookOpen, tone: "indigo" },
   { key: "travel", label: "Travel Survival", Icon: Plane, tone: "teal" },

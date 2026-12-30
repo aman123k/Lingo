@@ -64,7 +64,7 @@ function InterviewContent() {
         <MainContentSection
           title="Mock Job Interview"
           tutorName="Interview Coach"
-          img="/Images/business-coach.webp"
+          img="/Images/mock-interview.webp"
           isShowBottomHeader={true}
           apiEndpoint="/api/chatHistory"
           query="mode=interview"
