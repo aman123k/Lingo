@@ -14,6 +14,8 @@ const SLOW_SPEED = 0.8;
 const WORD_OF_DAY_SPEED = 0.95;
 // Chrome cuts off its online voices after about 15 seconds, so long text is spoken in short pieces.
 const MAX_CHUNK_CHARS = 150;
+// The natural voice has to make each piece before playing it, so the first ones are kept short.
+const NATURAL_CHUNK_LIMITS = [60, 90, MAX_CHUNK_CHARS];
 // Some browsers never report that speech was blocked; stop waiting after this long.
 const START_TIMEOUT_MS = 8000;
 
@@ -67,13 +69,16 @@ const cleanText = (raw: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** Splits text at sentence ends, and between words when a sentence is too long. */
-const splitIntoChunks = (text: string): string[] => {
+/**
+ * Splits text at sentence ends, and between words when a sentence is too long. `limits` is how
+ * long the first, second, ... piece may grow by joining sentences; the last one covers the rest.
+ */
+const splitIntoChunks = (text: string, limits = [MAX_CHUNK_CHARS]): string[] => {
   const sentences = text.replace(/([.!?]["')\]]*)\s+/g, "$1\n").split("\n");
   const chunks: string[] = [];
   let current = "";
-  const add = (piece: string) => {
-    if (current && current.length + 1 + piece.length > MAX_CHUNK_CHARS) {
+  const add = (piece: string, limit: number) => {
+    if (current && current.length + 1 + piece.length > limit) {
       chunks.push(current);
       current = piece;
     } else {
@@ -81,8 +86,11 @@ const splitIntoChunks = (text: string): string[] => {
     }
   };
   for (const sentence of sentences) {
-    if (sentence.length <= MAX_CHUNK_CHARS) add(sentence);
-    else sentence.split(" ").forEach(add);
+    if (sentence.length <= MAX_CHUNK_CHARS) {
+      add(sentence, limits[Math.min(chunks.length, limits.length - 1)]!);
+    } else {
+      sentence.split(" ").forEach((word) => add(word, MAX_CHUNK_CHARS));
+    }
   }
   if (current) chunks.push(current);
   return chunks;
@@ -106,12 +114,13 @@ async function speakText(
   { voice, speed = 1 }: { voice?: string; speed?: number }
 ): Promise<void> {
   stopSpeaking();
-  const chunks = splitIntoChunks(cleanText(text));
-  if (chunks.length === 0) return;
+  const cleaned = cleanText(text);
+  if (!cleaned) return;
   const playSeq = activePlaySeq;
 
   if (getNaturalVoiceState().status === "ready") {
     try {
+      const chunks = splitIntoChunks(cleaned, NATURAL_CHUNK_LIMITS);
       await playNaturalVoice(chunks, { voice, speed }, (remaining) => {
         speakWithDevice(remaining, { voice, speed }).catch((err) => console.warn("[TTS]", err));
       });
@@ -121,7 +130,7 @@ async function speakText(
       console.warn("[TTS] Using the device voice instead:", err);
     }
   }
-  await speakWithDevice(chunks, { voice, speed });
+  await speakWithDevice(splitIntoChunks(cleaned), { voice, speed });
 }
 
 async function speakWithDevice(

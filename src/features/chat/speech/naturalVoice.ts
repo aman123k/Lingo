@@ -208,7 +208,12 @@ const getRunningContext = async (): Promise<AudioContext> => {
   return context;
 };
 
-const synthesize = async (text: string, voice: string, speed: number): Promise<SpeechAudio> => {
+const synthesize = async (
+  text: string,
+  voice: string,
+  speed: number,
+  isFirst: boolean
+): Promise<SpeechAudio> => {
   const key = `${voice}|${speed}|${text}`;
   const cached = audioCache.get(key);
   if (cached) return cached;
@@ -221,7 +226,8 @@ const synthesize = async (text: string, voice: string, speed: number): Promise<S
     if (audioCache.size >= MAX_CACHED_CHUNKS && oldest) audioCache.delete(oldest);
     audioCache.set(key, result);
 
-    slowChunks = result.realtimeFactor < 1 ? slowChunks + 1 : 0;
+    // The first piece is often slow because the GPU was idle; only later ones can cause gaps.
+    if (!isFirst) slowChunks = result.realtimeFactor < 1 ? slowChunks + 1 : 0;
     if (slowChunks >= MAX_SLOW_CHUNKS) fail("slow", "Speech is slower than playback");
     return result;
   } finally {
@@ -244,8 +250,8 @@ export const playNaturalVoice = async (
   const ctx = await getRunningContext();
   let endsAt = 0;
 
-  const playChunk = async (chunk: string) => {
-    const { samples, sampleRate } = await synthesize(chunk, voice, speed);
+  const playChunk = async (index: number) => {
+    const { samples, sampleRate } = await synthesize(chunks[index]!, voice, speed, index === 0);
     if (seq !== playSeq) return;
     const buffer = ctx.createBuffer(1, samples.length, sampleRate);
     buffer.copyToChannel(samples, 0);
@@ -258,12 +264,12 @@ export const playNaturalVoice = async (
     sources.push(source);
   };
 
-  await playChunk(chunks[0]!);
+  await playChunk(0);
 
   void (async () => {
     for (let i = 1; i < chunks.length && seq === playSeq; i++) {
       try {
-        await playChunk(chunks[i]!);
+        await playChunk(i);
       } catch {
         await new Promise((resolve) =>
           setTimeout(resolve, Math.max(0, endsAt - ctx.currentTime) * 1000)

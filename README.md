@@ -73,6 +73,7 @@ This repository is the **front end**: a Next.js app that installs on phones as a
 
 - Tutor replies are read aloud with the voices built into the learner's device.
 - Speech starts straight away, with nothing to download.
+- **Natural voice** (optional, laptops with WebGPU): lifelike Kokoro voices that run on the learner's own computer after a one-time 326 MB download.
 - Replay at normal or slow speed.
 - Paid users choose the tutor voice and speed; each character has its own voice.
 
@@ -156,6 +157,8 @@ When a plan expires the account goes back to Free automatically. Prices and limi
 **Chat streaming.** Messages are sent with `fetch` and the reply is read as server-sent events, so text shows up as it is generated. The finished message (with its grammar feedback) is then stored in the Zustand store and the TanStack Query cache.
 
 **Voice.** `src/features/chat/speech/speak.ts` reads replies aloud with the browser's `speechSynthesis`, a few sentences at a time. The server sends a voice id with each reply, and `deviceVoices.ts` picks the closest voice on the device by gender, accent and quality. If the device has no male voice, a male character is spoken with a lower pitch. How natural it sounds depends on the device and browser.
+
+**Natural voice.** Users can turn on Kokoro in the Voice settings (`naturalVoice.ts`, `kokoro.worker.ts`). The model is downloaded from Hugging Face, kept in the browser's cache, and run on the GPU in a Web Worker. Lingo uses the device voice until it is ready, and goes back to it if the model fails or can't keep up with playback. It is not offered on phones or on browsers without WebGPU. It uses the `fp32` model on purpose: on an M1, `q8` on the CPU ran at 0.6× real time and `fp16` sounded distorted, while `fp32` ran at about 2.4×.
 
 **Authentication.** The server sets an `HttpOnly` cookie named `Lingo`. The app also sets a small `lingo_logged_in` cookie that `src/proxy.ts` reads to decide whether to show the login page or the app. All API requests use `credentials: "include"`.
 
