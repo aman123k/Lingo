@@ -1,19 +1,23 @@
 "use client";
+import { useState } from "react";
 import { MdDelete } from "react-icons/md";
 import Sidebar from "@/components/layout/Sidebar";
 import { useStore } from "@/store/appStore";
 import AccountContainer from "./_components/AccountContainer";
 import AccountHeader from "./_components/AccountHeader";
+import DeleteAccountDialog from "./_components/DeleteAccountDialog";
 import ProfileSidebar from "./_components/ProfileSidebar";
 import useDeleteAPIRequest from "@/hooks/useApiDelete";
 import { GET_USER_INFORMATION } from "@/lib/queryKeys";
+import { isPaidPlan } from "@/lib/plan";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 function Account() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { accountSidebar, setUser } = useStore();
+  const { accountSidebar, user, setUser } = useStore();
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const { mutateAsync: mutateDelete } = useDeleteAPIRequest();
 
   const handleDelete = async () => {
@@ -47,9 +51,10 @@ function Account() {
           <AccountContainer />
           {/* Delete Account BTN */}
           <div className="bg-white py-4 px-6 max-[950px]:bg-line rounded-2xl">
-            <div
-              onClick={handleDelete}
-              className=" group flex items-center gap-3 max-[950px]:border-white max-[950px]:bg-white
+            <button
+              type="button"
+              onClick={() => setIsConfirmingDelete(true)}
+              className="w-full text-left bg-transparent group flex items-center gap-3 max-[950px]:border-white max-[950px]:bg-white
          border-line border px-5 rounded-2xl cursor-pointer py-3"
             >
               <MdDelete size={22} className=" text-red-600" />
@@ -61,7 +66,7 @@ function Account() {
                   This action can not be undone.
                 </span>
               </div>
-            </div>
+            </button>
           </div>
         </section>
         {/* Profile Side Bar */}
@@ -73,6 +78,13 @@ function Account() {
           <ProfileSidebar />
         </section>
       </section>
+      {isConfirmingDelete && (
+        <DeleteAccountDialog
+          hasPaidPlan={isPaidPlan(user)}
+          onCancel={() => setIsConfirmingDelete(false)}
+          onConfirm={handleDelete}
+        />
+      )}
     </section>
   );
 }
