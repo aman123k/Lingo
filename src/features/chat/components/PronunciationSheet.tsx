@@ -78,10 +78,9 @@ export function PronunciationSheet({
   };
 
   const handleHearIt = async () => {
-    if (!message._id) return;
     setIsPlaying(true);
     try {
-      await playPronunciationAudio(message._id, true);
+      await playPronunciationAudio(targetSentence, message.voice);
     } catch {
       toast.error("Could not play pronunciation audio");
     } finally {

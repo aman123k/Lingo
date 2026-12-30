@@ -12,7 +12,6 @@ import { useStore } from "@/store/appStore";
 import usePostMessageRequest from "@/features/chat/hooks/usePostMessage";
 import Lottie from "lottie-react";
 import { speakOnce } from "@/features/chat/speech/speak";
-import { getTtsStatus } from "@/features/chat/speech/ttsToggle";
 import voice_wave from "@/features/chat/data/voice-wave.json";
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
 
@@ -154,7 +153,7 @@ function ChatInput({ path }: { path: string }) {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, chatSessionId, speak: getTtsStatus() }),
+          body: JSON.stringify({ message: text, chatSessionId }),
         });
 
         const contentType = res.headers.get("Content-Type") || "";
@@ -212,7 +211,7 @@ function ChatInput({ path }: { path: string }) {
       if (!handledViaStream) {
         const response = await mutateAsync({
           path,
-          data: { message: text, chatSessionId, speak: getTtsStatus() },
+          data: { message: text, chatSessionId },
         });
         handleFinalResponse(response);
       }

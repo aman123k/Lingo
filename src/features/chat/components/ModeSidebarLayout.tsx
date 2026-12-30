@@ -169,9 +169,10 @@ export function ModeSidebarLayout() {
                     type="button"
                     aria-label={`Play ${variant} version`}
                     onClick={() =>
-                      playRephraseAudio(utilitySidebar.rephrase!.chatId, variant).catch(() =>
-                        toast.error("Could not play audio")
-                      )
+                      playRephraseAudio(
+                        utilitySidebar.rephrase![variant],
+                        userData?.voicePreferences?.tutorVoice
+                      ).catch(() => toast.error("Could not play audio"))
                     }
                     className="w-8 h-8 rounded-full bg-white text-primary flex items-center justify-center shrink-0 outline-none border-0 cursor-pointer shadow-sm"
                   >

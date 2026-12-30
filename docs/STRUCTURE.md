@@ -120,7 +120,6 @@ Lingo/
 | `app/learning-modes/hooks/usePostMessage.ts`            | `src/features/chat/hooks/usePostMessage.ts`              |
 | `app/learning-modes/voice/speak.ts`                     | `src/features/chat/speech/speak.ts`                      |
 | `app/learning-modes/function/toggleTts.ts`              | `src/features/chat/speech/ttsToggle.ts`                  |
-| `app/learning-modes/voice/voicePack.ts`                 | `src/features/chat/speech/voicePack.ts`                  |
 | `app/hooks/useDeleteAPIRequest.ts`                      | `src/hooks/useApiDelete.ts`                              |
 | `app/hooks/useGetAPIRequest.ts`                         | `src/hooks/useApiGet.ts`                                 |
 | `app/hooks/usePostAPIRequest.ts`                        | `src/hooks/useApiPost.ts`                                |
@@ -151,5 +150,5 @@ Lingo/
   - Google OAuth (`@react-oauth/google` popup) and GitHub OAuth (`/callback` redirect) work inside standalone mode on Android Chrome and desktop Chrome/Edge.
   - On iOS standalone mode, external OAuth redirects (such as GitHub) can open in an in-app Safari view rather than returning directly to the standalone window; users can tap "Continue in the app" or re-open from the home screen once signed in (assuming same-site cookies are configured).
 - **Microphone & Audio Playback**:
-  - Speech recognition (`react-speech-recognition`) and Kokoro TTS playback (`HTMLAudioElement`) work in standalone mode on Android Chrome and desktop Chrome/Edge.
-  - On iOS 16.4+ standalone PWAs, `SpeechRecognition` / `webkitSpeechRecognition` support varies by iOS version and Safari permissions, and audio autoplay requires an initial user gesture (handled by `speak.ts` unlock on first `pointerdown`/`keydown`).
+  - Speech recognition (`react-speech-recognition`) and spoken replies (`speechSynthesis`) work in standalone mode on Android Chrome and desktop Chrome/Edge.
+  - On iOS 16.4+ standalone PWAs, `SpeechRecognition` / `webkitSpeechRecognition` support varies by iOS version and Safari permissions, and automatic speech requires an initial user gesture (handled by `speak.ts` unlock on first `click`/`keydown`).

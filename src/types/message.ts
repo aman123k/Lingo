@@ -8,7 +8,7 @@ export interface Message {
   conversationMode?: string;
   feedback?: string;
   correction?: string;
-  /** Server-resolved Kokoro voice id and `${voice}-${speed}` cache key. */
+  /** Voice id chosen by the server, and `${voice}-${speed}`. The device's closest voice is used. */
   voice?: string;
   voiceKey?: string;
   /** True while a translation request for this message is running. */

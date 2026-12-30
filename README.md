@@ -1,6 +1,6 @@
 # Lingo — AI English Tutor (Web & PWA)
 
-Lingo helps people practise spoken and written English by talking with an AI tutor. Learners chat with Jennifer, debate topics, act out real-life roleplays, talk with famous characters, and get instant grammar corrections, translations and natural-sounding voice replies.
+Lingo helps people practise spoken and written English by talking with an AI tutor. Learners chat with Jennifer, debate topics, act out real-life roleplays, talk with famous characters, and get instant grammar corrections, translations and spoken replies.
 
 This repository is the **front end**: a Next.js app that installs on phones as a Progressive Web App (PWA). The API lives in the companion repository, [Lingo-server](https://github.com/aman123k/Lingo-server).
 
@@ -69,10 +69,10 @@ This repository is the **front end**: a Next.js app that installs on phones as a
 - **Hints:** suggested replies when the learner is stuck.
 - **Translate:** any tutor message, into the learner's chosen language.
 
-**Natural voice**
+**Voice replies**
 
-- Tutor replies are read aloud with natural Kokoro voices generated on the server.
-- Speech starts after the first sentence instead of waiting for the whole reply.
+- Tutor replies are read aloud with the voices built into the learner's device.
+- Speech starts straight away, with nothing to download.
 - Replay at normal or slow speed.
 - Paid users choose the tutor voice and speed; each character has its own voice.
 
@@ -150,14 +150,12 @@ When a plan expires the account goes back to Free automatically. Prices and limi
  ───────────────────────                          ──────────────────────
  ChatInput ── POST /api/chatService (SSE) ──────▶ Gemini streams the reply
             ◀── tokens, then "done" ──────────── and saves it to MongoDB
-            (speak: true)                          │ starts making speech while the reply streams
- speak.ts ── GET /api/tts?messageId&part=0 ─────▶ Kokoro worker → WAV part 0
-          ── GET /api/tts?…&part=1 (prefetch) ──▶ next part is ready before part 0 ends
+ speak.ts ── reads the reply aloud with a built-in device voice
 ```
 
 **Chat streaming.** Messages are sent with `fetch` and the reply is read as server-sent events, so text shows up as it is generated. The finished message (with its grammar feedback) is then stored in the Zustand store and the TanStack Query cache.
 
-**Voice.** `src/features/chat/speech/speak.ts` asks the server for one sentence-sized part at a time and plays them back to back. It fetches the next part while the current one is playing and caches played audio, so Replay is instant. The server starts generating the first part while the reply is still streaming, so the voice usually starts about 2 seconds after the learner sends a message.
+**Voice.** `src/features/chat/speech/speak.ts` reads replies aloud with the browser's `speechSynthesis`, a few sentences at a time. The server sends a voice id with each reply, and `deviceVoices.ts` picks the closest voice on the device by gender, accent and quality. If the device has no male voice, a male character is spoken with a lower pitch. How natural it sounds depends on the device and browser.
 
 **Authentication.** The server sets an `HttpOnly` cookie named `Lingo`. The app also sets a small `lingo_logged_in` cookie that `src/proxy.ts` reads to decide whether to show the login page or the app. All API requests use `credentials: "include"`.
 
@@ -258,7 +256,7 @@ Lingo/
     ├── features/chat/          # The shared chat engine
     │   ├── components/         # ChatScreen, ChatInput, ChatHeader, CardGrid, PaidGuard…
     │   ├── hooks/              # Chat history, sending messages, feedback
-    │   └── speech/             # speak.ts (voice playback), voice settings
+    │   └── speech/             # speak.ts (voice playback), deviceVoices.ts (voice choice)
     ├── hooks/                  # useAuth, request helpers, useLockBodyScroll
     ├── lib/                    # cloudinary.ts, plan.ts, mobileBars.ts, cookies, validation
     ├── store/                  # Zustand store (appStore.ts)
@@ -310,4 +308,4 @@ Any Node host that runs Next.js works, for example Vercel.
 
 ## Related
 
-- [Lingo-server](https://github.com/aman123k/Lingo-server): the Express API, AI prompts, voice generation and payments.
+- [Lingo-server](https://github.com/aman123k/Lingo-server): the Express API, AI prompts and payments.

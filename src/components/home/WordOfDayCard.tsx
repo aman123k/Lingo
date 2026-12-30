@@ -35,7 +35,7 @@ export default function WordOfDayCard() {
   const handlePlay = async () => {
     setIsPlaying(true);
     try {
-      await playWordOfDayAudio(wod.date);
+      await playWordOfDayAudio(wod.word, wod.example);
     } catch {
       toast.error("Could not play pronunciation");
     } finally {
