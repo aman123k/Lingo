@@ -17,7 +17,7 @@ const VOICES_TIMEOUT_MS = 1500;
 // Browsers don't report a voice's gender, so it is recognised by name. The short codes
 // (iom, tpd, ...) are the names Android gives Google's voices, e.g. "en-us-x-iom-local".
 const MALE_NAME_RE =
-  /\b(male|daniel|alex|aaron|rishi|arthur|oliver|gordon|nathan|evan|tom|david|mark|guy|ryan|thomas|christopher|eric|roger|steffan|brian|andrew|liam|connor|william|prabhat|george|james|iol|iom|tpd|gbb|gbd|rjs)\b/i;
+  /\b(male|daniel|alex|aaron|rishi|arthur|oliver|gordon|nathan|evan|tom|david|mark|guy|ryan|thomas|christopher|eric|roger|steffan|brian|andrew|liam|connor|william|prabhat|george|james|michael|matthew|jacob|benjamin|samuel|joseph|alfie|adam|noah|ethan|mason|lucas|jack|henry|charlie|harry|edward|ben|lee|malcolm|jamie|aman|martin|peter|paul|john|sam|iol|iom|tpd|gbb|gbd|rjs)\b/i;
 const FEMALE_NAME_RE =
   /\b(female|samantha|karen|moira|tessa|serena|victoria|allison|ava|susan|zoe|kate|stephanie|martha|catherine|nicky|google us english|zira|aria|jenny|hazel|michelle|ana|emma|sonia|libby|maisie|natasha|clara|neerja|heera|sfg|tpc|tpf|iob|iog|gba|gbc)\b/i;
 // macOS joke and robotic voices, which must never be used for a tutor.
