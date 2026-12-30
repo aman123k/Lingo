@@ -15,6 +15,7 @@ import { ERROR_MESSAGES } from "@/constants/messages";
 import { isStrongPassword } from "@/lib/validation";
 import { playVoicePreview, stopSpeaking } from "@/features/chat/speech/speak";
 import useLockBodyScroll from "@/hooks/useLockBodyScroll";
+import NaturalVoiceSetting from "./NaturalVoiceSetting";
 
 type VoiceOption = {
   id: string;
@@ -366,6 +367,7 @@ function ProfileSidebar() {
           {/* Voice Preferences */}
           {isVoice && (
             <section className="flex flex-col gap-4 max-h-[60vh] overflow-y-auto pr-1 max-[950px]:max-h-none max-[950px]:overflow-visible">
+              <NaturalVoiceSetting />
               {!canCustomizeVoice && (
                 <button
                   type="button"

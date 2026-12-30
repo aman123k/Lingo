@@ -11,7 +11,8 @@ interface cardProps {
   span1: string;
   span2: string;
   isLocked?: boolean;
-  onClick?: (e: React.MouseEvent) => void;
+  /** Called only when the card is locked, e.g. to open the upgrade pop-up. */
+  onLockedClick?: () => void;
 }
 
 /** A learning mode: compact row on phones, roomier card on larger screens. */
@@ -23,11 +24,12 @@ function FeatureCard({
   span1,
   span2,
   isLocked = false,
-  onClick,
+  onLockedClick,
 }: cardProps) {
   const handleClick = (e: React.MouseEvent) => {
-    if (isLocked) e.preventDefault();
-    onClick?.(e);
+    if (!isLocked) return;
+    e.preventDefault();
+    onLockedClick?.();
   };
 
   return (

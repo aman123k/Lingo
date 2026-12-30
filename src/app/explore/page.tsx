@@ -191,7 +191,7 @@ function Explore() {
                             span2={m.span2}
                             image={m.imageUrl}
                             isLocked={isFree}
-                            onClick={handleLockedClick}
+                            onLockedClick={handleLockedClick}
                           />
                         ))}
                       </div>
@@ -229,7 +229,7 @@ function Explore() {
                             span2="#Speaking"
                             image={char.imageUrl}
                             isLocked={isFree}
-                            onClick={handleLockedClick}
+                            onLockedClick={handleLockedClick}
                           />
                         ))}
                       </div>
@@ -269,7 +269,7 @@ function Explore() {
                             span2="#Immersive"
                             image={rp.imageUrl}
                             isLocked={isFree}
-                            onClick={handleLockedClick}
+                            onLockedClick={handleLockedClick}
                           />
                         ))}
                       </div>
@@ -307,7 +307,7 @@ function Explore() {
                             span2="#Logic"
                             image={db.imageUrl}
                             isLocked={isFree}
-                            onClick={handleLockedClick}
+                            onLockedClick={handleLockedClick}
                           />
                         ))}
                       </div>
@@ -348,7 +348,7 @@ function Explore() {
                             span2="#Survival"
                             image={tr.imageUrl}
                             isLocked={isFree}
-                            onClick={handleLockedClick}
+                            onLockedClick={handleLockedClick}
                           />
                         ))}
                       </div>

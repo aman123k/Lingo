@@ -17,6 +17,7 @@ import { MdReplay, MdTranslate } from "react-icons/md";
 import { useStore } from "@/store/appStore";
 import { Message } from "@/types/message";
 import { speakMessage, stopSpeaking, subscribeTtsLoading } from "@/features/chat/speech/speak";
+import { resumeNaturalVoice } from "@/features/chat/speech/naturalVoice";
 import { useChatHistory } from "@/features/chat/hooks/useChatHistory";
 import {
   BookOpen,
@@ -391,6 +392,7 @@ function ChatScreen({ apiEndpoint, query }: { apiEndpoint: string; query?: strin
 
   useEffect(() => {
     const unsubscribe = subscribeTtsLoading(setLoadingAudioId);
+    void resumeNaturalVoice();
     return () => {
       unsubscribe();
       stopSpeaking();

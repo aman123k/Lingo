@@ -1,7 +1,13 @@
-// Reads text aloud with the device's built-in voices (Web Speech API). Nothing is generated on
-// the server: it only sends the text, plus the voice id and speed to use.
+// Reads text aloud with the device's built-in voices (Web Speech API), or with the optional
+// natural voice (naturalVoice.ts) once the user has turned it on and it has loaded.
+// Nothing is generated on the server: it only sends the text, plus the voice id and speed to use.
 import { getTtsStatus } from "@/features/chat/speech/ttsToggle";
 import { chooseDeviceVoice, loadDeviceVoices } from "@/features/chat/speech/deviceVoices";
+import {
+  getNaturalVoiceState,
+  playNaturalVoice,
+  stopNaturalVoice,
+} from "@/features/chat/speech/naturalVoice";
 
 const PREVIEW_TEXT = "Hi! I'm your Lingo tutor. Let's practise together.";
 const SLOW_SPEED = 0.8;
@@ -87,6 +93,7 @@ export function stopSpeaking() {
   activePlaySeq += 1;
   activeUtterances = [];
   setLoadingId(null);
+  stopNaturalVoice();
   if (canSpeak()) window.speechSynthesis.cancel();
 }
 
@@ -99,10 +106,29 @@ async function speakText(
   { voice, speed = 1 }: { voice?: string; speed?: number }
 ): Promise<void> {
   stopSpeaking();
-  if (!canSpeak()) throw new Error("This browser has no speech support");
   const chunks = splitIntoChunks(cleanText(text));
   if (chunks.length === 0) return;
+  const playSeq = activePlaySeq;
 
+  if (getNaturalVoiceState().status === "ready") {
+    try {
+      await playNaturalVoice(chunks, { voice, speed }, (remaining) => {
+        speakWithDevice(remaining, { voice, speed }).catch((err) => console.warn("[TTS]", err));
+      });
+      return;
+    } catch (err) {
+      if (playSeq !== activePlaySeq) return;
+      console.warn("[TTS] Using the device voice instead:", err);
+    }
+  }
+  await speakWithDevice(chunks, { voice, speed });
+}
+
+async function speakWithDevice(
+  chunks: string[],
+  { voice, speed }: { voice?: string; speed: number }
+): Promise<void> {
+  if (!canSpeak()) throw new Error("This browser has no speech support");
   const playSeq = activePlaySeq;
   const voices = await loadDeviceVoices();
   if (playSeq !== activePlaySeq) return;
@@ -161,7 +187,7 @@ export async function speakMessage({
   voiceKey?: string;
   slow?: boolean;
 }): Promise<void> {
-  if (!canSpeak() || !getTtsStatus() || !text?.trim()) return;
+  if (typeof window === "undefined" || !getTtsStatus() || !text?.trim()) return;
 
   const speech = speakText(text, { voice, speed: slow ? SLOW_SPEED : speedFromVoiceKey(voiceKey) });
   const playSeq = activePlaySeq;
@@ -176,7 +202,7 @@ export async function speakMessage({
   }
 }
 
-/** Plays a sample sentence in the device voice that will be used for a catalog voice id. */
+/** Plays a sample sentence in the voice that will really be used for a catalog voice id. */
 export const playVoicePreview = (voiceId: string) => speakText(PREVIEW_TEXT, { voice: voiceId });
 
 /** Plays a "Say it better" variant in the user's tutor voice. */

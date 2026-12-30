@@ -21,7 +21,12 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== STATIC_CACHE).map((k) => caches.delete(k)))
+        // Only Lingo's own old caches: the natural voice download is stored in other ones.
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith("lingo-") && k !== STATIC_CACHE)
+            .map((k) => caches.delete(k))
+        )
       )
       .then(() => self.clients.claim())
   );

@@ -144,7 +144,7 @@ export default function Home() {
                       span2={mode.tags[1]!}
                       image={mode.image}
                       isLocked={locked}
-                      onClick={locked ? () => setSubscriptionModalOpen(true) : undefined}
+                      onLockedClick={() => setSubscriptionModalOpen(true)}
                     />
                   );
                 })}
