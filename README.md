@@ -108,7 +108,7 @@ This repository is the **front end**: a Next.js app that installs on phones as a
 | Debates           | `/learning-modes/debates`        | Argue for or against a topic                                                               |    —     |     Unlimited      | Unlimited |
 | Roleplays         | `/learning-modes/roleplays`      | Act out real situations (taxi, hotel, café…)                                               |    —     |     Unlimited      | Unlimited |
 | Travel Survival   | `/learning-modes/travels`        | Handle common travel situations                                                            |    —     |      20 / day      | Unlimited |
-| Business Coach    | `/learning-modes/business-coach` | Pick a coach: workplace English, mock interview, salary negotiation or client presentation |    —     | 20 / day per coach | Unlimited |
+| Business Coach    | `/learning-modes/business-coach` | Pick a coach: workplace English (Jennifer), mock interview (Mr. George Wilson — custom roles & 6/10/12 natural questions), salary negotiation (David) or client presentation (Sophia) |    —     | 20 / day per coach | Unlimited |
 | Vocab Arena       | `/learning-modes/vocab-arena`    | Word-guessing game                                                                         |    —     |      20 / day      | Unlimited |
 | Story Co-creation | `/learning-modes/co-write-story` | Write a story together, one sentence at a time                                             |    —     |      20 / day      | Unlimited |
 
@@ -156,7 +156,9 @@ When a plan expires the account goes back to Free automatically. Prices and limi
 
 **Chat streaming.** Messages are sent with `fetch` and the reply is read as server-sent events, so text shows up as it is generated. The finished message (with its grammar feedback) is then stored in the Zustand store and the TanStack Query cache.
 
-**Voice.** `src/features/chat/speech/speak.ts` reads replies aloud with the browser's `speechSynthesis`, a few sentences at a time. The server sends a voice id with each reply, and `deviceVoices.ts` picks the closest voice on the device by gender, accent and quality. If the device has no male voice, a male character is spoken with a lower pitch. How natural it sounds depends on the device and browser.
+**Voice.** `src/features/chat/speech/speak.ts` reads replies aloud with the browser's `speechSynthesis`, a few sentences at a time. The server sends a voice id with each reply, and `deviceVoices.ts` picks the closest voice on the device by gender (using an expanded list of common OS/browser male and female voice names), accent and quality. If the device has no male voice, a male character is spoken with a lower pitch. How natural it sounds depends on the device and browser.
+
+**Business Coach avatars.** Each card in `public/Images/` uses a distinct outfit and matches its coach's persona gender (`business-coach.webp` for Jennifer and `client-presentation.webp` for Sophia use the female avatar; `mock-interview.webp` for Mr. George Wilson and `salary-negotiation.webp` for David use the male avatar from `roleplay.webp`).
 
 **Natural voice.** Users can turn on Kokoro in the Voice settings (`naturalVoice.ts`, `kokoro.worker.ts`). The model is downloaded from Hugging Face, kept in the browser's cache, and run on the GPU in a Web Worker. Lingo uses the device voice until it is ready, and goes back to it if the model fails or can't keep up with playback. It is not offered on phones or on browsers without WebGPU. It uses the `fp32` model on purpose: on an M1, `q8` on the CPU ran at 0.6× real time and `fp16` sounded distorted, while `fp32` ran at about 2.4×.
 
